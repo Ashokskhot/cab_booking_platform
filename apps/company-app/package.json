@@ -1,0 +1,13 @@
+{
+  "name": "@cab-booking/company-app",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Expo company application for the Cab Booking Platform (not scaffolded yet).",
+  "scripts": {
+    "build": "echo \"@cab-booking/company-app: build not scaffolded yet\"",
+    "dev": "echo \"@cab-booking/company-app: dev not scaffolded yet\"",
+    "lint": "echo \"@cab-booking/company-app: lint not scaffolded yet\"",
+    "typecheck": "echo \"@cab-booking/company-app: typecheck not scaffolded yet\"",
+    "test": "echo \"@cab-booking/company-app: test not scaffolded yet\""
+  }
+}

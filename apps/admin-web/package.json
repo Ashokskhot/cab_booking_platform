@@ -1,0 +1,13 @@
+{
+  "name": "@cab-booking/admin-web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "React + Vite admin web app for the Cab Booking Platform (not scaffolded yet).",
+  "scripts": {
+    "build": "echo \"@cab-booking/admin-web: build not scaffolded yet\"",
+    "dev": "echo \"@cab-booking/admin-web: dev not scaffolded yet\"",
+    "lint": "echo \"@cab-booking/admin-web: lint not scaffolded yet\"",
+    "typecheck": "echo \"@cab-booking/admin-web: typecheck not scaffolded yet\"",
+    "test": "echo \"@cab-booking/admin-web: test not scaffolded yet\""
+  }
+}

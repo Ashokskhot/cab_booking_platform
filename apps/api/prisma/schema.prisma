@@ -1,0 +1,19 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// No business models yet. Feature modules (users, drivers, vehicles,
+// travel-companies, bookings, dispatch, tracking, notifications, payments)
+// will be added in later phases. Each model is added here and a
+// corresponding migration is created with `prisma migrate dev` and reviewed
+// before applying.
+//
+// PostGIS extension is already enabled in the `cab_booking` database and is
+// managed externally. Prisma does not have native PostGIS support; any
+// geometry/geography columns must be declared using the `Unsupported` type
+// with raw SQL in migrations. See docs/database-setup.md for details.

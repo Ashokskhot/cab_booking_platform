@@ -1,0 +1,13 @@
+{
+  "name": "@cab-booking/driver-app",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Expo driver application for the Cab Booking Platform (not scaffolded yet).",
+  "scripts": {
+    "build": "echo \"@cab-booking/driver-app: build not scaffolded yet\"",
+    "dev": "echo \"@cab-booking/driver-app: dev not scaffolded yet\"",
+    "lint": "echo \"@cab-booking/driver-app: lint not scaffolded yet\"",
+    "typecheck": "echo \"@cab-booking/driver-app: typecheck not scaffolded yet\"",
+    "test": "echo \"@cab-booking/driver-app: test not scaffolded yet\""
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@cab-booking/config",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared configuration (tsconfig, eslint, env) presets (not implemented yet).",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "build": "echo \"@cab-booking/config: build not implemented yet\"",
+    "lint": "echo \"@cab-booking/config: lint not implemented yet\"",
+    "typecheck": "echo \"@cab-booking/config: typecheck not implemented yet\"",
+    "test": "echo \"@cab-booking/config: test not implemented yet\""
+  }
+}
