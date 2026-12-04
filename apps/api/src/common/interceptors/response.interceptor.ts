@@ -2,11 +2,11 @@ import {
   Injectable,
 } from '@nestjs/common';
 import type { ExecutionContext, CallHandler } from '@nestjs/common';
-import { Observable } from 'rxjs';
+import type { Observable } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { throwError } from 'rxjs';
-import { Response, Request } from 'express';
-import { ApiResponse } from '../types/api-response.types';
+import type { Response, Request } from 'express';
+import type { ApiResponse } from '../types/api-response.types';
 
 /**
  * Wraps successful JSON responses in the standard API envelope.

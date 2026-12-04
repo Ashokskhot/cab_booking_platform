@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import { HealthController } from './health.controller';
 import type { HealthService } from './health.service';
 import type { DatabaseHealth } from './health.service';
