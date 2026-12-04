@@ -1,5 +1,5 @@
 import { PrismaService } from './prisma.service';
-import type { PrismaClient } from '@prisma/client';
+import type { PrismaClient } from '../generated/prisma/client';
 import { Logger } from '@nestjs/common';
 
 describe('PrismaService', () => {

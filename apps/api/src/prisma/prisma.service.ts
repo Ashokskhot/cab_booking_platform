@@ -1,21 +1,25 @@
+
 import type { OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { Injectable, Logger } from '@nestjs/common';
-import { PrismaClient } from '@prisma/client';
+import { ConfigService } from '@nestjs/config';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../generated/prisma/client';
 
-/**
- * Singleton Prisma service wired into the NestJS lifecycle.
- *
- * Extends PrismaClient so it can be injected anywhere via PrismaModule.
- * Connects on module init and disconnects on module destroy for graceful
- * shutdown. Implements OnModuleInit / OnModuleDestroy so NestJS manages the
- * connection lifecycle automatically.
- */
 @Injectable()
 export class PrismaService
   extends PrismaClient
   implements OnModuleInit, OnModuleDestroy
 {
   private readonly logger = new Logger(PrismaService.name);
+
+  constructor(configService: ConfigService) {
+    const connectionString =
+      configService.getOrThrow<string>('databaseUrl');
+
+    const adapter = new PrismaPg({ connectionString });
+
+    super({ adapter });
+  }
 
   async onModuleInit(): Promise<void> {
     await this.$connect();
