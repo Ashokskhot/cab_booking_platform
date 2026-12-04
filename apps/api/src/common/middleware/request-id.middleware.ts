@@ -1,7 +1,7 @@
 
 import { randomUUID } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
-import { RequestContextService } from './request-context.service';
+import { RequestContextService } from './request-context.service.js';
 
 export function RequestIdMiddleware(
   req: Request,

@@ -38,3 +38,13 @@ Applies to all TypeScript in the monorepo.
 - No secrets, keys or `.env` files committed (see `.gitignore`).
 - Keep changes small and scoped; do not mix refactors with features.
 - Do not commit build output, caches, or `node_modules`.
+
+## NestJS Dependency Injection and TypeScript Imports
+
+- Any class used as a NestJS dependency-injection token must use a runtime import, never `import type`.
+- This applies to constructor-injected services, guards, interceptors, pipes, strategies, and other providers.
+- Use `import type` for interfaces, type aliases, DTO type-only references, and other declarations that are not needed at runtime.
+- Preserve `experimentalDecorators` and `emitDecoratorMetadata` in the API TypeScript configuration.
+- After adding or modifying constructor dependencies, verify the compiled `design:paramtypes` metadata when necessary.
+- Do not replace runtime class imports with type-only imports merely to satisfy import-style preferences.
+- Prefer explicit `@Inject(TOKEN)` only when a custom injection token or a specific DI requirement calls for it.

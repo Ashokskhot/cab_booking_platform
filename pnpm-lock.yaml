@@ -101,6 +101,9 @@ importers:
         specifier: ^14.0.3
         version: 14.0.3
     devDependencies:
+      '@jest/globals':
+        specifier: ^30.5.2
+        version: 30.5.2
       '@nestjs/cli':
         specifier: ^12.0.15
         version: 12.0.15(@types/node@24.19.4)(fork-ts-checker-webpack-plugin@9.1.0(typescript@6.0.3)(webpack@5.106.2))(prettier@3.10.1)(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.106.2)

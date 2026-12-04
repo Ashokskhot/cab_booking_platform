@@ -1,23 +1,20 @@
-import { jest } from '@jest/globals';
-import { PrismaService } from './prisma.service';
-import type { PrismaClient } from '../generated/prisma/client';
-import { Logger } from '@nestjs/common';
+
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { PrismaService } from './prisma.service.js';
 
 describe('PrismaService', () => {
   let service: PrismaService;
 
   beforeEach(() => {
-    const prismaClientMock: Pick<PrismaClient, '$connect' | '$disconnect'> = {
-      $connect: jest.fn().mockResolvedValue(undefined),
-      $disconnect: jest.fn().mockResolvedValue(undefined),
-    };
+    service = Object.create(PrismaService.prototype) as PrismaService;
 
-    service = Object.create(PrismaService.prototype);
-    // Initialize the logger (normally done in the constructor).
-    (service as PrismaService & { logger: Logger }).logger = new Logger(
-      PrismaService.name,
-    );
-    Object.assign(service, prismaClientMock);
+    Object.assign(service, {
+      $connect: jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
+      $disconnect: jest.fn<() => Promise<void>>().mockResolvedValue(undefined),
+      logger: {
+        log: jest.fn(),
+      },
+    });
   });
 
   it('is defined', () => {
@@ -26,15 +23,17 @@ describe('PrismaService', () => {
 
   it('calls $connect on onModuleInit', async () => {
     const connectSpy = jest.spyOn(service, '$connect');
+
     await service.onModuleInit();
+
     expect(connectSpy).toHaveBeenCalledTimes(1);
-    connectSpy.mockRestore();
   });
 
   it('calls $disconnect on onModuleDestroy', async () => {
     const disconnectSpy = jest.spyOn(service, '$disconnect');
+
     await service.onModuleDestroy();
+
     expect(disconnectSpy).toHaveBeenCalledTimes(1);
-    disconnectSpy.mockRestore();
   });
 });

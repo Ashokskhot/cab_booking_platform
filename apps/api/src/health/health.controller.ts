@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body } from '@nestjs/common';
-import type { HealthService } from './health.service';
-import type { HealthStatus } from './health.service';
-import type { SignUpDto } from '../common/types/dto.sign-up.dto';
+import { HealthService } from './health.service.js';
+import type { HealthStatus } from './health.service.js';
+import type { SignUpDto } from '../common/types/dto.sign-up.dto.js';
 
 @Controller('health')
 export class HealthController {

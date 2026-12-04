@@ -1,8 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-// PrismaService must be imported as a value (not `import type`) because
-// NestJS dependency injection resolves it at runtime via reflect-metadata.
-// eslint-disable-next-line @typescript-eslint/consistent-type-imports
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 export interface HealthStatus {
   status: 'ok' | 'degraded' | 'unhealthy';

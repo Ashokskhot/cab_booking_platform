@@ -6,7 +6,7 @@ import type { Observable } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { throwError } from 'rxjs';
 import type { Response, Request } from 'express';
-import type { ApiResponse } from '../types/api-response.types';
+import type { ApiResponse } from '../types/api-response.types.js';
 
 /**
  * Wraps successful JSON responses in the standard API envelope.

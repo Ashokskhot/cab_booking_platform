@@ -1,6 +1,6 @@
-import { jest } from '@jest/globals';
+import { jest, describe, it, expect, beforeEach } from '@jest/globals';
 import { HealthController } from './health.controller';
-import type { HealthService } from './health.service';
+import type { HealthService, HealthStatus } from './health.service';
 import type { DatabaseHealth } from './health.service';
 
 describe('HealthController', () => {
@@ -21,7 +21,7 @@ describe('HealthController', () => {
   });
 
   it('returns an ok health status', () => {
-    const expected = {
+    const expected: HealthStatus = {
       status: 'ok',
       service: 'cab-booking-api',
       environment: 'test',

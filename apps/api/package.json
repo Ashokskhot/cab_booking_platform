@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "description": "NestJS backend (modular monolith) for the Cab Booking Platform.",
+  "type": "module",
   "license": "UNLICENSED",
   "scripts": {
     "build": "nest build",
@@ -40,6 +41,7 @@
     "uuid": "^14.0.3"
   },
   "devDependencies": {
+    "@jest/globals": "^30.5.2",
     "@nestjs/cli": "^12.0.15",
     "@nestjs/schematics": "^12.0.17",
     "@nestjs/testing": "^12.6.3",

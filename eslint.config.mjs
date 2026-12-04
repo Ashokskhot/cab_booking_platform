@@ -1,12 +1,8 @@
 // @ts-check
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
-import prettier from 'eslint-config-prettier';
 
-/**
- * Root flat ESLint config (ESLint 9 / typescript-eslint 8).
- * Individual workspaces may extend or override this via their own config.
- */
+// https://eslint.org/docs/deprecation-state/flat-configuration
 export default tseslint.config(
   {
     ignores: [
@@ -20,15 +16,15 @@ export default tseslint.config(
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  // Narrowly scoped override: the @typescript-eslint/consistent-type-imports rule
+  // incorrectly flags NestJS runtime DI imports (ConfigService, Logger, PrismaService,
+  // Controller/GET/POST/Body, HealthService) as type-only. These must remain runtime
+  // imports for NestJS decorator metadata and dependency injection to work correctly.
+  // This override applies the rule as-off for the API source tree only.
   {
+    files: ['apps/api/src/**/*.ts'],
     rules: {
-      '@typescript-eslint/no-unused-vars': [
-        'error',
-        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
-      ],
-      '@typescript-eslint/consistent-type-imports': 'warn',
+      '@typescript-eslint/consistent-type-imports': 'off',
     },
-  },
-  // Prettier must be last so it can disable conflicting stylistic rules.
-  prettier,
+  }
 );

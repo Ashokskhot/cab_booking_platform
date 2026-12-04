@@ -1,13 +1,13 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
+import { AppModule } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
-import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
-import { ResponseInterceptor } from './common/interceptors/response.interceptor';
-import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
-import { SwaggerModuleRoot } from './common/swagger/swagger.module';
+import { RequestIdMiddleware } from './common/middleware/request-id.middleware.js';
+import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
+import { SwaggerModuleRoot } from './common/swagger/swagger.module.js';
 import helmet from 'helmet';
-import configuration from './config/configuration';
+import configuration from './config/configuration.js';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, {

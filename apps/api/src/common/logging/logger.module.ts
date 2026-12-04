@@ -1,6 +1,6 @@
 import type { DynamicModule} from '@nestjs/common';
 import { Module } from '@nestjs/common';
-import { AppLoggerService } from './logger.service';
+import { AppLoggerService } from './logger.service.js';
 
 /**
  * Provides the structured AppLoggerService to the application.
