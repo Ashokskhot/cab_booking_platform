@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body } from '@nestjs/common';
 import { HealthService } from './health.service.js';
 import type { HealthStatus } from './health.service.js';
-import type { SignUpDto } from '../common/types/dto.sign-up.dto.js';
+import type { ValidationTestDto } from './dto/validation-test.dto.js';
 
 @Controller('health')
 export class HealthController {
@@ -18,10 +18,10 @@ export class HealthController {
   }
 
   @Post('validation-test')
-  validationTest(@Body() signUpDto: SignUpDto) {
+  validationTest(@Body() validationTestDto: ValidationTestDto) {
     return {
-      name: signUpDto.name,
-      email: signUpDto.email,
+      name: validationTestDto.name,
+      email: validationTestDto.email,
     };
   }
 }

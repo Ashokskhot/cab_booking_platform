@@ -1,0 +1,288 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
+import * as argon2 from 'argon2';
+import { LoginDto } from './dto/login.dto.js';
+import { RegisterCompanyDto } from './dto/register-company.dto.js';
+import { RegisterDriverDto } from './dto/register-driver.dto.js';
+import { RefreshTokenDto } from './dto/refresh-token.dto.js';
+import { JwtPayload } from './types/jwt-payload.type.js';
+import { ConfigService } from '@nestjs/config';
+import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
+
+@Injectable()
+export class AuthService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly configService: ConfigService,
+    private readonly jwtService: JwtService,
+  ) {}
+
+  async registerCompany(dto: RegisterCompanyDto): Promise<{ message: string }> {
+    const email = dto.email.trim().toLowerCase();
+    const existingUser = await this.prisma.user.findUnique({ where: { email } });
+    if (existingUser) {
+      throw new UnauthorizedException('Email already registered');
+    }
+    const passwordHash = await argon2.hash(dto.password, { type: argon2.argon2id });
+
+    await this.prisma.user.create({
+      data: {
+        email,
+        passwordHash,
+        role: 'TRAVEL_COMPANY',
+        status: 'PENDING_APPROVAL',
+        company: {
+          create: {
+            name: dto.companyName,
+            registrationNumber: dto.registrationNumber,
+            phone: dto.phone,
+            address: dto.address,
+          },
+        },
+      },
+    });
+    return { message: 'Registration successful. Awaiting super admin approval.' };
+  }
+
+  async registerDriver(dto: RegisterDriverDto): Promise<{ message: string }> {
+    const email = dto.email.trim().toLowerCase();
+    const existingUser = await this.prisma.user.findUnique({ where: { email } });
+    if (existingUser) {
+      throw new UnauthorizedException('Email already registered');
+    }
+    const passwordHash = await argon2.hash(dto.password, { type: argon2.argon2id });
+
+    await this.prisma.user.create({
+      data: {
+        email,
+        passwordHash,
+        role: 'DRIVER',
+        status: 'PENDING_VERIFICATION',
+        driverProfile: {
+          create: {
+            name: dto.name,
+            phone: dto.phone,
+          },
+        },
+      },
+    });
+    return { message: 'Registration successful. Driver verification pending.' };
+  }
+
+  async login(dto: LoginDto) {
+    const email = dto.email.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    if (!user) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+    
+    const passwordValid = await argon2.verify(user.passwordHash, dto.password);
+    if (!passwordValid) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+    if (user.status === 'REJECTED' || user.status === 'SUSPENDED') {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+    if (user.role === 'TRAVEL_COMPANY' && user.status === 'PENDING_APPROVAL') {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+    if (user.role === 'DRIVER' && user.status === 'PENDING_VERIFICATION') {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+    const payload: JwtPayload = { sub: user.id, role: user.role, status: user.status, type: 'access' };
+    const accessToken = await this.signJwt(payload, this.configService.get<string>('JWT_ACCESS_EXPIRES_IN') || '15m');
+    const refreshToken = await this.generateRefreshToken(user.id);
+    return {
+      accessToken,
+      refreshToken,
+      expiresIn: this.configService.get<string>('JWT_ACCESS_EXPIRES_IN') || '15m',
+      user: { id: user.id, email: user.email, role: user.role, status: user.status },
+    };
+  }
+
+  async refreshTokens(dto: RefreshTokenDto) {
+    const tokenHash = createHash('sha256')
+      .update(dto.refreshToken)
+      .digest('hex');
+
+    const now = new Date();
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      const tokenRecord = await tx.refreshToken.findUnique({
+        where: { tokenHash },
+      });
+
+      if (!tokenRecord) {
+        return { status: 'invalid' as const };
+      }
+
+      // A revoked token is being reused.
+      // Revoke every remaining active session for this user.
+      if (tokenRecord.revokedAt) {
+        await tx.refreshToken.updateMany({
+          where: {
+            userId: tokenRecord.userId,
+            revokedAt: null,
+          },
+          data: {
+            revokedAt: now,
+          },
+        });
+
+        return { status: 'reused' as const };
+      }
+
+      if (tokenRecord.expiresAt <= now) {
+        return { status: 'expired' as const };
+      }
+
+      const user = await tx.user.findUnique({
+        where: { id: tokenRecord.userId },
+      });
+
+      if (!user) {
+        return { status: 'account-unavailable' as const };
+      }
+
+      const accountUnavailable =
+        user.status === 'REJECTED' ||
+        user.status === 'SUSPENDED' ||
+        (user.role === 'TRAVEL_COMPANY' &&
+          user.status === 'PENDING_APPROVAL') ||
+        (user.role === 'DRIVER' &&
+          user.status === 'PENDING_VERIFICATION');
+
+      if (accountUnavailable) {
+        await tx.refreshToken.updateMany({
+          where: {
+            userId: user.id,
+            revokedAt: null,
+          },
+          data: {
+            revokedAt: now,
+          },
+        });
+
+        return { status: 'account-unavailable' as const };
+      }
+
+      // Atomically consume the existing token.
+      const consumed = await tx.refreshToken.updateMany({
+        where: {
+          id: tokenRecord.id,
+          revokedAt: null,
+          expiresAt: { gt: now },
+        },
+        data: {
+          revokedAt: now,
+        },
+      });
+
+      if (consumed.count !== 1) {
+        // Another request may have consumed this token.
+        const latestRecord = await tx.refreshToken.findUnique({
+          where: { id: tokenRecord.id },
+        });
+
+        if (latestRecord?.revokedAt) {
+          await tx.refreshToken.updateMany({
+            where: {
+              userId: tokenRecord.userId,
+              revokedAt: null,
+            },
+            data: {
+              revokedAt: now,
+            },
+          });
+
+          return { status: 'reused' as const };
+        }
+
+        return { status: 'expired' as const };
+      }
+
+      // Generate and persist the replacement token in this transaction.
+      const newRefreshToken = randomBytes(64).toString('base64url');
+
+      const newTokenHash = createHash('sha256')
+        .update(newRefreshToken)
+        .digest('hex');
+
+      await tx.refreshToken.create({
+        data: {
+          userId: user.id,
+          tokenHash: newTokenHash,
+          expiresAt: new Date(
+            now.getTime() + 30 * 24 * 60 * 60 * 1000,
+          ),
+        },
+      });
+
+      return {
+        status: 'success' as const,
+        user,
+        refreshToken: newRefreshToken,
+      };
+    });
+
+    // Throw outside the transaction so reuse-triggered revocation commits.
+    if (result.status !== 'success') {
+      const messages = {
+        invalid: 'Invalid refresh token',
+        reused: 'Refresh token reuse detected. Please log in again.',
+        expired: 'Refresh token expired',
+        'account-unavailable': 'Account is unavailable',
+      };
+
+      throw new UnauthorizedException(messages[result.status]);
+    }
+
+    const { user, refreshToken } = result;
+
+    const payload: JwtPayload = {
+      sub: user.id,
+      role: user.role,
+      status: user.status,
+      type: 'access',
+    };
+
+    const expiresIn =
+      this.configService.get<string>('JWT_ACCESS_EXPIRES_IN') || '15m';
+
+    const accessToken = await this.signJwt(payload, expiresIn);
+
+    return {
+      accessToken,
+      refreshToken,
+      expiresIn,
+      user: {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        status: user.status,
+      },
+    };
+  }
+
+  async logout(userId: string) {
+    await this.prisma.refreshToken.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
+  private async signJwt(payload: JwtPayload, expiresIn: string): Promise<string> {
+    return this.jwtService.signAsync(payload, {
+      expiresIn: expiresIn as JwtSignOptions['expiresIn'],
+    });
+  }
+
+  private async generateRefreshToken(userId: string): Promise<string> {
+    const token = randomBytes(64).toString('base64url');
+    const tokenHash = createHash('sha256').update(token).digest('hex');
+
+    await this.prisma.refreshToken.create({ data: { userId, tokenHash, expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) } });
+    return token;
+  }
+}
