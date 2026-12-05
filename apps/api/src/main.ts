@@ -43,15 +43,16 @@ async function bootstrap(): Promise<void> {
   // --- Request ID / Correlation ID middleware ---
   app.use(RequestIdMiddleware);
 
-  // --- Swagger / OpenAPI ---
-  const isSwaggerEnabled = process.env.SWAGGER_ENABLED === 'true' || 
-    (process.env.SWAGGER_ENABLED !== 'false' && process.env.NODE_ENV !== 'production');
-  SwaggerModuleRoot.configure(app, isSwaggerEnabled);
 
   // --- Global prefix ---
   const config = configuration();
   const apiPrefix = config.apiPrefix ?? 'api/v1';
   app.setGlobalPrefix(apiPrefix);
+
+  // --- Swagger / OpenAPI ---
+  const isSwaggerEnabled = process.env.SWAGGER_ENABLED === 'true' || 
+    (process.env.SWAGGER_ENABLED !== 'false' && process.env.NODE_ENV !== 'production');
+  SwaggerModuleRoot.configure(app, isSwaggerEnabled);
 
   const port = config.port ?? 3000;
 

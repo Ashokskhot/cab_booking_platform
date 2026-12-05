@@ -33,7 +33,11 @@ export class SwaggerModuleRoot {
       .addTag('Notifications')
       .addTag('Payments')
       .addTag('Swagger')
-      .addSecurityRequirements('bearer')
+      .addBearerAuth({
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+      })
       .build();
 
     const document = SwaggerModule.createDocument(app, config);
