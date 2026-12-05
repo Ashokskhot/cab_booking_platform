@@ -1,158 +1,133 @@
-# Architecture — Cab Booking Platform
+# Architecture — B2B Cab Booking Platform
 
-## Monorepo Structure
+## Product and Application Boundary
 
-This is a **modular monolith** using pnpm workspaces + Turborepo.
+The MVP is a B2B vehicle outsourcing and corporate transportation marketplace
+with exactly three primary roles:
 
-```
+| Role | Product responsibility | Intended application |
+|---|---|---|
+| `SUPER_ADMIN` | Platform governance and operations | React web application |
+| `TRAVEL_COMPANY` | Corporate transportation demand and bookings | React Native + Expo mobile application; primary company channel |
+| `DRIVER` | Vehicle supply and assigned jobs | React Native + Expo mobile application |
+
+Travel Companies and Drivers transact directly. A booking has one assigned
+driver and one vehicle. The platform charges a fixed fee per completed job.
+B2C consumer ride-hailing is explicitly outside the MVP and belongs to a future
+product version.
+
+## Architecture Style
+
+The backend is a **modular NestJS monolith**. It owns domain logic and
+PostgreSQL access; clients communicate with it over HTTP. The repository has
+workspace placeholders for all three clients and shared packages, but those
+client applications, shared contracts and API client are not implemented yet.
+
+```text
 cab-booking-platform/
 ├── apps/
-│   ├── api/              # NestJS backend (domain + data)          — implemented
-│   ├── driver-app/       # Expo app for drivers               — planned
-│   ├── company-app/      # Expo app for companies (B2B)       — planned
-│   └── admin-web/        # React + Vite admin console          — planned
+│   ├── api/              # NestJS modular monolith — implemented foundation
+│   ├── driver-app/       # React Native + Expo — package scaffold only
+│   ├── company-app/      # React Native + Expo — package scaffold only
+│   └── admin-web/        # React + Vite — package scaffold only
 ├── packages/
-│   ├── shared-types/     # Shared domain types / DTOs
-│   ├── validation/       # Shared runtime validation schemas
-│   ├── config/           # Shared tsconfig / lint / env presets
-│   └── api-client/       # Typed HTTP client for apps → api
-├── docs/                 # Architecture & process documentation
-├── .clinerules/          # Project rules for the AI agent
-├── turbo.json            # Turborepo task pipeline
-├── pnpm-workspace.yaml
-└── tsconfig.base.json
+│   ├── shared-types/     # Package placeholder; no implemented contracts
+│   ├── validation/       # Package placeholder; no implemented schemas
+│   ├── config/           # Package placeholder
+│   └── api-client/       # Package placeholder; no implemented client
+├── docs/
+└── pnpm-workspace.yaml
 ```
 
-## Dependency Direction (must stay acyclic)
+The intended dependency direction is clients → shared API client/contracts →
+NestJS API over HTTP. Only the API may access the database. At present, the
+client and package directories contain package manifests but no application or
+shared source.
 
-```
-   driver-app ─┐
-   company-app ┼──▶ @cab-booking/api-client ──▶ @cab-booking/api (HTTP)
-   admin-web  ─┘            │
-                            ▼
-              @cab-booking/shared-types / validation / config
-```
+## Backend — `apps/api`
 
-- `apps/*` may depend on `packages/*`.
-- `packages/*` must **never** depend on `apps/*`.
-- Do not create circular dependencies between packages.
-- Only `apps/api` is allowed to access the database. Clients go through the API.
+- **Framework:** NestJS 12 and TypeScript using native ESM.
+- **Architecture:** Modular monolith with dependency-injected feature modules.
+- **Database:** PostgreSQL via Prisma 7 and `@prisma/adapter-pg`.
+- **Spatial database support:** PostGIS is part of the documented database
+  environment and health-check concerns. The current schema has no
+  marketplace/geospatial models.
+- **Validation:** NestJS DTOs with `class-validator` and `class-transformer`.
+- **Authentication:** JWT access tokens and refresh-token rotation.
+- **Password storage:** Argon2id hashes.
+- **API documentation:** Swagger/OpenAPI setup.
+- **Other cross-cutting infrastructure:** Configuration/environment validation,
+  request IDs, structured logging, response interceptor, exception filter,
+  and Helmet security headers.
 
-## Applications
+### Current API Modules
 
-### `apps/api` — NestJS Backend
-- **Framework**: NestJS 12 (native ESM)
-- **Language**: TypeScript strict mode
-- **Module system**: Modular monolith
-- **Dependency injection**: Class-based with runtime imports
-- **Database**: PostgreSQL + Prisma 7 with `@prisma/adapter-pg`
-- **PostGIS**: Spatial extensions for location data
-- **Authentication**: JWT access tokens + refresh token rotation
-- **Validation**: `@nestjs/common` + `class-validator` + `class-transformer`
-- **Security**: Helmet, Argon2id password hashing, rate limiting
-- **API Documentation**: Swagger/OpenAPI
-- **Key responsibility**: Owns the domain and database; all client requests go through this API
+| Module/area | Status |
+|---|---|
+| Health and database connectivity | Implemented |
+| Prisma database service | Implemented |
+| Configuration and common API concerns | Implemented |
+| Authentication and identity | Implemented for the three roles |
+| Super Admin governance API | Implemented for company decisions, driver decisions, user status and audit-log retrieval |
+| Company/driver operational profile management | Not implemented |
+| Driver documents and vehicles | Not implemented |
+| Transport requirements, discovery, offers and bookings | Not implemented |
+| Booking trip lifecycle, notifications and history | Not implemented |
+| Direct payment records and fixed platform fees | Not implemented |
+| Platform analytics and financial reporting | Not implemented |
 
-### `apps/driver-app` — Expo (planned)
-- Mobile application for drivers
-- Will consume `@cab-booking/api-client`
+### Implemented Identity and Governance Data
 
-### `apps/company-app` — Expo (planned)
-- B2B corporate transportation management
-- Will consume `@cab-booking/api-client`
+The Prisma schema currently contains:
 
-### `apps/admin-web` — React + Vite (planned)
-- Administrative console
-- Will consume `@cab-booking/api-client`
+- `User`, `Company`, `DriverProfile`, `CompanyApproval`, `RefreshToken` and
+  `AdminAuditLog`.
+- `UserRole`: `SUPER_ADMIN`, `TRAVEL_COMPANY`, `DRIVER`.
+- Account-status and admin-audit enums.
 
-## Packages
+Company registration captures basic company identity/contact fields; driver
+registration captures a name and phone number. Basic driver verification and
+company approval do not include document upload or document management.
 
-### `packages/shared-types`
-- **Purpose**: Central package for contracts shared between applications
-- **Contents**: Domain types, DTOs, enums
-- **Responsibility**: No runtime logic — pure types
-- **Exports**: Organized through package entry point (`src/index.ts`)
-- **Rule**: Do not import a type from this package unless it is actually exported
+There are no booking, transport requirement, vehicle, uploaded-document,
+notification, payment, fee, analytics or platform-configuration models in the
+current Prisma schema.
 
-### `packages/validation`
-- **Purpose**: Runtime validation schemas derived from shared types
-- **Contents**: class-validator DTO schemas
-- **Rule**: Schemas should be derived from `packages/shared-types` definitions
+## Authentication and Authorization
 
-### `packages/config`
-- **Purpose**: Shared tsconfig / lint / env presets
-- **Contents**: tsconfig base, ESLint config, environment validation
-- **Rule**: All apps inherit from base configuration
+The API supports company/driver registration, login, refresh, logout and the
+current-user endpoint. `JwtAuthGuard` validates authenticated requests and
+`RolesGuard` restricts Super Admin management routes. Account status is
+validated so pending/rejected/suspended accounts cannot use protected
+operations as active users.
 
-### `packages/api-client`
-- **Purpose**: Typed HTTP client for apps → api communication
-- **Contents**: Axios/fetch wrapper with type-safe endpoints
-- **Rule**: Single source of truth for API communication from apps to backend
+The Super Admin API currently supports company approve/reject, driver
+verify/reject, user suspend/reactivate and paginated audit-log retrieval.
+Approval/rejection is implemented. The web application that will expose this
+API to the Super Admin is not implemented.
 
-## Backend Architecture
+## Database and Data Ownership
 
-### NestJS 12 Module Structure
+- PostgreSQL/Prisma is the API's persistence layer.
+- Database access is through `PrismaService` in `apps/api`.
+- Schema changes are managed through Prisma migrations.
+- Current persistent business data is limited to identity, approvals, refresh
+  tokens and admin audit records.
+- Direct Travel Company–Driver transactions, booking assignment and the
+  per-completed-job platform fee are product rules for future MVP modules, not
+  current database behavior.
 
-```
-apps/api/src/
-├── auth/                 # Authentication foundation (Phase 2E)
-│   ├── auth.module.ts
-│   ├── auth.controller.ts
-│   ├── auth.service.ts
-│   ├── dto/              # DTOs for auth requests/responses
-│   ├── strategies/       # JWT strategy
-│   ├── guards/           # JwtAuthGuard, RolesGuard
-│   ├── decorators/       # CurrentUser, Roles
-│   └── interfaces/       # AuthenticatedUser, JwtPayload
-├── common/
-│   ├── filters/          # AllExceptionsFilter
-│   ├── interceptors/     # ResponseInterceptor
-│   ├── middleware/       # RequestIdMiddleware
-│   ├── swagger/          # SwaggerModuleRoot
-│   └── types/            # ApiResponse types
-├── prisma/               # Prisma module and service
-├── config/               # Configuration and env validation
-├── main.ts               # Application entry point
-└── app.module.ts         # Root module
-```
+## Background and Real-Time Infrastructure
 
-### Dependency Injection
+Redis, BullMQ and Socket.IO/WebSocket behavior are **not implemented**: there
+are no dependencies, configuration or modules for them in the current
+workspaces. Project standards reference Redis/BullMQ and Socket.IO for future
+requirements. Their eventual use for asynchronous jobs or live booking updates
+must be treated as planned work, not as current runtime architecture.
 
-- NestJS `@Injectable()` with runtime imports for constructor dependencies
-- `import type` for interfaces and type-only references
-- `import` (runtime) for classes used by DI token metadata
-- Preserve `experimentalDecorators` and `emitDecoratorMetadata`
+## Error and Response Conventions
 
-### Database (PostgreSQL + PostGIS)
-
-- **ORM**: Prisma 7 with `@prisma/adapter-pg`
-- **Only `apps/api` may access the database**
-- All data access goes through PrismaService
-- Migrations managed via `prisma migrate`
-- Existing schema: User, Company, DriverProfile, CompanyApproval, RefreshToken
-
-### Authentication Architecture (Phase 2E)
-
-```
-apps/api/src/auth/
-├── Module: AuthModule          # JwtModule, PassportModule
-├── Controller: AuthController  # HTTP endpoints
-├── Service: AuthService        # Business logic, hashing, DB ops
-├── Strategy: JwtStrategy       # Passport JWT verification
-├── Guards:                     # Authentication + Authorization
-│   ├── JwtAuthGuard            # JWT verification (401 unauthenticated)
-│   └── RolesGuard              # Role checking (403 unauthorized)
-├── Decorators:
-│   ├── CurrentUser             # Extract user from request
-│   └── Roles                   # Set role metadata for guards
-└── Interfaces:
-    ├── AuthenticatedUser       # id, email, role, status
-    └── JwtPayload              # sub, role, status, type
-```
-
-### API Response Convention
-
-All responses wrapped by `ResponseInterceptor` in standard envelope:
+Successful API responses use the shared response interceptor envelope:
 
 ```typescript
 interface ApiResponse<T> {
@@ -163,27 +138,12 @@ interface ApiResponse<T> {
 }
 ```
 
-Error responses use `ApiErrorResponse` envelope with error codes.
+Errors use the API error response envelope and global exception filter.
 
-## Cross-Cutting Concerns
+## Implementation Boundary
 
-- **Logging**: `pino` + `pino-pretty` structured logs
-- **Rate limiting**: `@nestjs/throttler` configured globally
-- **Security headers**: `helmet` configured globally
-- **CORS**: Configurable via environment variables
-- **Request correlation**: `RequestIdMiddleware` adds X-Request-ID
-
-## Communication Pattern
-
-```
-Client Apps (driver-app, company-app, admin-web)
-        │
-        ▼
-@cab-booking/api-client  (typed HTTP wrapper)
-        │
-        ▼
-apps/api  (NestJS backend — single source of truth)
-        │
-        ▼
-PostgreSQL + Prisma  (database)
-```
+The current codebase is the identity/authentication and basic Super Admin
+governance foundation, not a functioning booking marketplace. Planned
+marketplace and operations modules must remain within the NestJS monolith and
+serve the three MVP roles. B2C consumer workflows are not part of this
+architecture's current MVP scope.

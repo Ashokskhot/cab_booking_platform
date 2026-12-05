@@ -1,87 +1,75 @@
 # Development Log — Cab Booking Platform
 
-## Phase 1 — Monorepo Foundation (Completed)
-- **Date**: 2023-01-01 (approximate)
-- **Work completed**: 
-  - Initialized pnpm workspace with `pnpm init --global`
-  - Created `pnpm-workspace.yaml` pointing to `apps/*` and `packages/*`
-  - Set up `turbo.json` with task pipeline
-  - Created root `package.json` with scripts (build, dev, lint, typecheck, test, format)
-  - Created `tsconfig.base.json` with NodeNext module resolution and strict TypeScript mode
-  - Created `.prettierrc.json` and `.prettierignore`
-  - Created `eslint.config.mjs` with flat config
-  - Created `.clinerules/` directory with Phase 1 rules (01-architecture, 02-coding-standards, 03-database-safety, 04-testing)
-  - Created root `README.md` with project overview and getting-started instructions
-  - Created `docs/README.md` with documentation index
-  - Created `docs/database-setup.md` with PostgreSQL + PostGIS setup
-  - Created `apps/api/.env.example` with database configuration
-  - Created `apps/api/` directory structure
-  - Created `packages/` scaffolding: shared-types, validation, config, api-client
-  - Installed all dependencies via `pnpm install`
-- **Important files affected**: 
-  - `pnpm-workspace.yaml`, `package.json`, `tsconfig.base.json`, `turbo.json`
-  - `.clinerules/01-architecture.md`, `.clinerules/02-coding-standards.md`
-  - `README.md`, `docs/README.md`, `docs/database-setup.md`
-- **Commit reference**: Initial monorepo setup
+This log records completed implementation supported by the repository. It does
+not assign unverified dates or claim planned marketplace functionality as
+delivered.
 
-## Phase 2D — Identity Database Schema (Completed)
-- **Date**: 2024-12-02 (based on git metadata)
-- **Work completed**: 
-  - Finalized Prisma schema with enums (UserRole, UserStatus, CompanyApprovalDecision)
-  - Applied database migrations to PostgreSQL + PostGIS
-  - Created identity models: User, Company, DriverProfile, CompanyApproval, RefreshToken
-  - Defined existing enums: UserRole (SUPER_ADMIN, TRAVEL_COMPANY, DRIVER), UserStatus (PENDING_APPROVAL, PENDING_VERIFICATION, ACTIVE, REJECTED, SUSPENDED), CompanyApprovalDecision (APPROVED, REJECTED)
-  - Set up Prisma configuration (`prisma.config.ts`, `prisma/schema.prisma`)
-  - Established database connection via `DATABASE_URL` environment variable
-- **Important files affected**: 
-  - `apps/api/prisma/schema.prisma`
-  - `apps/api/prisma/migrations/` (applied migrations)
-  - `apps/api/.env` and `.env.example`
-- **Commit reference**: Identity schema finalization
+## Phase 1 — Project Foundation (Completed)
 
-## Phase 2E — Authentication Implementation (In Progress)
-- **Date**: 2026-12-04
-- **Work completed**: 
-  - Created authentication module structure under `apps/api/src/auth/`
-  - Implemented DTOs: LoginDto, RegisterCompanyDto, RegisterDriverDto, RefreshTokenDto, ChangePasswordDto
-  - Implemented interfaces: AuthenticatedUser, JwtPayload
-  - Implemented JWT strategy (Passport JWT strategy with type validation)
-  - Implemented authentication guard: JwtAuthGuard
-  - Implemented roles guard: RolesGuard
-  - Implemented decorators: CurrentUser, Roles
-  - Implemented auth service with registration, login, refresh, and logout methods
-  - Implemented auth controller with endpoints:
-    - POST /api/v1/auth/register/company
-    - POST /api/v1/auth/register/driver
-    - POST /api/v1/auth/login
-    - POST /api/v1/auth/refresh
-    - POST /api/v1/auth/logout
-    - GET /api/v1/auth/me
-  - Added environment variables to .env.example: JWT_ACCESS_SECRET, JWT_ACCESS_EXPIRES_IN, JWT_REFRESH_EXPIRES_IN_DAYS
-  - Added Argon2id password hashing utility
-  - Added transaction-based multi-record operations (registration)
-  - Added role-based access control (PENDING_APPROVAL, PENDING_VERIFICATION denial)
-- **Important files affected**: 
-  - `apps/api/src/auth/auth.module.ts`
-  - `apps/api/src/auth/auth.controller.ts`
-  - `apps/api/src/auth/auth.service.ts`
-  - `apps/api/src/auth/strategies/jwt.strategy.ts`
-  - `apps/api/src/guards/jwt-auth.guard.ts`
-  - `apps/api/src/guards/roles.guard.ts`
-  - `apps/api/src/decorators/current-user.decorator.ts`
-  - `apps/api/src/decorators/roles.decorator.ts`
-  - `apps/api/src/dto/login.dto.ts`, `register-company.dto.ts`, `register-driver.dto.ts`, `refresh-token.dto.ts`, `change-password.dto.ts`
-  - `apps/api/src/interfaces/authenticated-user.interface.ts`
-  - `apps/api/src/interfaces/jwt-payload.interface.ts`
-  - `apps/api/.env.example` (updated with JWT vars)
-- **Pending**: 
-  - Typecheck fixes for ESM import extensions (.js)
-  - Unit tests for auth service and controller
-  - Lint verification
-  - Swagger documentation for auth endpoints
+- Established the pnpm workspace and Turborepo monorepo.
+- Added the NestJS API workspace and application/package workspace scaffolds.
+- Added shared configuration, TypeScript, lint and task-pipeline foundations.
+- Added PostgreSQL/Prisma setup and database documentation, including the
+  PostGIS environment.
 
-## Future Phases
-- Phase 3: Company approval workflow and document verification
-- Phase 4: Driver document upload and verification
-- Phase 5: B2C consumer authentication (out of MVP scope)
-- Phase 6: Full user management and profile settings
+The mobile, web and shared-package workspaces are not completed applications or
+contracts; they remain scaffolds.
+
+## Phase 2 — Identity and Authentication (Completed)
+
+- Added the identity schema and migrations for `User`, `Company`,
+  `DriverProfile`, `CompanyApproval` and `RefreshToken`, with the three roles
+  and account-status states.
+- Implemented company and driver registration with Argon2id password hashing.
+- Implemented login, JWT access tokens, hashed refresh-token storage and token
+  rotation, logout and the current-user endpoint.
+- Implemented JWT authentication and role-based authorization with account
+  status validation.
+- Added API configuration/validation and Swagger setup.
+- Added unit and integration test coverage for identity/authentication flows.
+
+## Phase 3 — Super Admin Management and Audit Logging (Completed)
+
+- Added an idempotent Super Admin bootstrap seed that reads credentials from
+  environment variables, hashes the password with Argon2id and refuses to
+  promote an existing non-admin account.
+- Implemented company approval/rejection and basic driver verification/
+  rejection.
+- Implemented user suspension/reactivation with role and status transition
+  validation, including protection against self-suspension and suspending a
+  Super Admin.
+- Added admin audit-log models and records. Company/driver/user status changes
+  and their audit records are written in Prisma transactions.
+- Added a Super Admin-only, paginated audit-log API and documented admin
+  endpoints.
+
+Driver verification is a basic account-verification workflow. This phase did
+not add driver document upload, document storage or document review workflows.
+The delivered admin endpoints are not a Super Admin web dashboard or complete
+operations console.
+
+## Verification Recorded
+
+The current API checks were run against the current worktree:
+
+- Unit tests: 47 passed across 4 suites.
+- Integration tests: 20 passed across 2 suites. The integration harness blocks
+  any database other than `cab_booking_test`.
+- ESLint: passed.
+- Production build: passed.
+- Typecheck: not verified; the command did not finish and was terminated after
+  more than six minutes without reporting a result.
+
+The test totals cover the current API test suites, including auth and admin
+behavior. They do not represent tests for the unimplemented marketplace,
+payments, notifications, mobile apps, web dashboard or production deployment.
+
+## Remaining Work
+
+The next work is not recorded here as completed. Refer to
+[`ROADMAP.md`](./ROADMAP.md) for the planned MVP milestones, including
+operational profiles and driver documents; transport requirements, discovery,
+assignment and booking lifecycle; notifications and history; direct
+transaction records and platform fees; the Super Admin web dashboard and
+analytics; and release readiness. B2C consumer ride-hailing remains outside the
+current MVP.

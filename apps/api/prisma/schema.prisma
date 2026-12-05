@@ -31,6 +31,21 @@ enum CompanyApprovalDecision {
   REJECTED
 }
 
+enum AdminAuditAction {
+  COMPANY_APPROVED
+  COMPANY_REJECTED
+  DRIVER_VERIFIED
+  DRIVER_REJECTED
+  USER_SUSPENDED
+  USER_REACTIVATED
+}
+
+enum AdminAuditTargetEntity {
+  COMPANY
+  DRIVER_PROFILE
+  USER
+}
+
 // ==== MODELS ====
 
 model User {
@@ -45,8 +60,11 @@ model User {
   // Relations
   company          Company?          @relation("UserCompany")
   driverProfile    DriverProfile?    @relation("UserDriver")
+  driverProfilesVerified DriverProfile[] @relation("DriverProfileVerifiedBy")
   refreshTokens    RefreshToken[]    @relation("UserRefreshTokens")
   companyApprovals CompanyApproval[] @relation("CompanyApprovalsReviewedBy")
+  actorAuditLogs   AdminAuditLog[]   @relation("AdminAuditLogsByActor")
+  targetAuditLogs  AdminAuditLog[]   @relation("AdminAuditLogsOnTarget")
 
   @@index([role, status])
   @@map("users")
@@ -74,11 +92,14 @@ model DriverProfile {
   userId    String   @unique @map("user_id") @db.Uuid
   name      String   @map("name") @db.VarChar(150)
   phone     String   @map("phone") @db.VarChar(20)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  verifiedAt     DateTime?   @map("verified_at")
+  verifiedByUserId String?   @map("verified_by_user_id") @db.Uuid
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
 
   // Relations
-  user User @relation("UserDriver", fields: [userId], references: [id], onDelete: Restrict)
+  user       User       @relation("UserDriver", fields: [userId], references: [id], onDelete: Restrict)
+  verifiedBy User?      @relation("DriverProfileVerifiedBy", fields: [verifiedByUserId], references: [id], onDelete: Restrict)
 
   @@map("driver_profiles")
 }
@@ -114,4 +135,24 @@ model RefreshToken {
   @@index([userId, revokedAt])
   @@index([expiresAt])
   @@map("refresh_tokens")
+}
+
+model AdminAuditLog {
+  id            String              @id @default(uuid()) @db.Uuid
+  actorUserId   String              @map("actor_user_id") @db.Uuid
+  targetUserId  String              @map("target_user_id") @db.Uuid
+  targetEntity  AdminAuditTargetEntity @map("target_entity")
+  targetEntityId String             @map("target_entity_id") @db.Uuid
+  action        AdminAuditAction    @map("action")
+  details       String?             @map("details") @db.Text
+  createdAt     DateTime            @default(now()) @map("created_at")
+
+  // Relations
+  actor  User @relation("AdminAuditLogsByActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  target User @relation("AdminAuditLogsOnTarget", fields: [targetUserId], references: [id], onDelete: Restrict)
+
+  @@index([actorUserId])
+  @@index([targetUserId])
+  @@index([createdAt])
+  @@map("admin_audit_logs")
 }

@@ -42,3 +42,8 @@ export type CompanyApproval = Prisma.CompanyApprovalModel
  * 
  */
 export type RefreshToken = Prisma.RefreshTokenModel
+/**
+ * Model AdminAuditLog
+ * 
+ */
+export type AdminAuditLog = Prisma.AdminAuditLogModel

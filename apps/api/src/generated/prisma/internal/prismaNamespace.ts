@@ -401,7 +401,8 @@ export const ModelName = {
   Company: 'Company',
   DriverProfile: 'DriverProfile',
   CompanyApproval: 'CompanyApproval',
-  RefreshToken: 'RefreshToken'
+  RefreshToken: 'RefreshToken',
+  AdminAuditLog: 'AdminAuditLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -417,7 +418,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "company" | "driverProfile" | "companyApproval" | "refreshToken"
+    modelProps: "user" | "company" | "driverProfile" | "companyApproval" | "refreshToken" | "adminAuditLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -791,6 +792,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AdminAuditLog: {
+      payload: Prisma.$AdminAuditLogPayload<ExtArgs>
+      fields: Prisma.AdminAuditLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AdminAuditLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AdminAuditLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        findFirst: {
+          args: Prisma.AdminAuditLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AdminAuditLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        findMany: {
+          args: Prisma.AdminAuditLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>[]
+        }
+        create: {
+          args: Prisma.AdminAuditLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        createMany: {
+          args: Prisma.AdminAuditLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AdminAuditLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>[]
+        }
+        delete: {
+          args: Prisma.AdminAuditLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        update: {
+          args: Prisma.AdminAuditLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.AdminAuditLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AdminAuditLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AdminAuditLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.AdminAuditLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AdminAuditLogPayload>
+        }
+        aggregate: {
+          args: Prisma.AdminAuditLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAdminAuditLog>
+        }
+        groupBy: {
+          args: Prisma.AdminAuditLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminAuditLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AdminAuditLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AdminAuditLogCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -862,6 +937,8 @@ export const DriverProfileScalarFieldEnum = {
   userId: 'userId',
   name: 'name',
   phone: 'phone',
+  verifiedAt: 'verifiedAt',
+  verifiedByUserId: 'verifiedByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -891,6 +968,20 @@ export const RefreshTokenScalarFieldEnum = {
 } as const
 
 export type RefreshTokenScalarFieldEnum = (typeof RefreshTokenScalarFieldEnum)[keyof typeof RefreshTokenScalarFieldEnum]
+
+
+export const AdminAuditLogScalarFieldEnum = {
+  id: 'id',
+  actorUserId: 'actorUserId',
+  targetUserId: 'targetUserId',
+  targetEntity: 'targetEntity',
+  targetEntityId: 'targetEntityId',
+  action: 'action',
+  details: 'details',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -990,6 +1081,34 @@ export type EnumCompanyApprovalDecisionFieldRefInput<$PrismaModel> = FieldRefInp
  * Reference to a field of type 'CompanyApprovalDecision[]'
  */
 export type ListEnumCompanyApprovalDecisionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CompanyApprovalDecision[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AdminAuditTargetEntity'
+ */
+export type EnumAdminAuditTargetEntityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdminAuditTargetEntity'>
+    
+
+
+/**
+ * Reference to a field of type 'AdminAuditTargetEntity[]'
+ */
+export type ListEnumAdminAuditTargetEntityFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdminAuditTargetEntity[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AdminAuditAction'
+ */
+export type EnumAdminAuditActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdminAuditAction'>
+    
+
+
+/**
+ * Reference to a field of type 'AdminAuditAction[]'
+ */
+export type ListEnumAdminAuditActionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdminAuditAction[]'>
     
 
 
@@ -1162,6 +1281,7 @@ export type GlobalOmitConfig = {
   driverProfile?: Prisma.DriverProfileOmit
   companyApproval?: Prisma.CompanyApprovalOmit
   refreshToken?: Prisma.RefreshTokenOmit
+  adminAuditLog?: Prisma.AdminAuditLogOmit
 }
 
 /* Types for Logging */

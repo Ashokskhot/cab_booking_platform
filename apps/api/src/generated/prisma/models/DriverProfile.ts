@@ -29,6 +29,8 @@ export type DriverProfileMinAggregateOutputType = {
   userId: string | null
   name: string | null
   phone: string | null
+  verifiedAt: Date | null
+  verifiedByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -38,6 +40,8 @@ export type DriverProfileMaxAggregateOutputType = {
   userId: string | null
   name: string | null
   phone: string | null
+  verifiedAt: Date | null
+  verifiedByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -47,6 +51,8 @@ export type DriverProfileCountAggregateOutputType = {
   userId: number
   name: number
   phone: number
+  verifiedAt: number
+  verifiedByUserId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -58,6 +64,8 @@ export type DriverProfileMinAggregateInputType = {
   userId?: true
   name?: true
   phone?: true
+  verifiedAt?: true
+  verifiedByUserId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -67,6 +75,8 @@ export type DriverProfileMaxAggregateInputType = {
   userId?: true
   name?: true
   phone?: true
+  verifiedAt?: true
+  verifiedByUserId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -76,6 +86,8 @@ export type DriverProfileCountAggregateInputType = {
   userId?: true
   name?: true
   phone?: true
+  verifiedAt?: true
+  verifiedByUserId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -158,6 +170,8 @@ export type DriverProfileGroupByOutputType = {
   userId: string
   name: string
   phone: string
+  verifiedAt: Date | null
+  verifiedByUserId: string | null
   createdAt: Date
   updatedAt: Date
   _count: DriverProfileCountAggregateOutputType | null
@@ -188,9 +202,12 @@ export type DriverProfileWhereInput = {
   userId?: Prisma.UuidFilter<"DriverProfile"> | string
   name?: Prisma.StringFilter<"DriverProfile"> | string
   phone?: Prisma.StringFilter<"DriverProfile"> | string
+  verifiedAt?: Prisma.DateTimeNullableFilter<"DriverProfile"> | Date | string | null
+  verifiedByUserId?: Prisma.UuidNullableFilter<"DriverProfile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DriverProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DriverProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  verifiedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
 
 export type DriverProfileOrderByWithRelationInput = {
@@ -198,9 +215,12 @@ export type DriverProfileOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  verifiedBy?: Prisma.UserOrderByWithRelationInput
 }
 
 export type DriverProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -211,9 +231,12 @@ export type DriverProfileWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.DriverProfileWhereInput | Prisma.DriverProfileWhereInput[]
   name?: Prisma.StringFilter<"DriverProfile"> | string
   phone?: Prisma.StringFilter<"DriverProfile"> | string
+  verifiedAt?: Prisma.DateTimeNullableFilter<"DriverProfile"> | Date | string | null
+  verifiedByUserId?: Prisma.UuidNullableFilter<"DriverProfile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DriverProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DriverProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  verifiedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id" | "userId">
 
 export type DriverProfileOrderByWithAggregationInput = {
@@ -221,6 +244,8 @@ export type DriverProfileOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.DriverProfileCountOrderByAggregateInput
@@ -236,6 +261,8 @@ export type DriverProfileScalarWhereWithAggregatesInput = {
   userId?: Prisma.UuidWithAggregatesFilter<"DriverProfile"> | string
   name?: Prisma.StringWithAggregatesFilter<"DriverProfile"> | string
   phone?: Prisma.StringWithAggregatesFilter<"DriverProfile"> | string
+  verifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DriverProfile"> | Date | string | null
+  verifiedByUserId?: Prisma.UuidNullableWithAggregatesFilter<"DriverProfile"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"DriverProfile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"DriverProfile"> | Date | string
 }
@@ -244,9 +271,11 @@ export type DriverProfileCreateInput = {
   id?: string
   name: string
   phone: string
+  verifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutDriverProfileInput
+  verifiedBy?: Prisma.UserCreateNestedOneWithoutDriverProfilesVerifiedInput
 }
 
 export type DriverProfileUncheckedCreateInput = {
@@ -254,6 +283,8 @@ export type DriverProfileUncheckedCreateInput = {
   userId: string
   name: string
   phone: string
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -262,9 +293,11 @@ export type DriverProfileUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutDriverProfileNestedInput
+  verifiedBy?: Prisma.UserUpdateOneWithoutDriverProfilesVerifiedNestedInput
 }
 
 export type DriverProfileUncheckedUpdateInput = {
@@ -272,6 +305,8 @@ export type DriverProfileUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -281,6 +316,8 @@ export type DriverProfileCreateManyInput = {
   userId: string
   name: string
   phone: string
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -289,6 +326,7 @@ export type DriverProfileUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -298,6 +336,8 @@ export type DriverProfileUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -307,11 +347,23 @@ export type DriverProfileNullableScalarRelationFilter = {
   isNot?: Prisma.DriverProfileWhereInput | null
 }
 
+export type DriverProfileListRelationFilter = {
+  every?: Prisma.DriverProfileWhereInput
+  some?: Prisma.DriverProfileWhereInput
+  none?: Prisma.DriverProfileWhereInput
+}
+
+export type DriverProfileOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
+}
+
 export type DriverProfileCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
+  verifiedByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -321,6 +373,8 @@ export type DriverProfileMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
+  verifiedByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -330,6 +384,8 @@ export type DriverProfileMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
+  verifiedByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -340,10 +396,24 @@ export type DriverProfileCreateNestedOneWithoutUserInput = {
   connect?: Prisma.DriverProfileWhereUniqueInput
 }
 
+export type DriverProfileCreateNestedManyWithoutVerifiedByInput = {
+  create?: Prisma.XOR<Prisma.DriverProfileCreateWithoutVerifiedByInput, Prisma.DriverProfileUncheckedCreateWithoutVerifiedByInput> | Prisma.DriverProfileCreateWithoutVerifiedByInput[] | Prisma.DriverProfileUncheckedCreateWithoutVerifiedByInput[]
+  connectOrCreate?: Prisma.DriverProfileCreateOrConnectWithoutVerifiedByInput | Prisma.DriverProfileCreateOrConnectWithoutVerifiedByInput[]
+  createMany?: Prisma.DriverProfileCreateManyVerifiedByInputEnvelope
+  connect?: Prisma.DriverProfileWhereUniqueInput | Prisma.DriverProfileWhereUniqueInput[]
+}
+
 export type DriverProfileUncheckedCreateNestedOneWithoutUserInput = {
   create?: Prisma.XOR<Prisma.DriverProfileCreateWithoutUserInput, Prisma.DriverProfileUncheckedCreateWithoutUserInput>
   connectOrCreate?: Prisma.DriverProfileCreateOrConnectWithoutUserInput
   connect?: Prisma.DriverProfileWhereUniqueInput
+}
+
+export type DriverProfileUncheckedCreateNestedManyWithoutVerifiedByInput = {
+  create?: Prisma.XOR<Prisma.DriverProfileCreateWithoutVerifiedByInput, Prisma.DriverProfileUncheckedCreateWithoutVerifiedByInput> | Prisma.DriverProfileCreateWithoutVerifiedByInput[] | Prisma.DriverProfileUncheckedCreateWithoutVerifiedByInput[]
+  connectOrCreate?: Prisma.DriverProfileCreateOrConnectWithoutVerifiedByInput | Prisma.DriverProfileCreateOrConnectWithoutVerifiedByInput[]
+  createMany?: Prisma.DriverProfileCreateManyVerifiedByInputEnvelope
+  connect?: Prisma.DriverProfileWhereUniqueInput | Prisma.DriverProfileWhereUniqueInput[]
 }
 
 export type DriverProfileUpdateOneWithoutUserNestedInput = {
@@ -356,6 +426,20 @@ export type DriverProfileUpdateOneWithoutUserNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DriverProfileUpdateToOneWithWhereWithoutUserInput, Prisma.DriverProfileUpdateWithoutUserInput>, Prisma.DriverProfileUncheckedUpdateWithoutUserInput>
 }
 
+export type DriverProfileUpdateManyWithoutVerifiedByNestedInput = {
+  create?: Prisma.XOR<Prisma.DriverProfileCreateWithoutVerifiedByInput, Prisma.DriverProfileUncheckedCreateWithoutVerifiedByInput> | Prisma.DriverProfileCreateWithoutVerifiedByInput[] | Prisma.DriverProfileUncheckedCreateWithoutVerifiedByInput[]
+  connectOrCreate?: Prisma.DriverProfileCreateOrConnectWithoutVerifiedByInput | Prisma.DriverProfileCreateOrConnectWithoutVerifiedByInput[]
+  upsert?: Prisma.DriverProfileUpsertWithWhereUniqueWithoutVerifiedByInput | Prisma.DriverProfileUpsertWithWhereUniqueWithoutVerifiedByInput[]
+  createMany?: Prisma.DriverProfileCreateManyVerifiedByInputEnvelope
+  set?: Prisma.DriverProfileWhereUniqueInput | Prisma.DriverProfileWhereUniqueInput[]
+  disconnect?: Prisma.DriverProfileWhereUniqueInput | Prisma.DriverProfileWhereUniqueInput[]
+  delete?: Prisma.DriverProfileWhereUniqueInput | Prisma.DriverProfileWhereUniqueInput[]
+  connect?: Prisma.DriverProfileWhereUniqueInput | Prisma.DriverProfileWhereUniqueInput[]
+  update?: Prisma.DriverProfileUpdateWithWhereUniqueWithoutVerifiedByInput | Prisma.DriverProfileUpdateWithWhereUniqueWithoutVerifiedByInput[]
+  updateMany?: Prisma.DriverProfileUpdateManyWithWhereWithoutVerifiedByInput | Prisma.DriverProfileUpdateManyWithWhereWithoutVerifiedByInput[]
+  deleteMany?: Prisma.DriverProfileScalarWhereInput | Prisma.DriverProfileScalarWhereInput[]
+}
+
 export type DriverProfileUncheckedUpdateOneWithoutUserNestedInput = {
   create?: Prisma.XOR<Prisma.DriverProfileCreateWithoutUserInput, Prisma.DriverProfileUncheckedCreateWithoutUserInput>
   connectOrCreate?: Prisma.DriverProfileCreateOrConnectWithoutUserInput
@@ -366,18 +450,40 @@ export type DriverProfileUncheckedUpdateOneWithoutUserNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DriverProfileUpdateToOneWithWhereWithoutUserInput, Prisma.DriverProfileUpdateWithoutUserInput>, Prisma.DriverProfileUncheckedUpdateWithoutUserInput>
 }
 
+export type DriverProfileUncheckedUpdateManyWithoutVerifiedByNestedInput = {
+  create?: Prisma.XOR<Prisma.DriverProfileCreateWithoutVerifiedByInput, Prisma.DriverProfileUncheckedCreateWithoutVerifiedByInput> | Prisma.DriverProfileCreateWithoutVerifiedByInput[] | Prisma.DriverProfileUncheckedCreateWithoutVerifiedByInput[]
+  connectOrCreate?: Prisma.DriverProfileCreateOrConnectWithoutVerifiedByInput | Prisma.DriverProfileCreateOrConnectWithoutVerifiedByInput[]
+  upsert?: Prisma.DriverProfileUpsertWithWhereUniqueWithoutVerifiedByInput | Prisma.DriverProfileUpsertWithWhereUniqueWithoutVerifiedByInput[]
+  createMany?: Prisma.DriverProfileCreateManyVerifiedByInputEnvelope
+  set?: Prisma.DriverProfileWhereUniqueInput | Prisma.DriverProfileWhereUniqueInput[]
+  disconnect?: Prisma.DriverProfileWhereUniqueInput | Prisma.DriverProfileWhereUniqueInput[]
+  delete?: Prisma.DriverProfileWhereUniqueInput | Prisma.DriverProfileWhereUniqueInput[]
+  connect?: Prisma.DriverProfileWhereUniqueInput | Prisma.DriverProfileWhereUniqueInput[]
+  update?: Prisma.DriverProfileUpdateWithWhereUniqueWithoutVerifiedByInput | Prisma.DriverProfileUpdateWithWhereUniqueWithoutVerifiedByInput[]
+  updateMany?: Prisma.DriverProfileUpdateManyWithWhereWithoutVerifiedByInput | Prisma.DriverProfileUpdateManyWithWhereWithoutVerifiedByInput[]
+  deleteMany?: Prisma.DriverProfileScalarWhereInput | Prisma.DriverProfileScalarWhereInput[]
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 export type DriverProfileCreateWithoutUserInput = {
   id?: string
   name: string
   phone: string
+  verifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  verifiedBy?: Prisma.UserCreateNestedOneWithoutDriverProfilesVerifiedInput
 }
 
 export type DriverProfileUncheckedCreateWithoutUserInput = {
   id?: string
   name: string
   phone: string
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -385,6 +491,36 @@ export type DriverProfileUncheckedCreateWithoutUserInput = {
 export type DriverProfileCreateOrConnectWithoutUserInput = {
   where: Prisma.DriverProfileWhereUniqueInput
   create: Prisma.XOR<Prisma.DriverProfileCreateWithoutUserInput, Prisma.DriverProfileUncheckedCreateWithoutUserInput>
+}
+
+export type DriverProfileCreateWithoutVerifiedByInput = {
+  id?: string
+  name: string
+  phone: string
+  verifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutDriverProfileInput
+}
+
+export type DriverProfileUncheckedCreateWithoutVerifiedByInput = {
+  id?: string
+  userId: string
+  name: string
+  phone: string
+  verifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type DriverProfileCreateOrConnectWithoutVerifiedByInput = {
+  where: Prisma.DriverProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.DriverProfileCreateWithoutVerifiedByInput, Prisma.DriverProfileUncheckedCreateWithoutVerifiedByInput>
+}
+
+export type DriverProfileCreateManyVerifiedByInputEnvelope = {
+  data: Prisma.DriverProfileCreateManyVerifiedByInput | Prisma.DriverProfileCreateManyVerifiedByInput[]
+  skipDuplicates?: boolean
 }
 
 export type DriverProfileUpsertWithoutUserInput = {
@@ -402,14 +538,88 @@ export type DriverProfileUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  verifiedBy?: Prisma.UserUpdateOneWithoutDriverProfilesVerifiedNestedInput
 }
 
 export type DriverProfileUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DriverProfileUpsertWithWhereUniqueWithoutVerifiedByInput = {
+  where: Prisma.DriverProfileWhereUniqueInput
+  update: Prisma.XOR<Prisma.DriverProfileUpdateWithoutVerifiedByInput, Prisma.DriverProfileUncheckedUpdateWithoutVerifiedByInput>
+  create: Prisma.XOR<Prisma.DriverProfileCreateWithoutVerifiedByInput, Prisma.DriverProfileUncheckedCreateWithoutVerifiedByInput>
+}
+
+export type DriverProfileUpdateWithWhereUniqueWithoutVerifiedByInput = {
+  where: Prisma.DriverProfileWhereUniqueInput
+  data: Prisma.XOR<Prisma.DriverProfileUpdateWithoutVerifiedByInput, Prisma.DriverProfileUncheckedUpdateWithoutVerifiedByInput>
+}
+
+export type DriverProfileUpdateManyWithWhereWithoutVerifiedByInput = {
+  where: Prisma.DriverProfileScalarWhereInput
+  data: Prisma.XOR<Prisma.DriverProfileUpdateManyMutationInput, Prisma.DriverProfileUncheckedUpdateManyWithoutVerifiedByInput>
+}
+
+export type DriverProfileScalarWhereInput = {
+  AND?: Prisma.DriverProfileScalarWhereInput | Prisma.DriverProfileScalarWhereInput[]
+  OR?: Prisma.DriverProfileScalarWhereInput[]
+  NOT?: Prisma.DriverProfileScalarWhereInput | Prisma.DriverProfileScalarWhereInput[]
+  id?: Prisma.UuidFilter<"DriverProfile"> | string
+  userId?: Prisma.UuidFilter<"DriverProfile"> | string
+  name?: Prisma.StringFilter<"DriverProfile"> | string
+  phone?: Prisma.StringFilter<"DriverProfile"> | string
+  verifiedAt?: Prisma.DateTimeNullableFilter<"DriverProfile"> | Date | string | null
+  verifiedByUserId?: Prisma.UuidNullableFilter<"DriverProfile"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"DriverProfile"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"DriverProfile"> | Date | string
+}
+
+export type DriverProfileCreateManyVerifiedByInput = {
+  id?: string
+  userId: string
+  name: string
+  phone: string
+  verifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type DriverProfileUpdateWithoutVerifiedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutDriverProfileNestedInput
+}
+
+export type DriverProfileUncheckedUpdateWithoutVerifiedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DriverProfileUncheckedUpdateManyWithoutVerifiedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -421,9 +631,12 @@ export type DriverProfileSelect<ExtArgs extends runtime.Types.Extensions.Interna
   userId?: boolean
   name?: boolean
   phone?: boolean
+  verifiedAt?: boolean
+  verifiedByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  verifiedBy?: boolean | Prisma.DriverProfile$verifiedByArgs<ExtArgs>
 }, ExtArgs["result"]["driverProfile"]>
 
 export type DriverProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -431,9 +644,12 @@ export type DriverProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   userId?: boolean
   name?: boolean
   phone?: boolean
+  verifiedAt?: boolean
+  verifiedByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  verifiedBy?: boolean | Prisma.DriverProfile$verifiedByArgs<ExtArgs>
 }, ExtArgs["result"]["driverProfile"]>
 
 export type DriverProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -441,9 +657,12 @@ export type DriverProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   userId?: boolean
   name?: boolean
   phone?: boolean
+  verifiedAt?: boolean
+  verifiedByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  verifiedBy?: boolean | Prisma.DriverProfile$verifiedByArgs<ExtArgs>
 }, ExtArgs["result"]["driverProfile"]>
 
 export type DriverProfileSelectScalar = {
@@ -451,31 +670,39 @@ export type DriverProfileSelectScalar = {
   userId?: boolean
   name?: boolean
   phone?: boolean
+  verifiedAt?: boolean
+  verifiedByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type DriverProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "phone" | "createdAt" | "updatedAt", ExtArgs["result"]["driverProfile"]>
+export type DriverProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "phone" | "verifiedAt" | "verifiedByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["driverProfile"]>
 export type DriverProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  verifiedBy?: boolean | Prisma.DriverProfile$verifiedByArgs<ExtArgs>
 }
 export type DriverProfileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  verifiedBy?: boolean | Prisma.DriverProfile$verifiedByArgs<ExtArgs>
 }
 export type DriverProfileIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  verifiedBy?: boolean | Prisma.DriverProfile$verifiedByArgs<ExtArgs>
 }
 
 export type $DriverProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "DriverProfile"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
+    verifiedBy: Prisma.$UserPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
     name: string
     phone: string
+    verifiedAt: Date | null
+    verifiedByUserId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["driverProfile"]>
@@ -873,6 +1100,7 @@ readonly fields: DriverProfileFieldRefs;
 export interface Prisma__DriverProfileClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  verifiedBy<T extends Prisma.DriverProfile$verifiedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DriverProfile$verifiedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -906,6 +1134,8 @@ export interface DriverProfileFieldRefs {
   readonly userId: Prisma.FieldRef<"DriverProfile", 'String'>
   readonly name: Prisma.FieldRef<"DriverProfile", 'String'>
   readonly phone: Prisma.FieldRef<"DriverProfile", 'String'>
+  readonly verifiedAt: Prisma.FieldRef<"DriverProfile", 'DateTime'>
+  readonly verifiedByUserId: Prisma.FieldRef<"DriverProfile", 'String'>
   readonly createdAt: Prisma.FieldRef<"DriverProfile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"DriverProfile", 'DateTime'>
 }
@@ -1306,6 +1536,25 @@ export type DriverProfileDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many DriverProfiles to delete.
    */
   limit?: number
+}
+
+/**
+ * DriverProfile.verifiedBy
+ */
+export type DriverProfile$verifiedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

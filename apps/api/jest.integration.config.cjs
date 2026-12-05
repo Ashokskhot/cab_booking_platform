@@ -24,7 +24,7 @@ module.exports = {
     '^(\\.{1,2}/.*)\\.js$': '$1',
   },
 
-  setupFiles: ['<rootDir>/test/load-test-env.mjs'],
+  setupFiles: ['<rootDir>/test/load-test-env.cjs'],
 
   testTimeout: 30000,
 };

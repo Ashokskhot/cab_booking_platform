@@ -1,4 +1,3 @@
-
 import {
   afterAll,
   beforeAll,
@@ -59,6 +58,7 @@ describe('AuthService Integration Tests', () => {
   });
 
   beforeEach(async () => {
+    await prisma.adminAuditLog.deleteMany();
     await prisma.companyApproval.deleteMany();
     await prisma.refreshToken.deleteMany();
     await prisma.company.deleteMany();

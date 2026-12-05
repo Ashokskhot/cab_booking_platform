@@ -35,3 +35,24 @@ export const CompanyApprovalDecision = {
 } as const
 
 export type CompanyApprovalDecision = (typeof CompanyApprovalDecision)[keyof typeof CompanyApprovalDecision]
+
+
+export const AdminAuditAction = {
+  COMPANY_APPROVED: 'COMPANY_APPROVED',
+  COMPANY_REJECTED: 'COMPANY_REJECTED',
+  DRIVER_VERIFIED: 'DRIVER_VERIFIED',
+  DRIVER_REJECTED: 'DRIVER_REJECTED',
+  USER_SUSPENDED: 'USER_SUSPENDED',
+  USER_REACTIVATED: 'USER_REACTIVATED'
+} as const
+
+export type AdminAuditAction = (typeof AdminAuditAction)[keyof typeof AdminAuditAction]
+
+
+export const AdminAuditTargetEntity = {
+  COMPANY: 'COMPANY',
+  DRIVER_PROFILE: 'DRIVER_PROFILE',
+  USER: 'USER'
+} as const
+
+export type AdminAuditTargetEntity = (typeof AdminAuditTargetEntity)[keyof typeof AdminAuditTargetEntity]

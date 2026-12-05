@@ -55,7 +55,8 @@ export const ModelName = {
   Company: 'Company',
   DriverProfile: 'DriverProfile',
   CompanyApproval: 'CompanyApproval',
-  RefreshToken: 'RefreshToken'
+  RefreshToken: 'RefreshToken',
+  AdminAuditLog: 'AdminAuditLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -106,6 +107,8 @@ export const DriverProfileScalarFieldEnum = {
   userId: 'userId',
   name: 'name',
   phone: 'phone',
+  verifiedAt: 'verifiedAt',
+  verifiedByUserId: 'verifiedByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -135,6 +138,20 @@ export const RefreshTokenScalarFieldEnum = {
 } as const
 
 export type RefreshTokenScalarFieldEnum = (typeof RefreshTokenScalarFieldEnum)[keyof typeof RefreshTokenScalarFieldEnum]
+
+
+export const AdminAuditLogScalarFieldEnum = {
+  id: 'id',
+  actorUserId: 'actorUserId',
+  targetUserId: 'targetUserId',
+  targetEntity: 'targetEntity',
+  targetEntityId: 'targetEntityId',
+  action: 'action',
+  details: 'details',
+  createdAt: 'createdAt'
+} as const
+
+export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
 
 
 export const SortOrder = {
