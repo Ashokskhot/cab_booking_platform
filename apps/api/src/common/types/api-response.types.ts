@@ -14,11 +14,18 @@ export interface ApiResponse<T = unknown> {
 /**
  * Pagination metadata included in list responses.
  */
-export interface ApiMeta {
+export interface ApiPaginationMeta {
   page: number;
   limit: number;
   total: number;
   totalPages: number;
+}
+
+/**
+ * Metadata attached to API responses.
+ */
+export interface ApiMeta {
+  pagination?: ApiPaginationMeta;
 }
 
 /**
@@ -56,7 +63,7 @@ export function buildPaginationMeta(
   page: number,
   limit: number,
   total: number,
-): ApiMeta {
+): ApiPaginationMeta {
   return {
     page,
     limit,
