@@ -16,9 +16,11 @@ completed job. B2C consumer ride-hailing is not part of this MVP.
 - **Completed:** Phases 1, 2 and 3.
 - **In progress:** Operational Profiles and Driver Compliance backend APIs are
   implemented and verified; Expo client workflows and production document
-  storage remain.
-- **Current development focus:** Complete the remaining client/storage work
-  in that milestone; no source evidence shows those tasks currently underway.
+  storage remain. Admin Web browser authentication and its placeholder
+  dashboard foundation are implemented; operational dashboard work remains.
+- **Current development focus:** Complete remaining operational client/storage
+  work and build the dependent marketplace workflows; no operational dashboard,
+  booking, notification or payment modules are complete.
 - **MVP status:** Incomplete. Do not mark the MVP complete until every required
   capability below is implemented and verified.
 
@@ -138,9 +140,10 @@ settlement process; those must not be inferred from this roadmap.
 - Integrate the dashboard with the implemented governance API and future
   booking/payment APIs.
 
-The existing company/driver decision, user-status and audit-log API is the
-backend foundation only; it is not the dashboard or the broader operational
-management experience.
+Admin Web now includes browser-specific Super Admin authentication, protected
+routes and a placeholder dashboard. The existing company/driver decision,
+user-status and audit-log APIs are backend foundations only; they are not the
+operational dashboard or the broader management experience.
 
 The dashboard's visual shell and other foundation work may proceed alongside
 backend development. Each operational dashboard capability depends on its

@@ -19,9 +19,9 @@ product version.
 ## Architecture Style
 
 The backend is a **modular NestJS monolith**. It owns domain logic and
-PostgreSQL access; clients communicate with it over HTTP. The repository has
-workspace placeholders for all three clients and shared packages, but those
-client applications, shared contracts and API client are not implemented yet.
+PostgreSQL access; clients communicate with it over HTTP. Admin Web contains
+browser authentication and a placeholder dashboard; the Expo applications and
+shared packages remain scaffolds.
 
 ```text
 cab-booking-platform/
@@ -29,7 +29,7 @@ cab-booking-platform/
 │   ├── api/              # NestJS modular monolith — identity, admin, profiles, vehicles, compliance
 │   ├── driver-app/       # React Native + Expo — package scaffold only
 │   ├── company-app/      # React Native + Expo — package scaffold only
-│   └── admin-web/        # React + Vite — package scaffold only
+│   └── admin-web/        # React + Vite — Super Admin auth shell and placeholder dashboard
 ├── packages/
 │   ├── shared-types/     # Package placeholder; no implemented contracts
 │   ├── validation/       # Package placeholder; no implemented schemas
@@ -67,7 +67,7 @@ shared source.
 | Health and database connectivity | Implemented |
 | Prisma database service | Implemented |
 | Configuration and common API concerns | Implemented |
-| Authentication and identity | Implemented for the three roles |
+| Authentication and identity | Mobile authentication for the three roles; separate browser session for active Super Admin |
 | Super Admin governance API | Implemented for company decisions, driver decisions, user status and audit-log retrieval |
 | Company/driver operational profile APIs | Implemented for owner-scoped read/update; Super Admin profile inspection API |
 | Driver vehicles | Implemented for registration, update, replacement/history, and Super Admin review |
@@ -96,8 +96,8 @@ history is persisted and review decisions are coupled to audit records.
 
 There are no transport-requirement, booking, notification, payment, fee,
 analytics or platform-configuration models in the current Prisma schema.
-Company/driver Expo workflows and the Super Admin web dashboard remain
-unimplemented.
+Company/driver Expo workflows and operational Super Admin dashboard modules
+remain unimplemented.
 
 ## Authentication and Authorization
 
@@ -110,8 +110,33 @@ operations as active users.
 The Super Admin API supports company approve/reject, basic driver
 verify/reject, user suspend/reactivate, paginated audit-log retrieval,
 operational profile inspection, vehicle/document listing and review, review
-history, and private document downloads. The web application that will expose
-these APIs to the Super Admin is not implemented.
+history, and private document downloads. Admin Web currently provides browser
+login, protected routing, session restoration/logout and a placeholder
+dashboard; the operational management UI is not implemented.
+
+### Browser Authentication for Admin Web
+
+The existing mobile authentication endpoints retain their JSON refresh-token
+contract. Admin Web uses separate `POST /api/v1/auth/web/login`,
+`POST /api/v1/auth/web/refresh` and `POST /api/v1/auth/web/logout` endpoints.
+These endpoints authenticate only an active `SUPER_ADMIN`; login and refresh
+return a short-lived access token in the response envelope and keep the
+rotating refresh token in an HttpOnly cookie. Logout revokes only the supplied
+browser refresh token. `GET /api/v1/auth/me` remains the current-user endpoint.
+
+The refresh cookie is named `admin_web_refresh`, scoped to
+`/api/v1/auth/web`, has `SameSite=Lax`, and is `Secure` in production. Browser
+auth requests require an exact configured `Origin` and
+`X-Requested-With: XMLHttpRequest`; credentialed CORS uses the same explicit
+allowlist, never a wildcard. Admin Web keeps access tokens in memory only and
+sends cookies with credentialed Axios requests.
+
+Set API `CORS_ORIGIN` to a comma-separated list of exact frontend origins (for
+local development, `http://localhost:5173`). Set Admin Web
+`VITE_API_BASE_URL` (for example, `http://localhost:3000/api/v1`). Copy the
+relevant `.env.example` files for local overrides; do not commit local
+environment files or secrets. Production must use HTTPS origins so the secure
+refresh cookie is sent.
 
 ## Database and Data Ownership
 

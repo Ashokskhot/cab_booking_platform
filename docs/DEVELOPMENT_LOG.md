@@ -75,7 +75,7 @@ operations console.
 
 ## Verification Recorded
 
-The current API checks were run against the current worktree:
+The Milestone 1 API checks recorded before browser authentication were:
 
 - Unit tests: 90 passed across 9 suites.
 - Integration tests: 40 passed across 6 suites. The integration harness blocks
@@ -89,6 +89,28 @@ The current API checks were run against the current worktree:
 The test totals cover current API auth, admin, profile, vehicle and compliance
 behavior. They do not represent tests for the unimplemented marketplace,
 payments, notifications, mobile apps, web dashboard or production deployment.
+
+## Admin Web Browser Authentication (Implemented Foundation)
+
+- Added separate Super Admin web login, refresh and logout endpoints while
+  preserving the mobile token response contract. Browser refresh tokens are
+  delivered only through an HttpOnly cookie; browser logout revokes only that
+  refresh-token record.
+- Added exact-origin and `X-Requested-With` checks for browser-auth endpoints,
+  explicit credentialed CORS origins, and production-secure cookie settings.
+- Added the Admin Web login form, in-memory access-token handling, startup
+  session restoration, protected routing and a placeholder dashboard. No
+  operational dashboard modules were added.
+- Added focused API unit/integration and Admin Web tests. The browser-auth
+  integration suite passed 6 tests. The Admin Web suite passed 9 tests.
+- Admin Web build and lint passed. API typecheck, lint and build passed. API
+  unit tests passed 101 tests across 10 suites.
+- Full API integration verification after this work passed 45 of 46 tests
+  across 7 suites. The browser-auth suite passed all 6 tests. One existing
+  admin audit-log integration assertion expects pagination metadata at a
+  response path where the endpoint does not currently provide it. The auth
+  integration cleanup was updated to remove Milestone 1 dependent records
+  before their parent driver profiles.
 
 ## Remaining Work
 

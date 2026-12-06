@@ -19,10 +19,10 @@ future product version.
 ## Overall Status
 
 **MVP is not complete.** Phases 1–3 are implemented. Operational profile,
-vehicle and driver-compliance backend APIs are now implemented and verified.
-This milestone remains in progress because the Expo client workflows and a
-production document-storage provider are not implemented. There is no source
-evidence that those remaining client/storage tasks are currently underway.
+vehicle and driver-compliance backend APIs are implemented. Admin Web now has
+a separate Super Admin browser-authentication flow and placeholder dashboard;
+the operational dashboard and Expo client workflows remain incomplete. The
+production document-storage provider is also not implemented.
 
 ## Completed Phases
 
@@ -97,7 +97,7 @@ fields; the operational profile APIs described above extend those records.
 | Operational reporting | Not implemented | Admin audit history exists, but it is not booking history or operational reporting. |
 | Direct Travel Company–Driver payment records | Not implemented | No payment or transaction records/API exist. |
 | Fixed platform fee per completed booking | Not implemented | No fee calculation or tracking exists. |
-| Super Admin web dashboard and operations | Not implemented | Basic Super Admin API operations exist; `apps/admin-web` is not scaffolded beyond its package manifest. |
+| Super Admin web dashboard and operations | Partial | Admin Web has browser login, in-memory access-token handling, protected routing, session restoration/logout and a placeholder dashboard. Operational dashboard modules remain unimplemented; existing Super Admin APIs are not the complete operations experience. |
 | Platform analytics and financial reporting | Not implemented | No analytics or financial reporting implementation exists. |
 | Security and access-control hardening | Partial | Authentication/admin controls exist; hardening across all MVP workflows remains. |
 | Integration and end-to-end testing | Partial | Auth/admin API test suites exist; marketplace and full MVP workflow coverage remains. |
@@ -108,19 +108,25 @@ fields; the operational profile APIs described above extend those records.
 
 Latest API checks run against the current worktree:
 
-- Unit tests: **90 passed** across 9 suites.
-- Integration tests: **40 passed** across 6 suites; the test harness enforces
-  the `cab_booking_test` database.
+- Unit tests: **101 passed** across 10 suites.
+- Integration tests: **45 passed, 1 failed** across 7 suites. The browser-auth
+  suite passed all 6 tests. One existing admin audit-log integration assertion
+  expects pagination metadata at a response path where the endpoint does not
+  currently provide it. Integration tests use the guarded `cab_booking_test`
+  database.
 - ESLint: **passed**.
 - Production build: **passed**.
 - Typecheck: **passed**.
+- Admin Web tests: **9 passed** across 3 suites; Admin Web lint and build
+  passed.
 - Prisma schema validation: **passed**. The additive operational-profile
   migration was applied to `cab_booking_test`; migration status is up to date
-  there. No other database was migrated.
+  there in the prior Milestone 1 verification. No migrations were run for the
+  browser-auth work.
 
 These results verify the current API workflows covered by the tests, not the
-unimplemented client applications, marketplace, payment features or full
-production readiness.
+unimplemented Expo applications, operational admin dashboard, marketplace,
+payment features or full production readiness.
 
 Milestone 1 test coverage includes owner-scoped profile updates, vehicle
 registration/replacement and history, document validation/replacement/private
