@@ -56,7 +56,11 @@ export const ModelName = {
   DriverProfile: 'DriverProfile',
   CompanyApproval: 'CompanyApproval',
   RefreshToken: 'RefreshToken',
-  AdminAuditLog: 'AdminAuditLog'
+  AdminAuditLog: 'AdminAuditLog',
+  Vehicle: 'Vehicle',
+  VehicleReviewHistory: 'VehicleReviewHistory',
+  ComplianceDocument: 'ComplianceDocument',
+  ComplianceDocumentReview: 'ComplianceDocumentReview'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -92,9 +96,18 @@ export const CompanyScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   name: 'name',
+  displayName: 'displayName',
   registrationNumber: 'registrationNumber',
   phone: 'phone',
   address: 'address',
+  contactPerson: 'contactPerson',
+  contactEmail: 'contactEmail',
+  businessDescription: 'businessDescription',
+  city: 'city',
+  state: 'state',
+  country: 'country',
+  postalCode: 'postalCode',
+  taxRegistrationNumber: 'taxRegistrationNumber',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -107,6 +120,16 @@ export const DriverProfileScalarFieldEnum = {
   userId: 'userId',
   name: 'name',
   phone: 'phone',
+  profilePhotoRef: 'profilePhotoRef',
+  address: 'address',
+  city: 'city',
+  state: 'state',
+  country: 'country',
+  postalCode: 'postalCode',
+  drivingExperienceYears: 'drivingExperienceYears',
+  languages: 'languages',
+  emergencyContactName: 'emergencyContactName',
+  emergencyContactPhone: 'emergencyContactPhone',
   verifiedAt: 'verifiedAt',
   verifiedByUserId: 'verifiedByUserId',
   createdAt: 'createdAt',
@@ -152,6 +175,76 @@ export const AdminAuditLogScalarFieldEnum = {
 } as const
 
 export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
+
+
+export const VehicleScalarFieldEnum = {
+  id: 'id',
+  driverProfileId: 'driverProfileId',
+  registrationNumber: 'registrationNumber',
+  vehicleType: 'vehicleType',
+  manufacturer: 'manufacturer',
+  model: 'model',
+  manufacturingYear: 'manufacturingYear',
+  seatingCapacity: 'seatingCapacity',
+  fuelType: 'fuelType',
+  color: 'color',
+  status: 'status',
+  verificationStatus: 'verificationStatus',
+  verifiedAt: 'verifiedAt',
+  verifiedByUserId: 'verifiedByUserId',
+  rejectionReason: 'rejectionReason',
+  replacesVehicleId: 'replacesVehicleId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VehicleScalarFieldEnum = (typeof VehicleScalarFieldEnum)[keyof typeof VehicleScalarFieldEnum]
+
+
+export const VehicleReviewHistoryScalarFieldEnum = {
+  id: 'id',
+  vehicleId: 'vehicleId',
+  reviewerUserId: 'reviewerUserId',
+  decision: 'decision',
+  reason: 'reason',
+  reviewedAt: 'reviewedAt'
+} as const
+
+export type VehicleReviewHistoryScalarFieldEnum = (typeof VehicleReviewHistoryScalarFieldEnum)[keyof typeof VehicleReviewHistoryScalarFieldEnum]
+
+
+export const ComplianceDocumentScalarFieldEnum = {
+  id: 'id',
+  driverProfileId: 'driverProfileId',
+  vehicleId: 'vehicleId',
+  documentType: 'documentType',
+  status: 'status',
+  storageKey: 'storageKey',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  expiresAt: 'expiresAt',
+  submittedAt: 'submittedAt',
+  reviewedAt: 'reviewedAt',
+  reviewedByUserId: 'reviewedByUserId',
+  rejectionReason: 'rejectionReason',
+  replacesDocumentId: 'replacesDocumentId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ComplianceDocumentScalarFieldEnum = (typeof ComplianceDocumentScalarFieldEnum)[keyof typeof ComplianceDocumentScalarFieldEnum]
+
+
+export const ComplianceDocumentReviewScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  reviewerUserId: 'reviewerUserId',
+  decision: 'decision',
+  reason: 'reason',
+  reviewedAt: 'reviewedAt'
+} as const
+
+export type ComplianceDocumentReviewScalarFieldEnum = (typeof ComplianceDocumentReviewScalarFieldEnum)[keyof typeof ComplianceDocumentReviewScalarFieldEnum]
 
 
 export const SortOrder = {

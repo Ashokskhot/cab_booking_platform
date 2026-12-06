@@ -10,6 +10,7 @@ export interface AppConfiguration {
   corsOrigin: string;
   logLevel: string;
   databaseUrl: string;
+  documentStoragePath?: string;
 }
 
 export default (): AppConfiguration => ({
@@ -20,4 +21,5 @@ export default (): AppConfiguration => ({
   corsOrigin: process.env.CORS_ORIGIN ?? '*',
   logLevel: process.env.LOG_LEVEL ?? 'info',
   databaseUrl: process.env.DATABASE_URL ?? '',
+  documentStoragePath: process.env.DOCUMENT_STORAGE_PATH,
 });

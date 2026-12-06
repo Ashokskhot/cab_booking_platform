@@ -48,19 +48,45 @@ not add driver document upload, document storage or document review workflows.
 The delivered admin endpoints are not a Super Admin web dashboard or complete
 operations console.
 
+## Operational Profiles and Driver Compliance (In Progress)
+
+- Added operational company and driver profile fields with owner-scoped
+  read/update APIs; Super Admin can inspect company and driver profiles.
+- Added vehicle registration, update, replacement and history APIs. A
+  PostgreSQL partial unique index enforces at most one current vehicle per
+  driver. Super Admin vehicle reviews retain decisions and reasons and create
+  audit records transactionally.
+- Added driver and vehicle document upload APIs with PDF/JPEG/PNG signature
+  validation and a 10 MiB limit, private owner-scoped content access,
+  replacement tracking and Super Admin document review/history.
+- Added a private local storage adapter for development/test use. It refuses
+  production startup; no production storage provider or Expo profile,
+  vehicle, upload or review screens are implemented.
+- Added an additive Prisma migration for the operational profile, vehicle,
+  document and review-history data. It has been applied only to the guarded
+  `cab_booking_test` database.
+- Added module-specific unit coverage for profiles, vehicles, compliance
+  documents, local private storage and Super Admin compliance management.
+- Added module-specific integration coverage for profile ownership/roles,
+  vehicle ownership/replacement/review, private document access/replacement,
+  and Super Admin review negatives.
+- Corrected local document storage so missing files consistently map to
+  `NotFoundException` regardless of runtime error object behavior.
+
 ## Verification Recorded
 
 The current API checks were run against the current worktree:
 
-- Unit tests: 47 passed across 4 suites.
-- Integration tests: 20 passed across 2 suites. The integration harness blocks
+- Unit tests: 90 passed across 9 suites.
+- Integration tests: 40 passed across 6 suites. The integration harness blocks
   any database other than `cab_booking_test`.
 - ESLint: passed.
 - Production build: passed.
-- Typecheck: not verified; the command did not finish and was terminated after
-  more than six minutes without reporting a result.
+- Typecheck: passed.
+- Prisma schema validation: passed; the test database migration status is
+  up to date.
 
-The test totals cover the current API test suites, including auth and admin
+The test totals cover current API auth, admin, profile, vehicle and compliance
 behavior. They do not represent tests for the unimplemented marketplace,
 payments, notifications, mobile apps, web dashboard or production deployment.
 

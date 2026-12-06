@@ -402,7 +402,11 @@ export const ModelName = {
   DriverProfile: 'DriverProfile',
   CompanyApproval: 'CompanyApproval',
   RefreshToken: 'RefreshToken',
-  AdminAuditLog: 'AdminAuditLog'
+  AdminAuditLog: 'AdminAuditLog',
+  Vehicle: 'Vehicle',
+  VehicleReviewHistory: 'VehicleReviewHistory',
+  ComplianceDocument: 'ComplianceDocument',
+  ComplianceDocumentReview: 'ComplianceDocumentReview'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -418,7 +422,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "company" | "driverProfile" | "companyApproval" | "refreshToken" | "adminAuditLog"
+    modelProps: "user" | "company" | "driverProfile" | "companyApproval" | "refreshToken" | "adminAuditLog" | "vehicle" | "vehicleReviewHistory" | "complianceDocument" | "complianceDocumentReview"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -866,6 +870,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Vehicle: {
+      payload: Prisma.$VehiclePayload<ExtArgs>
+      fields: Prisma.VehicleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VehicleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehiclePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VehicleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehiclePayload>
+        }
+        findFirst: {
+          args: Prisma.VehicleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehiclePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VehicleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehiclePayload>
+        }
+        findMany: {
+          args: Prisma.VehicleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehiclePayload>[]
+        }
+        create: {
+          args: Prisma.VehicleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehiclePayload>
+        }
+        createMany: {
+          args: Prisma.VehicleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VehicleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehiclePayload>[]
+        }
+        delete: {
+          args: Prisma.VehicleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehiclePayload>
+        }
+        update: {
+          args: Prisma.VehicleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehiclePayload>
+        }
+        deleteMany: {
+          args: Prisma.VehicleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VehicleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VehicleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehiclePayload>[]
+        }
+        upsert: {
+          args: Prisma.VehicleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehiclePayload>
+        }
+        aggregate: {
+          args: Prisma.VehicleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVehicle>
+        }
+        groupBy: {
+          args: Prisma.VehicleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VehicleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VehicleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VehicleCountAggregateOutputType> | number
+        }
+      }
+    }
+    VehicleReviewHistory: {
+      payload: Prisma.$VehicleReviewHistoryPayload<ExtArgs>
+      fields: Prisma.VehicleReviewHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.VehicleReviewHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehicleReviewHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.VehicleReviewHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehicleReviewHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.VehicleReviewHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehicleReviewHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.VehicleReviewHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehicleReviewHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.VehicleReviewHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehicleReviewHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.VehicleReviewHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehicleReviewHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.VehicleReviewHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.VehicleReviewHistoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehicleReviewHistoryPayload>[]
+        }
+        delete: {
+          args: Prisma.VehicleReviewHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehicleReviewHistoryPayload>
+        }
+        update: {
+          args: Prisma.VehicleReviewHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehicleReviewHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.VehicleReviewHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.VehicleReviewHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.VehicleReviewHistoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehicleReviewHistoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.VehicleReviewHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$VehicleReviewHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.VehicleReviewHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateVehicleReviewHistory>
+        }
+        groupBy: {
+          args: Prisma.VehicleReviewHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VehicleReviewHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.VehicleReviewHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.VehicleReviewHistoryCountAggregateOutputType> | number
+        }
+      }
+    }
+    ComplianceDocument: {
+      payload: Prisma.$ComplianceDocumentPayload<ExtArgs>
+      fields: Prisma.ComplianceDocumentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ComplianceDocumentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ComplianceDocumentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentPayload>
+        }
+        findFirst: {
+          args: Prisma.ComplianceDocumentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ComplianceDocumentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentPayload>
+        }
+        findMany: {
+          args: Prisma.ComplianceDocumentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentPayload>[]
+        }
+        create: {
+          args: Prisma.ComplianceDocumentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentPayload>
+        }
+        createMany: {
+          args: Prisma.ComplianceDocumentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ComplianceDocumentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentPayload>[]
+        }
+        delete: {
+          args: Prisma.ComplianceDocumentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentPayload>
+        }
+        update: {
+          args: Prisma.ComplianceDocumentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentPayload>
+        }
+        deleteMany: {
+          args: Prisma.ComplianceDocumentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ComplianceDocumentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ComplianceDocumentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentPayload>[]
+        }
+        upsert: {
+          args: Prisma.ComplianceDocumentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentPayload>
+        }
+        aggregate: {
+          args: Prisma.ComplianceDocumentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateComplianceDocument>
+        }
+        groupBy: {
+          args: Prisma.ComplianceDocumentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ComplianceDocumentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ComplianceDocumentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ComplianceDocumentCountAggregateOutputType> | number
+        }
+      }
+    }
+    ComplianceDocumentReview: {
+      payload: Prisma.$ComplianceDocumentReviewPayload<ExtArgs>
+      fields: Prisma.ComplianceDocumentReviewFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ComplianceDocumentReviewFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentReviewPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ComplianceDocumentReviewFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentReviewPayload>
+        }
+        findFirst: {
+          args: Prisma.ComplianceDocumentReviewFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentReviewPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ComplianceDocumentReviewFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentReviewPayload>
+        }
+        findMany: {
+          args: Prisma.ComplianceDocumentReviewFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentReviewPayload>[]
+        }
+        create: {
+          args: Prisma.ComplianceDocumentReviewCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentReviewPayload>
+        }
+        createMany: {
+          args: Prisma.ComplianceDocumentReviewCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ComplianceDocumentReviewCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentReviewPayload>[]
+        }
+        delete: {
+          args: Prisma.ComplianceDocumentReviewDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentReviewPayload>
+        }
+        update: {
+          args: Prisma.ComplianceDocumentReviewUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentReviewPayload>
+        }
+        deleteMany: {
+          args: Prisma.ComplianceDocumentReviewDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ComplianceDocumentReviewUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ComplianceDocumentReviewUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentReviewPayload>[]
+        }
+        upsert: {
+          args: Prisma.ComplianceDocumentReviewUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplianceDocumentReviewPayload>
+        }
+        aggregate: {
+          args: Prisma.ComplianceDocumentReviewAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateComplianceDocumentReview>
+        }
+        groupBy: {
+          args: Prisma.ComplianceDocumentReviewGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ComplianceDocumentReviewGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ComplianceDocumentReviewCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ComplianceDocumentReviewCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -922,9 +1222,18 @@ export const CompanyScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   name: 'name',
+  displayName: 'displayName',
   registrationNumber: 'registrationNumber',
   phone: 'phone',
   address: 'address',
+  contactPerson: 'contactPerson',
+  contactEmail: 'contactEmail',
+  businessDescription: 'businessDescription',
+  city: 'city',
+  state: 'state',
+  country: 'country',
+  postalCode: 'postalCode',
+  taxRegistrationNumber: 'taxRegistrationNumber',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -937,6 +1246,16 @@ export const DriverProfileScalarFieldEnum = {
   userId: 'userId',
   name: 'name',
   phone: 'phone',
+  profilePhotoRef: 'profilePhotoRef',
+  address: 'address',
+  city: 'city',
+  state: 'state',
+  country: 'country',
+  postalCode: 'postalCode',
+  drivingExperienceYears: 'drivingExperienceYears',
+  languages: 'languages',
+  emergencyContactName: 'emergencyContactName',
+  emergencyContactPhone: 'emergencyContactPhone',
   verifiedAt: 'verifiedAt',
   verifiedByUserId: 'verifiedByUserId',
   createdAt: 'createdAt',
@@ -982,6 +1301,76 @@ export const AdminAuditLogScalarFieldEnum = {
 } as const
 
 export type AdminAuditLogScalarFieldEnum = (typeof AdminAuditLogScalarFieldEnum)[keyof typeof AdminAuditLogScalarFieldEnum]
+
+
+export const VehicleScalarFieldEnum = {
+  id: 'id',
+  driverProfileId: 'driverProfileId',
+  registrationNumber: 'registrationNumber',
+  vehicleType: 'vehicleType',
+  manufacturer: 'manufacturer',
+  model: 'model',
+  manufacturingYear: 'manufacturingYear',
+  seatingCapacity: 'seatingCapacity',
+  fuelType: 'fuelType',
+  color: 'color',
+  status: 'status',
+  verificationStatus: 'verificationStatus',
+  verifiedAt: 'verifiedAt',
+  verifiedByUserId: 'verifiedByUserId',
+  rejectionReason: 'rejectionReason',
+  replacesVehicleId: 'replacesVehicleId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type VehicleScalarFieldEnum = (typeof VehicleScalarFieldEnum)[keyof typeof VehicleScalarFieldEnum]
+
+
+export const VehicleReviewHistoryScalarFieldEnum = {
+  id: 'id',
+  vehicleId: 'vehicleId',
+  reviewerUserId: 'reviewerUserId',
+  decision: 'decision',
+  reason: 'reason',
+  reviewedAt: 'reviewedAt'
+} as const
+
+export type VehicleReviewHistoryScalarFieldEnum = (typeof VehicleReviewHistoryScalarFieldEnum)[keyof typeof VehicleReviewHistoryScalarFieldEnum]
+
+
+export const ComplianceDocumentScalarFieldEnum = {
+  id: 'id',
+  driverProfileId: 'driverProfileId',
+  vehicleId: 'vehicleId',
+  documentType: 'documentType',
+  status: 'status',
+  storageKey: 'storageKey',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  expiresAt: 'expiresAt',
+  submittedAt: 'submittedAt',
+  reviewedAt: 'reviewedAt',
+  reviewedByUserId: 'reviewedByUserId',
+  rejectionReason: 'rejectionReason',
+  replacesDocumentId: 'replacesDocumentId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ComplianceDocumentScalarFieldEnum = (typeof ComplianceDocumentScalarFieldEnum)[keyof typeof ComplianceDocumentScalarFieldEnum]
+
+
+export const ComplianceDocumentReviewScalarFieldEnum = {
+  id: 'id',
+  documentId: 'documentId',
+  reviewerUserId: 'reviewerUserId',
+  decision: 'decision',
+  reason: 'reason',
+  reviewedAt: 'reviewedAt'
+} as const
+
+export type ComplianceDocumentReviewScalarFieldEnum = (typeof ComplianceDocumentReviewScalarFieldEnum)[keyof typeof ComplianceDocumentReviewScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1071,6 +1460,20 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'Int'
+ */
+export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+    
+
+
+/**
+ * Reference to a field of type 'Int[]'
+ */
+export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
  * Reference to a field of type 'CompanyApprovalDecision'
  */
 export type EnumCompanyApprovalDecisionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CompanyApprovalDecision'>
@@ -1113,16 +1516,128 @@ export type ListEnumAdminAuditActionFieldRefInput<$PrismaModel> = FieldRefInputT
 
 
 /**
- * Reference to a field of type 'Int'
+ * Reference to a field of type 'VehicleType'
  */
-export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
+export type EnumVehicleTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VehicleType'>
     
 
 
 /**
- * Reference to a field of type 'Int[]'
+ * Reference to a field of type 'VehicleType[]'
  */
-export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+export type ListEnumVehicleTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VehicleType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'VehicleFuelType'
+ */
+export type EnumVehicleFuelTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VehicleFuelType'>
+    
+
+
+/**
+ * Reference to a field of type 'VehicleFuelType[]'
+ */
+export type ListEnumVehicleFuelTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VehicleFuelType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'VehicleStatus'
+ */
+export type EnumVehicleStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VehicleStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'VehicleStatus[]'
+ */
+export type ListEnumVehicleStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VehicleStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'VehicleVerificationStatus'
+ */
+export type EnumVehicleVerificationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VehicleVerificationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'VehicleVerificationStatus[]'
+ */
+export type ListEnumVehicleVerificationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VehicleVerificationStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'VehicleReviewDecision'
+ */
+export type EnumVehicleReviewDecisionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VehicleReviewDecision'>
+    
+
+
+/**
+ * Reference to a field of type 'VehicleReviewDecision[]'
+ */
+export type ListEnumVehicleReviewDecisionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VehicleReviewDecision[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ComplianceDocumentType'
+ */
+export type EnumComplianceDocumentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ComplianceDocumentType'>
+    
+
+
+/**
+ * Reference to a field of type 'ComplianceDocumentType[]'
+ */
+export type ListEnumComplianceDocumentTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ComplianceDocumentType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ComplianceDocumentStatus'
+ */
+export type EnumComplianceDocumentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ComplianceDocumentStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ComplianceDocumentStatus[]'
+ */
+export type ListEnumComplianceDocumentStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ComplianceDocumentStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DocumentReviewDecision'
+ */
+export type EnumDocumentReviewDecisionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DocumentReviewDecision'>
+    
+
+
+/**
+ * Reference to a field of type 'DocumentReviewDecision[]'
+ */
+export type ListEnumDocumentReviewDecisionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DocumentReviewDecision[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Float[]'
+ */
+export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 /**
@@ -1282,6 +1797,10 @@ export type GlobalOmitConfig = {
   companyApproval?: Prisma.CompanyApprovalOmit
   refreshToken?: Prisma.RefreshTokenOmit
   adminAuditLog?: Prisma.AdminAuditLogOmit
+  vehicle?: Prisma.VehicleOmit
+  vehicleReviewHistory?: Prisma.VehicleReviewHistoryOmit
+  complianceDocument?: Prisma.ComplianceDocumentOmit
+  complianceDocumentReview?: Prisma.ComplianceDocumentReviewOmit
 }
 
 /* Types for Logging */

@@ -43,7 +43,13 @@ export const AdminAuditAction = {
   DRIVER_VERIFIED: 'DRIVER_VERIFIED',
   DRIVER_REJECTED: 'DRIVER_REJECTED',
   USER_SUSPENDED: 'USER_SUSPENDED',
-  USER_REACTIVATED: 'USER_REACTIVATED'
+  USER_REACTIVATED: 'USER_REACTIVATED',
+  VEHICLE_APPROVED: 'VEHICLE_APPROVED',
+  VEHICLE_REJECTED: 'VEHICLE_REJECTED',
+  DRIVER_DOCUMENT_APPROVED: 'DRIVER_DOCUMENT_APPROVED',
+  DRIVER_DOCUMENT_REJECTED: 'DRIVER_DOCUMENT_REJECTED',
+  VEHICLE_DOCUMENT_APPROVED: 'VEHICLE_DOCUMENT_APPROVED',
+  VEHICLE_DOCUMENT_REJECTED: 'VEHICLE_DOCUMENT_REJECTED'
 } as const
 
 export type AdminAuditAction = (typeof AdminAuditAction)[keyof typeof AdminAuditAction]
@@ -52,7 +58,95 @@ export type AdminAuditAction = (typeof AdminAuditAction)[keyof typeof AdminAudit
 export const AdminAuditTargetEntity = {
   COMPANY: 'COMPANY',
   DRIVER_PROFILE: 'DRIVER_PROFILE',
-  USER: 'USER'
+  USER: 'USER',
+  VEHICLE: 'VEHICLE',
+  COMPLIANCE_DOCUMENT: 'COMPLIANCE_DOCUMENT'
 } as const
 
 export type AdminAuditTargetEntity = (typeof AdminAuditTargetEntity)[keyof typeof AdminAuditTargetEntity]
+
+
+export const VehicleType = {
+  SEDAN: 'SEDAN',
+  SUV: 'SUV',
+  HATCHBACK: 'HATCHBACK',
+  VAN: 'VAN',
+  MINIBUS: 'MINIBUS',
+  BUS: 'BUS',
+  OTHER: 'OTHER'
+} as const
+
+export type VehicleType = (typeof VehicleType)[keyof typeof VehicleType]
+
+
+export const VehicleFuelType = {
+  PETROL: 'PETROL',
+  DIESEL: 'DIESEL',
+  CNG: 'CNG',
+  ELECTRIC: 'ELECTRIC',
+  HYBRID: 'HYBRID',
+  OTHER: 'OTHER'
+} as const
+
+export type VehicleFuelType = (typeof VehicleFuelType)[keyof typeof VehicleFuelType]
+
+
+export const VehicleStatus = {
+  CURRENT: 'CURRENT',
+  REPLACED: 'REPLACED',
+  DEACTIVATED: 'DEACTIVATED'
+} as const
+
+export type VehicleStatus = (typeof VehicleStatus)[keyof typeof VehicleStatus]
+
+
+export const VehicleVerificationStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type VehicleVerificationStatus = (typeof VehicleVerificationStatus)[keyof typeof VehicleVerificationStatus]
+
+
+export const ComplianceDocumentType = {
+  DRIVING_LICENCE: 'DRIVING_LICENCE',
+  IDENTITY_PROOF: 'IDENTITY_PROOF',
+  ADDRESS_PROOF: 'ADDRESS_PROOF',
+  PAN: 'PAN',
+  OTHER_DRIVER: 'OTHER_DRIVER',
+  VEHICLE_REGISTRATION: 'VEHICLE_REGISTRATION',
+  VEHICLE_INSURANCE: 'VEHICLE_INSURANCE',
+  VEHICLE_FITNESS: 'VEHICLE_FITNESS',
+  VEHICLE_PERMIT: 'VEHICLE_PERMIT',
+  VEHICLE_PUC: 'VEHICLE_PUC'
+} as const
+
+export type ComplianceDocumentType = (typeof ComplianceDocumentType)[keyof typeof ComplianceDocumentType]
+
+
+export const ComplianceDocumentStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  EXPIRED: 'EXPIRED',
+  REPLACED: 'REPLACED'
+} as const
+
+export type ComplianceDocumentStatus = (typeof ComplianceDocumentStatus)[keyof typeof ComplianceDocumentStatus]
+
+
+export const DocumentReviewDecision = {
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type DocumentReviewDecision = (typeof DocumentReviewDecision)[keyof typeof DocumentReviewDecision]
+
+
+export const VehicleReviewDecision = {
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type VehicleReviewDecision = (typeof VehicleReviewDecision)[keyof typeof VehicleReviewDecision]

@@ -38,12 +38,82 @@ enum AdminAuditAction {
   DRIVER_REJECTED
   USER_SUSPENDED
   USER_REACTIVATED
+  VEHICLE_APPROVED
+  VEHICLE_REJECTED
+  DRIVER_DOCUMENT_APPROVED
+  DRIVER_DOCUMENT_REJECTED
+  VEHICLE_DOCUMENT_APPROVED
+  VEHICLE_DOCUMENT_REJECTED
 }
 
 enum AdminAuditTargetEntity {
   COMPANY
   DRIVER_PROFILE
   USER
+  VEHICLE
+  COMPLIANCE_DOCUMENT
+}
+
+enum VehicleType {
+  SEDAN
+  SUV
+  HATCHBACK
+  VAN
+  MINIBUS
+  BUS
+  OTHER
+}
+
+enum VehicleFuelType {
+  PETROL
+  DIESEL
+  CNG
+  ELECTRIC
+  HYBRID
+  OTHER
+}
+
+enum VehicleStatus {
+  CURRENT
+  REPLACED
+  DEACTIVATED
+}
+
+enum VehicleVerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ComplianceDocumentType {
+  DRIVING_LICENCE
+  IDENTITY_PROOF
+  ADDRESS_PROOF
+  PAN
+  OTHER_DRIVER
+  VEHICLE_REGISTRATION
+  VEHICLE_INSURANCE
+  VEHICLE_FITNESS
+  VEHICLE_PERMIT
+  VEHICLE_PUC
+}
+
+enum ComplianceDocumentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+  REPLACED
+}
+
+enum DocumentReviewDecision {
+  APPROVED
+  REJECTED
+}
+
+enum VehicleReviewDecision {
+  APPROVED
+  REJECTED
 }
 
 // ==== MODELS ====
@@ -61,6 +131,10 @@ model User {
   company          Company?          @relation("UserCompany")
   driverProfile    DriverProfile?    @relation("UserDriver")
   driverProfilesVerified DriverProfile[] @relation("DriverProfileVerifiedBy")
+  vehiclesVerified      Vehicle[]        @relation("VehiclesVerifiedBy")
+  vehicleReviewHistory  VehicleReviewHistory[] @relation("VehicleReviewsBy")
+  documentsReviewed     ComplianceDocument[]       @relation("ComplianceDocumentsReviewedBy")
+  documentReviewHistory ComplianceDocumentReview[] @relation("DocumentReviewsBy")
   refreshTokens    RefreshToken[]    @relation("UserRefreshTokens")
   companyApprovals CompanyApproval[] @relation("CompanyApprovalsReviewedBy")
   actorAuditLogs   AdminAuditLog[]   @relation("AdminAuditLogsByActor")
@@ -74,9 +148,18 @@ model Company {
   id                 String   @id @default(uuid()) @db.Uuid
   userId             String   @unique @map("user_id") @db.Uuid
   name               String   @map("name") @db.VarChar(200)
+  displayName        String?  @map("display_name") @db.VarChar(200)
   registrationNumber String?  @unique @map("registration_number") @db.VarChar(100)
   phone              String   @map("phone") @db.VarChar(20)
   address            String   @map("address") @db.Text
+  contactPerson      String?  @map("contact_person") @db.VarChar(150)
+  contactEmail       String?  @map("contact_email") @db.VarChar(255)
+  businessDescription String? @map("business_description") @db.Text
+  city               String?  @map("city") @db.VarChar(100)
+  state              String?  @map("state") @db.VarChar(100)
+  country            String?  @map("country") @db.VarChar(100)
+  postalCode         String?  @map("postal_code") @db.VarChar(30)
+  taxRegistrationNumber String? @unique @map("tax_registration_number") @db.VarChar(100)
   createdAt          DateTime @default(now()) @map("created_at")
   updatedAt          DateTime @updatedAt @map("updated_at")
 
@@ -92,6 +175,16 @@ model DriverProfile {
   userId    String   @unique @map("user_id") @db.Uuid
   name      String   @map("name") @db.VarChar(150)
   phone     String   @map("phone") @db.VarChar(20)
+  profilePhotoRef String? @map("profile_photo_ref") @db.VarChar(500)
+  address     String?  @map("address") @db.Text
+  city        String?  @map("city") @db.VarChar(100)
+  state       String?  @map("state") @db.VarChar(100)
+  country     String?  @map("country") @db.VarChar(100)
+  postalCode  String?  @map("postal_code") @db.VarChar(30)
+  drivingExperienceYears Int? @map("driving_experience_years")
+  languages   String[] @default([])
+  emergencyContactName  String? @map("emergency_contact_name") @db.VarChar(150)
+  emergencyContactPhone String? @map("emergency_contact_phone") @db.VarChar(20)
   verifiedAt     DateTime?   @map("verified_at")
   verifiedByUserId String?   @map("verified_by_user_id") @db.Uuid
   createdAt    DateTime   @default(now()) @map("created_at")
@@ -100,6 +193,8 @@ model DriverProfile {
   // Relations
   user       User       @relation("UserDriver", fields: [userId], references: [id], onDelete: Restrict)
   verifiedBy User?      @relation("DriverProfileVerifiedBy", fields: [verifiedByUserId], references: [id], onDelete: Restrict)
+  vehicles   Vehicle[]
+  documents  ComplianceDocument[] @relation("DriverComplianceDocuments")
 
   @@map("driver_profiles")
 }
@@ -155,4 +250,100 @@ model AdminAuditLog {
   @@index([targetUserId])
   @@index([createdAt])
   @@map("admin_audit_logs")
+}
+
+model Vehicle {
+  id                    String                    @id @default(uuid()) @db.Uuid
+  driverProfileId       String                    @map("driver_profile_id") @db.Uuid
+  registrationNumber    String                    @unique @map("registration_number") @db.VarChar(100)
+  vehicleType           VehicleType               @map("vehicle_type")
+  manufacturer          String                    @db.VarChar(100)
+  model                 String                    @db.VarChar(100)
+  manufacturingYear     Int                       @map("manufacturing_year")
+  seatingCapacity       Int                       @map("seating_capacity")
+  fuelType              VehicleFuelType           @map("fuel_type")
+  color                 String                    @db.VarChar(50)
+  status                VehicleStatus             @default(CURRENT)
+  verificationStatus    VehicleVerificationStatus @default(PENDING) @map("verification_status")
+  verifiedAt            DateTime?                 @map("verified_at")
+  verifiedByUserId      String?                   @map("verified_by_user_id") @db.Uuid
+  rejectionReason       String?                   @map("rejection_reason") @db.Text
+  replacesVehicleId     String?                   @unique @map("replaces_vehicle_id") @db.Uuid
+  createdAt             DateTime                  @default(now()) @map("created_at")
+  updatedAt             DateTime                  @updatedAt @map("updated_at")
+
+  driver       DriverProfile @relation(fields: [driverProfileId], references: [id], onDelete: Restrict)
+  verifiedBy   User?         @relation("VehiclesVerifiedBy", fields: [verifiedByUserId], references: [id], onDelete: Restrict)
+  replaces     Vehicle?      @relation("VehicleReplacements", fields: [replacesVehicleId], references: [id], onDelete: Restrict)
+  replacedBy   Vehicle?      @relation("VehicleReplacements")
+  documents    ComplianceDocument[] @relation("VehicleComplianceDocuments")
+  reviewHistory VehicleReviewHistory[]
+
+  @@index([driverProfileId, status])
+  @@index([verificationStatus, status])
+  @@index([createdAt])
+  @@map("vehicles")
+}
+
+model VehicleReviewHistory {
+  id             String               @id @default(uuid()) @db.Uuid
+  vehicleId      String               @map("vehicle_id") @db.Uuid
+  reviewerUserId String               @map("reviewer_user_id") @db.Uuid
+  decision       VehicleReviewDecision
+  reason         String?              @db.Text
+  reviewedAt     DateTime             @default(now()) @map("reviewed_at")
+
+  vehicle  Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  reviewer User    @relation("VehicleReviewsBy", fields: [reviewerUserId], references: [id], onDelete: Restrict)
+
+  @@index([vehicleId, reviewedAt])
+  @@index([reviewerUserId])
+  @@map("vehicle_review_history")
+}
+
+model ComplianceDocument {
+  id                 String                  @id @default(uuid()) @db.Uuid
+  driverProfileId    String?                 @map("driver_profile_id") @db.Uuid
+  vehicleId          String?                 @map("vehicle_id") @db.Uuid
+  documentType       ComplianceDocumentType  @map("document_type")
+  status             ComplianceDocumentStatus @default(PENDING)
+  storageKey         String                  @unique @map("storage_key") @db.VarChar(255)
+  mimeType           String                  @map("mime_type") @db.VarChar(100)
+  sizeBytes          Int                     @map("size_bytes")
+  expiresAt          DateTime?               @map("expires_at")
+  submittedAt        DateTime                @default(now()) @map("submitted_at")
+  reviewedAt         DateTime?               @map("reviewed_at")
+  reviewedByUserId   String?                 @map("reviewed_by_user_id") @db.Uuid
+  rejectionReason    String?                 @map("rejection_reason") @db.Text
+  replacesDocumentId String?                 @unique @map("replaces_document_id") @db.Uuid
+  createdAt          DateTime                @default(now()) @map("created_at")
+  updatedAt          DateTime                @updatedAt @map("updated_at")
+
+  driverProfile DriverProfile? @relation("DriverComplianceDocuments", fields: [driverProfileId], references: [id], onDelete: Restrict)
+  vehicle       Vehicle?       @relation("VehicleComplianceDocuments", fields: [vehicleId], references: [id], onDelete: Restrict)
+  reviewedBy    User?          @relation("ComplianceDocumentsReviewedBy", fields: [reviewedByUserId], references: [id], onDelete: Restrict)
+  replaces      ComplianceDocument? @relation("ComplianceDocumentReplacements", fields: [replacesDocumentId], references: [id], onDelete: Restrict)
+  replacedBy    ComplianceDocument? @relation("ComplianceDocumentReplacements")
+  reviews       ComplianceDocumentReview[]
+
+  @@index([driverProfileId, documentType, status])
+  @@index([vehicleId, documentType, status])
+  @@index([status, submittedAt])
+  @@map("compliance_documents")
+}
+
+model ComplianceDocumentReview {
+  id             String                @id @default(uuid()) @db.Uuid
+  documentId     String                @map("document_id") @db.Uuid
+  reviewerUserId String                @map("reviewer_user_id") @db.Uuid
+  decision       DocumentReviewDecision
+  reason         String?               @db.Text
+  reviewedAt     DateTime              @default(now()) @map("reviewed_at")
+
+  document ComplianceDocument @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  reviewer User               @relation("DocumentReviewsBy", fields: [reviewerUserId], references: [id], onDelete: Restrict)
+
+  @@index([documentId, reviewedAt])
+  @@index([reviewerUserId])
+  @@map("compliance_document_reviews")
 }

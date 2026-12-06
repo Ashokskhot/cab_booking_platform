@@ -71,3 +71,23 @@ export type RefreshToken = Prisma.RefreshTokenModel
  * 
  */
 export type AdminAuditLog = Prisma.AdminAuditLogModel
+/**
+ * Model Vehicle
+ * 
+ */
+export type Vehicle = Prisma.VehicleModel
+/**
+ * Model VehicleReviewHistory
+ * 
+ */
+export type VehicleReviewHistory = Prisma.VehicleReviewHistoryModel
+/**
+ * Model ComplianceDocument
+ * 
+ */
+export type ComplianceDocument = Prisma.ComplianceDocumentModel
+/**
+ * Model ComplianceDocumentReview
+ * 
+ */
+export type ComplianceDocumentReview = Prisma.ComplianceDocumentReviewModel

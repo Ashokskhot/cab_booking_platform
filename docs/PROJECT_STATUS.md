@@ -18,10 +18,11 @@ future product version.
 
 ## Overall Status
 
-**MVP is not complete.** Phases 1–3 are implemented. The current development
-focus is the next planned milestone: operational company and driver profiles,
-driver vehicle information, and driver document upload and verification.
-There is no source evidence that this milestone is currently in progress.
+**MVP is not complete.** Phases 1–3 are implemented. Operational profile,
+vehicle and driver-compliance backend APIs are now implemented and verified.
+This milestone remains in progress because the Expo client workflows and a
+production document-storage provider are not implemented. There is no source
+evidence that those remaining client/storage tasks are currently underway.
 
 ## Completed Phases
 
@@ -60,22 +61,33 @@ web dashboard or operational management experience.
 ## Implemented Modules
 
 The implemented backend modules are health, Prisma/database access,
-configuration, shared API concerns, authentication and Super Admin
-management/audit logging. The current Prisma schema contains identity and
-admin-audit entities only; it has no booking, vehicle, document, payment or
-platform-fee models.
+configuration, shared API concerns, authentication, Super Admin
+management/audit logging, operational profiles, vehicles and compliance
+documents. Company and driver profile APIs support owner-scoped reads and
+updates. Drivers can register, update and replace vehicles; a PostgreSQL
+partial unique index enforces at most one current vehicle per driver. Driver
+document APIs accept PDF/JPEG/PNG uploads, validate file signatures and size,
+provide owner-scoped metadata/content access, and support document replacement.
+Private local document storage is development/test-only and refuses to start
+in production. Super Admin APIs can inspect profiles, review vehicles and
+documents, view review history, and access private document content; review
+decisions and audit records are transactional.
 
-Company registration stores a basic name, registration number, phone and
-address. Driver registration stores a basic name and phone. These records do
-not constitute operational profile-management workflows.
+The Prisma schema now includes operational profile, vehicle, compliance
+document and review-history entities in addition to identity and admin-audit
+data. It still has no transport-requirement, booking, trip, notification,
+payment or platform-fee models.
+
+Company and driver registration still start with basic identity/contact
+fields; the operational profile APIs described above extend those records.
 
 ## MVP Capability Assessment
 
 | Capability | Status | Source-based assessment |
 |---|---|---|
-| Driver document upload, storage and verification workflow | Not implemented | Basic driver verification exists; there are no document records, upload APIs or storage workflows. |
-| Company operational profile and management | Partial | Registration captures basic company fields; profile editing and operational management are absent. |
-| Driver operational profile and vehicle management | Partial | Basic driver name/phone profile exists; operational profile and vehicle management are absent. |
+| Driver document upload, storage and verification workflow | Partial | Upload, signature/size validation, private development/test storage, owner access and Super Admin review APIs are implemented. Production storage and Expo submission/review experiences are not. Basic driver account verification remains a separate Phase 3 workflow. |
+| Company operational profile and management | Partial | Owner-scoped profile read/update and Super Admin profile inspection APIs are implemented; the company Expo workflows and broader operations UI are not. |
+| Driver operational profile and vehicle management | Partial | Owner-scoped profile and vehicle APIs, replacement/history, one-current-vehicle database enforcement and Super Admin vehicle review are implemented; the Driver Expo workflows are not. |
 | Travel Company requirement creation and publishing | Not implemented | No requirement/transport-request API or model exists. |
 | Driver job discovery and offers/applications | Not implemented | No job discovery, offer or application workflow exists. |
 | Driver selection and booking assignment | Not implemented | No booking assignment workflow exists. |
@@ -96,16 +108,24 @@ not constitute operational profile-management workflows.
 
 Latest API checks run against the current worktree:
 
-- Unit tests: **47 passed** across 4 suites.
-- Integration tests: **20 passed** across 2 suites; the test harness enforces
+- Unit tests: **90 passed** across 9 suites.
+- Integration tests: **40 passed** across 6 suites; the test harness enforces
   the `cab_booking_test` database.
 - ESLint: **passed**.
 - Production build: **passed**.
-- Typecheck: **not verified**; the command did not finish and was terminated
-  after more than six minutes without reporting a result.
+- Typecheck: **passed**.
+- Prisma schema validation: **passed**. The additive operational-profile
+  migration was applied to `cab_booking_test`; migration status is up to date
+  there. No other database was migrated.
 
-These results verify the current API test/check suites, not the unimplemented
-MVP workflows or full production readiness.
+These results verify the current API workflows covered by the tests, not the
+unimplemented client applications, marketplace, payment features or full
+production readiness.
+
+Milestone 1 test coverage includes owner-scoped profile updates, vehicle
+registration/replacement and history, document validation/replacement/private
+access, Super Admin review history, audit logging, role authorization and
+expired/missing/invalid-state cases.
 
 ## Future Version — Out of MVP
 

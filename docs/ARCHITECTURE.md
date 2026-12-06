@@ -26,7 +26,7 @@ client applications, shared contracts and API client are not implemented yet.
 ```text
 cab-booking-platform/
 ├── apps/
-│   ├── api/              # NestJS modular monolith — implemented foundation
+│   ├── api/              # NestJS modular monolith — identity, admin, profiles, vehicles, compliance
 │   ├── driver-app/       # React Native + Expo — package scaffold only
 │   ├── company-app/      # React Native + Expo — package scaffold only
 │   └── admin-web/        # React + Vite — package scaffold only
@@ -69,29 +69,35 @@ shared source.
 | Configuration and common API concerns | Implemented |
 | Authentication and identity | Implemented for the three roles |
 | Super Admin governance API | Implemented for company decisions, driver decisions, user status and audit-log retrieval |
-| Company/driver operational profile management | Not implemented |
-| Driver documents and vehicles | Not implemented |
+| Company/driver operational profile APIs | Implemented for owner-scoped read/update; Super Admin profile inspection API |
+| Driver vehicles | Implemented for registration, update, replacement/history, and Super Admin review |
+| Driver compliance documents | Implemented for upload, private owner access and Super Admin review; local storage is development/test-only |
 | Transport requirements, discovery, offers and bookings | Not implemented |
 | Booking trip lifecycle, notifications and history | Not implemented |
 | Direct payment records and fixed platform fees | Not implemented |
 | Platform analytics and financial reporting | Not implemented |
 
-### Implemented Identity and Governance Data
+### Implemented Identity, Governance and Operational Data
 
 The Prisma schema currently contains:
 
-- `User`, `Company`, `DriverProfile`, `CompanyApproval`, `RefreshToken` and
-  `AdminAuditLog`.
+- `User`, `Company`, `DriverProfile`, `CompanyApproval`, `RefreshToken`,
+  `AdminAuditLog`, `Vehicle`, `VehicleReviewHistory`, `ComplianceDocument` and
+  `ComplianceDocumentReview`.
 - `UserRole`: `SUPER_ADMIN`, `TRAVEL_COMPANY`, `DRIVER`.
-- Account-status and admin-audit enums.
+- Account-status, admin-audit, vehicle and compliance-review enums.
 
-Company registration captures basic company identity/contact fields; driver
-registration captures a name and phone number. Basic driver verification and
-company approval do not include document upload or document management.
+Company and driver profiles include operational fields managed through
+role-scoped APIs. Drivers can manage one current vehicle plus its replacement
+history; a partial unique database index enforces the one-current-vehicle
+invariant. Compliance documents are stored outside the database; Prisma holds
+private storage keys and metadata, not document bytes. Super Admin review
+history is persisted and review decisions are coupled to audit records.
 
-There are no booking, transport requirement, vehicle, uploaded-document,
-notification, payment, fee, analytics or platform-configuration models in the
-current Prisma schema.
+There are no transport-requirement, booking, notification, payment, fee,
+analytics or platform-configuration models in the current Prisma schema.
+Company/driver Expo workflows and the Super Admin web dashboard remain
+unimplemented.
 
 ## Authentication and Authorization
 
@@ -101,18 +107,23 @@ current-user endpoint. `JwtAuthGuard` validates authenticated requests and
 validated so pending/rejected/suspended accounts cannot use protected
 operations as active users.
 
-The Super Admin API currently supports company approve/reject, driver
-verify/reject, user suspend/reactivate and paginated audit-log retrieval.
-Approval/rejection is implemented. The web application that will expose this
-API to the Super Admin is not implemented.
+The Super Admin API supports company approve/reject, basic driver
+verify/reject, user suspend/reactivate, paginated audit-log retrieval,
+operational profile inspection, vehicle/document listing and review, review
+history, and private document downloads. The web application that will expose
+these APIs to the Super Admin is not implemented.
 
 ## Database and Data Ownership
 
 - PostgreSQL/Prisma is the API's persistence layer.
 - Database access is through `PrismaService` in `apps/api`.
 - Schema changes are managed through Prisma migrations.
-- Current persistent business data is limited to identity, approvals, refresh
-  tokens and admin audit records.
+- Persistent data includes identity, approvals, refresh tokens, admin audit
+  records, operational profiles, vehicles, compliance-document metadata and
+  review history.
+- Document bytes use a private local adapter for development/test only. It
+  rejects production startup; a production private-storage provider is not
+  implemented.
 - Direct Travel Company–Driver transactions, booking assignment and the
   per-completed-job platform fee are product rules for future MVP modules, not
   current database behavior.

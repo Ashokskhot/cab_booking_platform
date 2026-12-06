@@ -8,6 +8,8 @@ import { LoggerModule } from './common/logging/logger.module.js';
 import { SwaggerModuleRoot } from './common/swagger/swagger.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AdminModule } from './admin/admin.module.js';
+import { ProfileModule } from './profiles/profile.module.js';
+import { VehicleModule } from './vehicles/vehicle.module.js';
 
 @Module({
   imports: [
@@ -20,6 +22,8 @@ import { AdminModule } from './admin/admin.module.js';
     HealthModule,
     PrismaModule,
     AuthModule,
+    ProfileModule,
+    VehicleModule,
     AdminModule,
     LoggerModule.forRoot(),
     SwaggerModuleRoot,

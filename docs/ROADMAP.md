@@ -14,10 +14,11 @@ completed job. B2C consumer ride-hailing is not part of this MVP.
 ## Status Summary
 
 - **Completed:** Phases 1, 2 and 3.
-- **In progress:** No remaining MVP milestone is evidenced as currently in
-  progress.
-- **Next planned focus:** Operational company/driver profiles, driver vehicle
-  information, and driver document upload and verification.
+- **In progress:** Operational Profiles and Driver Compliance backend APIs are
+  implemented and verified; Expo client workflows and production document
+  storage remain.
+- **Current development focus:** Complete the remaining client/storage work
+  in that milestone; no source evidence shows those tasks currently underway.
 - **MVP status:** Incomplete. Do not mark the MVP complete until every required
   capability below is implemented and verified.
 
@@ -64,19 +65,37 @@ dashboard.
 
 ## Remaining MVP Milestones
 
-All milestones below are **planned**, not implemented. Their grouping follows
-the current product dependencies; there are no estimates or delivery dates.
+Milestone statuses below reflect the implementation boundary and remaining
+work. Their grouping follows product dependencies; there are no estimates or
+delivery dates.
 
-### Operational Profiles and Driver Compliance — Planned
+### Operational Profiles and Driver Compliance — In Progress
 
-Build on the existing identity and registration records:
+Backend implementation is present for:
 
-- Company operational profile and management workflows.
-- Driver operational profile and vehicle information/management.
-- Driver document upload, storage and Super Admin review/verification
-  workflow.
+- Owner-scoped company and driver profile read/update APIs, plus Super Admin
+  profile inspection.
+- Driver vehicle registration, update, replacement and history APIs. The
+  database enforces at most one current vehicle per driver; Super Admin can
+  review vehicles with reasons and retained review history.
+- Driver document upload with PDF/JPEG/PNG signature checks and a 10 MiB
+  limit, owner-scoped metadata/private-content access, replacement history,
+  and Super Admin listing, private-content access and approve/reject review.
+  Review decisions are recorded with audit logs in the same transaction.
+
+The current file-storage adapter is private local storage for development and
+tests only; it intentionally prevents production startup. A production
+private-storage provider and the corresponding Travel Company/Driver Expo
+workflows have not been implemented. Basic driver account verification from
+Phase 3 remains distinct from document and vehicle reviews.
 
 **Depends on:** Phase 2 identity and Phase 3 governance APIs.
+**Remaining before completion:** Expo profile/vehicle/document workflows and
+production private document storage.
+**Test coverage:** Backend unit and integration coverage is present for
+profile ownership, vehicle lifecycle/replacement, compliance upload and private
+access, and Super Admin vehicle/document reviews. This does not complete the
+remaining client/storage work or the later marketplace milestones.
 
 ### Transport Marketplace and Booking Lifecycle — Planned
 

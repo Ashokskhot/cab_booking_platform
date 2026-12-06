@@ -18,6 +18,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { ResponseInterceptor } from '../common/interceptors/response.interceptor.js';
 import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter.js';
 import { RequestIdMiddleware } from '../common/middleware/request-id.middleware.js';
+import { DOCUMENT_STORAGE } from '../compliance/document-storage.js';
 
 const TEST_PASSWORD = 'Integration-Test-Password-123!';
 const API_PREFIX = '/api/v1';
@@ -28,6 +29,11 @@ type ApiResult = {
     success?: boolean;
     message?: string;
     data?: {
+      id?: string;
+      city?: string | null;
+      languages?: string[];
+      status?: string;
+      verificationStatus?: string;
       accessToken?: string;
       user?: { id: string; role: string };
       items?: Array<Record<string, unknown>>;
@@ -84,6 +90,41 @@ describe('Admin API integration', () => {
     };
   }
 
+  async function requestUpload(
+    path: string,
+    token: string,
+    documentType: string,
+    contents: Buffer,
+    mimeType = 'application/pdf',
+    expiresAt?: string,
+  ): Promise<ApiResult> {
+    const form = new FormData();
+    form.append('documentType', documentType);
+    if (expiresAt) form.append('expiresAt', expiresAt);
+    form.append(
+      'file',
+      new Blob([contents], { type: mimeType }),
+      'document-upload',
+    );
+
+    const response = await fetch(`${baseUrl}${API_PREFIX}${path}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      body: form,
+    });
+
+    return {
+      status: response.status,
+      body: (await response.json()) as ApiResult['body'],
+    };
+  }
+
+  async function requestContent(path: string, token: string) {
+    return fetch(`${baseUrl}${API_PREFIX}${path}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  }
+
   async function createUser(
     role: 'SUPER_ADMIN' | 'TRAVEL_COMPANY' | 'DRIVER',
     status: 'ACTIVE' | 'PENDING_APPROVAL' | 'PENDING_VERIFICATION' | 'SUSPENDED' = 'ACTIVE',
@@ -131,6 +172,35 @@ describe('Admin API integration', () => {
     return { user, driverProfile };
   }
 
+  async function createVehicle(driverProfileId: string, registrationNumber: string) {
+    return prisma.vehicle.create({
+      data: {
+        driverProfileId,
+        registrationNumber,
+        vehicleType: 'SEDAN',
+        manufacturer: 'Test manufacturer',
+        model: 'Test model',
+        manufacturingYear: 2022,
+        seatingCapacity: 4,
+        fuelType: 'PETROL',
+        color: 'White',
+      },
+    });
+  }
+
+  async function clearTestData() {
+    await prisma.adminAuditLog.deleteMany();
+    await prisma.companyApproval.deleteMany();
+    await prisma.complianceDocumentReview.deleteMany();
+    await prisma.vehicleReviewHistory.deleteMany();
+    await prisma.complianceDocument.deleteMany();
+    await prisma.vehicle.deleteMany();
+    await prisma.refreshToken.deleteMany();
+    await prisma.company.deleteMany();
+    await prisma.driverProfile.deleteMany();
+    await prisma.user.deleteMany();
+  }
+
   async function login(email: string): Promise<string> {
     const result = await request('/auth/login', {
       method: 'POST',
@@ -162,9 +232,25 @@ describe('Admin API integration', () => {
       );
     }
 
+    const storedDocuments = new Map<string, Buffer>();
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(DOCUMENT_STORAGE)
+      .useValue({
+        save: async (key: string, contents: Buffer) => {
+          storedDocuments.set(key, Buffer.from(contents));
+        },
+        read: async (key: string) => {
+          const contents = storedDocuments.get(key);
+          if (!contents) throw new Error('Test document content not found');
+          return Buffer.from(contents);
+        },
+        remove: async (key: string) => {
+          storedDocuments.delete(key);
+        },
+      })
+      .compile();
 
     app = moduleRef.createNestApplication();
 
@@ -198,12 +284,7 @@ describe('Admin API integration', () => {
 
   beforeEach(async () => {
     // Delete audit records before users because audit relations use Restrict.
-    await prisma.adminAuditLog.deleteMany();
-    await prisma.companyApproval.deleteMany();
-    await prisma.refreshToken.deleteMany();
-    await prisma.company.deleteMany();
-    await prisma.driverProfile.deleteMany();
-    await prisma.user.deleteMany();
+    await clearTestData();
 
     const admin = await createUser('SUPER_ADMIN');
     adminUserId = admin.id;
@@ -211,6 +292,7 @@ describe('Admin API integration', () => {
   });
 
   afterAll(async () => {
+    if (prisma) await clearTestData();
     await app?.close();
   });
 
@@ -321,7 +403,6 @@ describe('Admin API integration', () => {
       const updatedUser = await prisma.user.findUniqueOrThrow({
         where: { id: user.id },
       });
-
       const updatedProfile = await prisma.driverProfile.findUniqueOrThrow({
         where: { id: driverProfile.id },
       });
@@ -368,6 +449,269 @@ describe('Admin API integration', () => {
           where: { action: 'DRIVER_REJECTED', targetUserId: user.id },
         }),
       ).resolves.toBe(1);
+    });
+  });
+
+  describe('Operational profiles, vehicles, and compliance', () => {
+    it('lets a company manage its profile and lets Super Admin inspect it', async () => {
+      const { company, user } = await createCompany('ACTIVE');
+      const token = await login(user.email);
+
+      const update = await request('/companies/me/profile', {
+        method: 'PATCH',
+        token,
+        body: {
+          displayName: 'Northstar Travel',
+          city: 'Pune',
+          taxRegistrationNumber: 'tax-001',
+        },
+      });
+      expect(update.status).toBe(200);
+      expect(update.body.data).toMatchObject({
+        id: company.id,
+        displayName: 'Northstar Travel',
+        city: 'Pune',
+        taxRegistrationNumber: 'TAX-001',
+      });
+
+      const adminView = await request(
+        `/admin/companies/${company.id}/profile`,
+        { token: adminToken },
+      );
+      expect(adminView.status).toBe(200);
+      expect(adminView.body.data).toMatchObject({
+        id: company.id,
+        legalName: company.name,
+        user: { email: user.email, status: 'ACTIVE' },
+      });
+    });
+
+    it('updates only the authenticated driver profile and enforces a single current vehicle', async () => {
+      const { user, driverProfile } = await createDriver('ACTIVE');
+      const other = await createDriver('ACTIVE');
+      const token = await login(user.email);
+
+      const profileUpdate = await request('/drivers/me/profile', {
+        method: 'PATCH',
+        token,
+        body: { city: 'Pune', languages: [' English ', 'Hindi'] },
+      });
+
+      expect(profileUpdate.status).toBe(200);
+      expect(profileUpdate.body.data).toMatchObject({
+        id: driverProfile.id,
+        city: 'Pune',
+        languages: ['English', 'Hindi'],
+      });
+      expect(
+        await prisma.driverProfile.findUniqueOrThrow({
+          where: { id: other.driverProfile.id },
+          select: { city: true },
+        }),
+      ).toEqual({ city: null });
+
+      const vehiclePayload = {
+        registrationNumber: 'TEST-1234',
+        vehicleType: 'SEDAN',
+        manufacturer: 'Test manufacturer',
+        model: 'Test model',
+        manufacturingYear: 2022,
+        seatingCapacity: 4,
+        fuelType: 'PETROL',
+        color: 'White',
+      };
+      const registrations = await Promise.all([
+        request('/drivers/me/vehicle', {
+          method: 'POST',
+          token,
+          body: vehiclePayload,
+        }),
+        request('/drivers/me/vehicle', {
+          method: 'POST',
+          token,
+          body: { ...vehiclePayload, registrationNumber: 'TEST-5678' },
+        }),
+      ]);
+
+      expect(registrations.map(({ status }) => status).sort()).toEqual([201, 409]);
+      expect(
+        await prisma.vehicle.count({
+          where: { driverProfileId: driverProfile.id, status: 'CURRENT' },
+        }),
+      ).toBe(1);
+
+      const originalVehicle = await prisma.vehicle.findFirstOrThrow({
+        where: { driverProfileId: driverProfile.id, status: 'CURRENT' },
+      });
+      const replacement = await request('/drivers/me/vehicle/replace', {
+        method: 'POST',
+        token,
+        body: { ...vehiclePayload, registrationNumber: 'TEST-REPLACEMENT' },
+      });
+      expect(replacement.status).toBe(201);
+      expect(
+        await prisma.vehicle.findUniqueOrThrow({
+          where: { id: originalVehicle.id },
+          select: { status: true },
+        }),
+      ).toEqual({ status: 'REPLACED' });
+      expect(
+        await prisma.vehicle.count({
+          where: { driverProfileId: driverProfile.id, status: 'CURRENT' },
+        }),
+      ).toBe(1);
+    });
+
+    it('lets Super Admin review a vehicle and persists its review and audit history', async () => {
+      const { user, driverProfile } = await createDriver('ACTIVE');
+      const vehicle = await createVehicle(driverProfile.id, 'ADMIN-1234');
+      const result = await request(`/admin/vehicles/${vehicle.id}/approve`, {
+        method: 'POST',
+        token: adminToken,
+      });
+
+      expect(result.status).toBe(201);
+      expect(result.body.data).toMatchObject({
+        id: vehicle.id,
+        verificationStatus: 'APPROVED',
+      });
+      await expect(
+        prisma.vehicleReviewHistory.count({
+          where: { vehicleId: vehicle.id, reviewerUserId: adminUserId },
+        }),
+      ).resolves.toBe(1);
+      await expect(
+        prisma.adminAuditLog.count({
+          where: {
+            action: 'VEHICLE_APPROVED',
+            targetUserId: user.id,
+          },
+        }),
+      ).resolves.toBe(1);
+    });
+
+    it('validates uploaded document content, protects ownership, and audits admin review', async () => {
+      const { user: owner } = await createDriver('ACTIVE');
+      const { user: other } = await createDriver('ACTIVE');
+      const ownerToken = await login(owner.email);
+      const otherToken = await login(other.email);
+      const pdf = Buffer.from('%PDF-1.7\ncompliance test content');
+
+      const invalid = await requestUpload(
+        '/drivers/me/documents',
+        ownerToken,
+        'IDENTITY_PROOF',
+        Buffer.from('not a PDF'),
+      );
+      expect(invalid.status).toBe(400);
+
+      const uploaded = await requestUpload(
+        '/drivers/me/documents',
+        ownerToken,
+        'IDENTITY_PROOF',
+        pdf,
+      );
+      expect(uploaded.status).toBe(201);
+      const documentId = uploaded.body.data?.id as string;
+      expect(uploaded.body.data).not.toHaveProperty('storageKey');
+
+      const denied = await requestContent(
+        `/drivers/me/documents/${documentId}/content`,
+        otherToken,
+      );
+      expect(denied.status).toBe(404);
+
+      const approved = await request(
+        `/admin/documents/${documentId}/approve`,
+        { method: 'POST', token: adminToken },
+      );
+      expect(approved.status).toBe(201);
+      expect(approved.body.data).toMatchObject({
+        id: documentId,
+        status: 'APPROVED',
+      });
+
+      const content = await requestContent(
+        `/admin/documents/${documentId}/content`,
+        adminToken,
+      );
+      expect(content.status).toBe(200);
+      expect(Buffer.from(await content.arrayBuffer())).toEqual(pdf);
+      await expect(
+        prisma.complianceDocumentReview.count({
+          where: { documentId, reviewerUserId: adminUserId },
+        }),
+      ).resolves.toBe(1);
+      await expect(
+        prisma.adminAuditLog.count({
+          where: {
+            action: 'DRIVER_DOCUMENT_APPROVED',
+            targetUserId: owner.id,
+          },
+        }),
+      ).resolves.toBe(1);
+    });
+
+    it('records document replacement and rejects expired documents with review history', async () => {
+      const { user } = await createDriver('ACTIVE');
+      const token = await login(user.email);
+      const pdf = Buffer.from('%PDF-1.7\ncompliance test content');
+      const first = await requestUpload(
+        '/drivers/me/documents',
+        token,
+        'IDENTITY_PROOF',
+        pdf,
+      );
+      const firstId = first.body.data?.id as string;
+      const second = await requestUpload(
+        '/drivers/me/documents',
+        token,
+        'IDENTITY_PROOF',
+        pdf,
+      );
+      const secondId = second.body.data?.id as string;
+
+      expect(second.status).toBe(201);
+      expect(second.body.data).toMatchObject({
+        id: secondId,
+        replacesDocumentId: firstId,
+      });
+      expect(
+        await prisma.complianceDocument.findUniqueOrThrow({
+          where: { id: firstId },
+          select: { status: true },
+        }),
+      ).toEqual({ status: 'REPLACED' });
+
+      const expired = await requestUpload(
+        '/drivers/me/documents',
+        token,
+        'DRIVING_LICENCE',
+        pdf,
+        'application/pdf',
+        '2020-01-01',
+      );
+      const expiredId = expired.body.data?.id as string;
+      const approval = await request(
+        `/admin/documents/${expiredId}/approve`,
+        { method: 'POST', token: adminToken },
+      );
+      expect(approval.status).toBe(409);
+
+      const rejection = await request(
+        `/admin/documents/${expiredId}/reject`,
+        {
+          method: 'POST',
+          token: adminToken,
+          body: { reason: 'Expired license document' },
+        },
+      );
+      expect(rejection.status).toBe(201);
+      expect(rejection.body.data).toMatchObject({
+        id: expiredId,
+        status: 'REJECTED',
+        rejectionReason: 'Expired license document',
+      });
     });
   });
 

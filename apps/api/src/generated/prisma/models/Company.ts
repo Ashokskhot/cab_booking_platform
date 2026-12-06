@@ -28,9 +28,18 @@ export type CompanyMinAggregateOutputType = {
   id: string | null
   userId: string | null
   name: string | null
+  displayName: string | null
   registrationNumber: string | null
   phone: string | null
   address: string | null
+  contactPerson: string | null
+  contactEmail: string | null
+  businessDescription: string | null
+  city: string | null
+  state: string | null
+  country: string | null
+  postalCode: string | null
+  taxRegistrationNumber: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -39,9 +48,18 @@ export type CompanyMaxAggregateOutputType = {
   id: string | null
   userId: string | null
   name: string | null
+  displayName: string | null
   registrationNumber: string | null
   phone: string | null
   address: string | null
+  contactPerson: string | null
+  contactEmail: string | null
+  businessDescription: string | null
+  city: string | null
+  state: string | null
+  country: string | null
+  postalCode: string | null
+  taxRegistrationNumber: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,9 +68,18 @@ export type CompanyCountAggregateOutputType = {
   id: number
   userId: number
   name: number
+  displayName: number
   registrationNumber: number
   phone: number
   address: number
+  contactPerson: number
+  contactEmail: number
+  businessDescription: number
+  city: number
+  state: number
+  country: number
+  postalCode: number
+  taxRegistrationNumber: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -63,9 +90,18 @@ export type CompanyMinAggregateInputType = {
   id?: true
   userId?: true
   name?: true
+  displayName?: true
   registrationNumber?: true
   phone?: true
   address?: true
+  contactPerson?: true
+  contactEmail?: true
+  businessDescription?: true
+  city?: true
+  state?: true
+  country?: true
+  postalCode?: true
+  taxRegistrationNumber?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -74,9 +110,18 @@ export type CompanyMaxAggregateInputType = {
   id?: true
   userId?: true
   name?: true
+  displayName?: true
   registrationNumber?: true
   phone?: true
   address?: true
+  contactPerson?: true
+  contactEmail?: true
+  businessDescription?: true
+  city?: true
+  state?: true
+  country?: true
+  postalCode?: true
+  taxRegistrationNumber?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -85,9 +130,18 @@ export type CompanyCountAggregateInputType = {
   id?: true
   userId?: true
   name?: true
+  displayName?: true
   registrationNumber?: true
   phone?: true
   address?: true
+  contactPerson?: true
+  contactEmail?: true
+  businessDescription?: true
+  city?: true
+  state?: true
+  country?: true
+  postalCode?: true
+  taxRegistrationNumber?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -169,9 +223,18 @@ export type CompanyGroupByOutputType = {
   id: string
   userId: string
   name: string
+  displayName: string | null
   registrationNumber: string | null
   phone: string
   address: string
+  contactPerson: string | null
+  contactEmail: string | null
+  businessDescription: string | null
+  city: string | null
+  state: string | null
+  country: string | null
+  postalCode: string | null
+  taxRegistrationNumber: string | null
   createdAt: Date
   updatedAt: Date
   _count: CompanyCountAggregateOutputType | null
@@ -201,9 +264,18 @@ export type CompanyWhereInput = {
   id?: Prisma.UuidFilter<"Company"> | string
   userId?: Prisma.UuidFilter<"Company"> | string
   name?: Prisma.StringFilter<"Company"> | string
+  displayName?: Prisma.StringNullableFilter<"Company"> | string | null
   registrationNumber?: Prisma.StringNullableFilter<"Company"> | string | null
   phone?: Prisma.StringFilter<"Company"> | string
   address?: Prisma.StringFilter<"Company"> | string
+  contactPerson?: Prisma.StringNullableFilter<"Company"> | string | null
+  contactEmail?: Prisma.StringNullableFilter<"Company"> | string | null
+  businessDescription?: Prisma.StringNullableFilter<"Company"> | string | null
+  city?: Prisma.StringNullableFilter<"Company"> | string | null
+  state?: Prisma.StringNullableFilter<"Company"> | string | null
+  country?: Prisma.StringNullableFilter<"Company"> | string | null
+  postalCode?: Prisma.StringNullableFilter<"Company"> | string | null
+  taxRegistrationNumber?: Prisma.StringNullableFilter<"Company"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Company"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Company"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -214,9 +286,18 @@ export type CompanyOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  displayName?: Prisma.SortOrderInput | Prisma.SortOrder
   registrationNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrder
   address?: Prisma.SortOrder
+  contactPerson?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  businessDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  city?: Prisma.SortOrderInput | Prisma.SortOrder
+  state?: Prisma.SortOrderInput | Prisma.SortOrder
+  country?: Prisma.SortOrderInput | Prisma.SortOrder
+  postalCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  taxRegistrationNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -227,25 +308,43 @@ export type CompanyWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   userId?: string
   registrationNumber?: string
+  taxRegistrationNumber?: string
   AND?: Prisma.CompanyWhereInput | Prisma.CompanyWhereInput[]
   OR?: Prisma.CompanyWhereInput[]
   NOT?: Prisma.CompanyWhereInput | Prisma.CompanyWhereInput[]
   name?: Prisma.StringFilter<"Company"> | string
+  displayName?: Prisma.StringNullableFilter<"Company"> | string | null
   phone?: Prisma.StringFilter<"Company"> | string
   address?: Prisma.StringFilter<"Company"> | string
+  contactPerson?: Prisma.StringNullableFilter<"Company"> | string | null
+  contactEmail?: Prisma.StringNullableFilter<"Company"> | string | null
+  businessDescription?: Prisma.StringNullableFilter<"Company"> | string | null
+  city?: Prisma.StringNullableFilter<"Company"> | string | null
+  state?: Prisma.StringNullableFilter<"Company"> | string | null
+  country?: Prisma.StringNullableFilter<"Company"> | string | null
+  postalCode?: Prisma.StringNullableFilter<"Company"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Company"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Company"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   companyApprovals?: Prisma.CompanyApprovalListRelationFilter
-}, "id" | "userId" | "registrationNumber">
+}, "id" | "userId" | "registrationNumber" | "taxRegistrationNumber">
 
 export type CompanyOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  displayName?: Prisma.SortOrderInput | Prisma.SortOrder
   registrationNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   phone?: Prisma.SortOrder
   address?: Prisma.SortOrder
+  contactPerson?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  businessDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  city?: Prisma.SortOrderInput | Prisma.SortOrder
+  state?: Prisma.SortOrderInput | Prisma.SortOrder
+  country?: Prisma.SortOrderInput | Prisma.SortOrder
+  postalCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  taxRegistrationNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CompanyCountOrderByAggregateInput
@@ -260,9 +359,18 @@ export type CompanyScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"Company"> | string
   userId?: Prisma.UuidWithAggregatesFilter<"Company"> | string
   name?: Prisma.StringWithAggregatesFilter<"Company"> | string
+  displayName?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
   registrationNumber?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
   phone?: Prisma.StringWithAggregatesFilter<"Company"> | string
   address?: Prisma.StringWithAggregatesFilter<"Company"> | string
+  contactPerson?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
+  contactEmail?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
+  businessDescription?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
+  city?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
+  state?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
+  country?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
+  postalCode?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
+  taxRegistrationNumber?: Prisma.StringNullableWithAggregatesFilter<"Company"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Company"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Company"> | Date | string
 }
@@ -270,9 +378,18 @@ export type CompanyScalarWhereWithAggregatesInput = {
 export type CompanyCreateInput = {
   id?: string
   name: string
+  displayName?: string | null
   registrationNumber?: string | null
   phone: string
   address: string
+  contactPerson?: string | null
+  contactEmail?: string | null
+  businessDescription?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  taxRegistrationNumber?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCompanyInput
@@ -283,9 +400,18 @@ export type CompanyUncheckedCreateInput = {
   id?: string
   userId: string
   name: string
+  displayName?: string | null
   registrationNumber?: string | null
   phone: string
   address: string
+  contactPerson?: string | null
+  contactEmail?: string | null
+  businessDescription?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  taxRegistrationNumber?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   companyApprovals?: Prisma.CompanyApprovalUncheckedCreateNestedManyWithoutCompanyInput
@@ -294,9 +420,18 @@ export type CompanyUncheckedCreateInput = {
 export type CompanyUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  taxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCompanyNestedInput
@@ -307,9 +442,18 @@ export type CompanyUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  taxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyApprovals?: Prisma.CompanyApprovalUncheckedUpdateManyWithoutCompanyNestedInput
@@ -319,9 +463,18 @@ export type CompanyCreateManyInput = {
   id?: string
   userId: string
   name: string
+  displayName?: string | null
   registrationNumber?: string | null
   phone: string
   address: string
+  contactPerson?: string | null
+  contactEmail?: string | null
+  businessDescription?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  taxRegistrationNumber?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -329,9 +482,18 @@ export type CompanyCreateManyInput = {
 export type CompanyUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  taxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -340,9 +502,18 @@ export type CompanyUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  taxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -356,9 +527,18 @@ export type CompanyCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  displayName?: Prisma.SortOrder
   registrationNumber?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   address?: Prisma.SortOrder
+  contactPerson?: Prisma.SortOrder
+  contactEmail?: Prisma.SortOrder
+  businessDescription?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  state?: Prisma.SortOrder
+  country?: Prisma.SortOrder
+  postalCode?: Prisma.SortOrder
+  taxRegistrationNumber?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -367,9 +547,18 @@ export type CompanyMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  displayName?: Prisma.SortOrder
   registrationNumber?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   address?: Prisma.SortOrder
+  contactPerson?: Prisma.SortOrder
+  contactEmail?: Prisma.SortOrder
+  businessDescription?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  state?: Prisma.SortOrder
+  country?: Prisma.SortOrder
+  postalCode?: Prisma.SortOrder
+  taxRegistrationNumber?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -378,9 +567,18 @@ export type CompanyMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  displayName?: Prisma.SortOrder
   registrationNumber?: Prisma.SortOrder
   phone?: Prisma.SortOrder
   address?: Prisma.SortOrder
+  contactPerson?: Prisma.SortOrder
+  contactEmail?: Prisma.SortOrder
+  businessDescription?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  state?: Prisma.SortOrder
+  country?: Prisma.SortOrder
+  postalCode?: Prisma.SortOrder
+  taxRegistrationNumber?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -443,9 +641,18 @@ export type CompanyUpdateOneRequiredWithoutCompanyApprovalsNestedInput = {
 export type CompanyCreateWithoutUserInput = {
   id?: string
   name: string
+  displayName?: string | null
   registrationNumber?: string | null
   phone: string
   address: string
+  contactPerson?: string | null
+  contactEmail?: string | null
+  businessDescription?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  taxRegistrationNumber?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   companyApprovals?: Prisma.CompanyApprovalCreateNestedManyWithoutCompanyInput
@@ -454,9 +661,18 @@ export type CompanyCreateWithoutUserInput = {
 export type CompanyUncheckedCreateWithoutUserInput = {
   id?: string
   name: string
+  displayName?: string | null
   registrationNumber?: string | null
   phone: string
   address: string
+  contactPerson?: string | null
+  contactEmail?: string | null
+  businessDescription?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  taxRegistrationNumber?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   companyApprovals?: Prisma.CompanyApprovalUncheckedCreateNestedManyWithoutCompanyInput
@@ -481,9 +697,18 @@ export type CompanyUpdateToOneWithWhereWithoutUserInput = {
 export type CompanyUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  taxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyApprovals?: Prisma.CompanyApprovalUpdateManyWithoutCompanyNestedInput
@@ -492,9 +717,18 @@ export type CompanyUpdateWithoutUserInput = {
 export type CompanyUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  taxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   companyApprovals?: Prisma.CompanyApprovalUncheckedUpdateManyWithoutCompanyNestedInput
@@ -503,9 +737,18 @@ export type CompanyUncheckedUpdateWithoutUserInput = {
 export type CompanyCreateWithoutCompanyApprovalsInput = {
   id?: string
   name: string
+  displayName?: string | null
   registrationNumber?: string | null
   phone: string
   address: string
+  contactPerson?: string | null
+  contactEmail?: string | null
+  businessDescription?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  taxRegistrationNumber?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCompanyInput
@@ -515,9 +758,18 @@ export type CompanyUncheckedCreateWithoutCompanyApprovalsInput = {
   id?: string
   userId: string
   name: string
+  displayName?: string | null
   registrationNumber?: string | null
   phone: string
   address: string
+  contactPerson?: string | null
+  contactEmail?: string | null
+  businessDescription?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  taxRegistrationNumber?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -541,9 +793,18 @@ export type CompanyUpdateToOneWithWhereWithoutCompanyApprovalsInput = {
 export type CompanyUpdateWithoutCompanyApprovalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  taxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCompanyNestedInput
@@ -553,9 +814,18 @@ export type CompanyUncheckedUpdateWithoutCompanyApprovalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   phone?: Prisma.StringFieldUpdateOperationsInput | string
   address?: Prisma.StringFieldUpdateOperationsInput | string
+  contactPerson?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  businessDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  taxRegistrationNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -595,9 +865,18 @@ export type CompanySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   id?: boolean
   userId?: boolean
   name?: boolean
+  displayName?: boolean
   registrationNumber?: boolean
   phone?: boolean
   address?: boolean
+  contactPerson?: boolean
+  contactEmail?: boolean
+  businessDescription?: boolean
+  city?: boolean
+  state?: boolean
+  country?: boolean
+  postalCode?: boolean
+  taxRegistrationNumber?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -609,9 +888,18 @@ export type CompanySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   userId?: boolean
   name?: boolean
+  displayName?: boolean
   registrationNumber?: boolean
   phone?: boolean
   address?: boolean
+  contactPerson?: boolean
+  contactEmail?: boolean
+  businessDescription?: boolean
+  city?: boolean
+  state?: boolean
+  country?: boolean
+  postalCode?: boolean
+  taxRegistrationNumber?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -621,9 +909,18 @@ export type CompanySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   userId?: boolean
   name?: boolean
+  displayName?: boolean
   registrationNumber?: boolean
   phone?: boolean
   address?: boolean
+  contactPerson?: boolean
+  contactEmail?: boolean
+  businessDescription?: boolean
+  city?: boolean
+  state?: boolean
+  country?: boolean
+  postalCode?: boolean
+  taxRegistrationNumber?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -633,14 +930,23 @@ export type CompanySelectScalar = {
   id?: boolean
   userId?: boolean
   name?: boolean
+  displayName?: boolean
   registrationNumber?: boolean
   phone?: boolean
   address?: boolean
+  contactPerson?: boolean
+  contactEmail?: boolean
+  businessDescription?: boolean
+  city?: boolean
+  state?: boolean
+  country?: boolean
+  postalCode?: boolean
+  taxRegistrationNumber?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CompanyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "registrationNumber" | "phone" | "address" | "createdAt" | "updatedAt", ExtArgs["result"]["company"]>
+export type CompanyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "displayName" | "registrationNumber" | "phone" | "address" | "contactPerson" | "contactEmail" | "businessDescription" | "city" | "state" | "country" | "postalCode" | "taxRegistrationNumber" | "createdAt" | "updatedAt", ExtArgs["result"]["company"]>
 export type CompanyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   companyApprovals?: boolean | Prisma.Company$companyApprovalsArgs<ExtArgs>
@@ -663,9 +969,18 @@ export type $CompanyPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     id: string
     userId: string
     name: string
+    displayName: string | null
     registrationNumber: string | null
     phone: string
     address: string
+    contactPerson: string | null
+    contactEmail: string | null
+    businessDescription: string | null
+    city: string | null
+    state: string | null
+    country: string | null
+    postalCode: string | null
+    taxRegistrationNumber: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["company"]>
@@ -1096,9 +1411,18 @@ export interface CompanyFieldRefs {
   readonly id: Prisma.FieldRef<"Company", 'String'>
   readonly userId: Prisma.FieldRef<"Company", 'String'>
   readonly name: Prisma.FieldRef<"Company", 'String'>
+  readonly displayName: Prisma.FieldRef<"Company", 'String'>
   readonly registrationNumber: Prisma.FieldRef<"Company", 'String'>
   readonly phone: Prisma.FieldRef<"Company", 'String'>
   readonly address: Prisma.FieldRef<"Company", 'String'>
+  readonly contactPerson: Prisma.FieldRef<"Company", 'String'>
+  readonly contactEmail: Prisma.FieldRef<"Company", 'String'>
+  readonly businessDescription: Prisma.FieldRef<"Company", 'String'>
+  readonly city: Prisma.FieldRef<"Company", 'String'>
+  readonly state: Prisma.FieldRef<"Company", 'String'>
+  readonly country: Prisma.FieldRef<"Company", 'String'>
+  readonly postalCode: Prisma.FieldRef<"Company", 'String'>
+  readonly taxRegistrationNumber: Prisma.FieldRef<"Company", 'String'>
   readonly createdAt: Prisma.FieldRef<"Company", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Company", 'DateTime'>
 }

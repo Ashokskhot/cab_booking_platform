@@ -20,8 +20,18 @@ export type DriverProfileModel = runtime.Types.Result.DefaultSelection<Prisma.$D
 
 export type AggregateDriverProfile = {
   _count: DriverProfileCountAggregateOutputType | null
+  _avg: DriverProfileAvgAggregateOutputType | null
+  _sum: DriverProfileSumAggregateOutputType | null
   _min: DriverProfileMinAggregateOutputType | null
   _max: DriverProfileMaxAggregateOutputType | null
+}
+
+export type DriverProfileAvgAggregateOutputType = {
+  drivingExperienceYears: number | null
+}
+
+export type DriverProfileSumAggregateOutputType = {
+  drivingExperienceYears: number | null
 }
 
 export type DriverProfileMinAggregateOutputType = {
@@ -29,6 +39,15 @@ export type DriverProfileMinAggregateOutputType = {
   userId: string | null
   name: string | null
   phone: string | null
+  profilePhotoRef: string | null
+  address: string | null
+  city: string | null
+  state: string | null
+  country: string | null
+  postalCode: string | null
+  drivingExperienceYears: number | null
+  emergencyContactName: string | null
+  emergencyContactPhone: string | null
   verifiedAt: Date | null
   verifiedByUserId: string | null
   createdAt: Date | null
@@ -40,6 +59,15 @@ export type DriverProfileMaxAggregateOutputType = {
   userId: string | null
   name: string | null
   phone: string | null
+  profilePhotoRef: string | null
+  address: string | null
+  city: string | null
+  state: string | null
+  country: string | null
+  postalCode: string | null
+  drivingExperienceYears: number | null
+  emergencyContactName: string | null
+  emergencyContactPhone: string | null
   verifiedAt: Date | null
   verifiedByUserId: string | null
   createdAt: Date | null
@@ -51,6 +79,16 @@ export type DriverProfileCountAggregateOutputType = {
   userId: number
   name: number
   phone: number
+  profilePhotoRef: number
+  address: number
+  city: number
+  state: number
+  country: number
+  postalCode: number
+  drivingExperienceYears: number
+  languages: number
+  emergencyContactName: number
+  emergencyContactPhone: number
   verifiedAt: number
   verifiedByUserId: number
   createdAt: number
@@ -59,11 +97,28 @@ export type DriverProfileCountAggregateOutputType = {
 }
 
 
+export type DriverProfileAvgAggregateInputType = {
+  drivingExperienceYears?: true
+}
+
+export type DriverProfileSumAggregateInputType = {
+  drivingExperienceYears?: true
+}
+
 export type DriverProfileMinAggregateInputType = {
   id?: true
   userId?: true
   name?: true
   phone?: true
+  profilePhotoRef?: true
+  address?: true
+  city?: true
+  state?: true
+  country?: true
+  postalCode?: true
+  drivingExperienceYears?: true
+  emergencyContactName?: true
+  emergencyContactPhone?: true
   verifiedAt?: true
   verifiedByUserId?: true
   createdAt?: true
@@ -75,6 +130,15 @@ export type DriverProfileMaxAggregateInputType = {
   userId?: true
   name?: true
   phone?: true
+  profilePhotoRef?: true
+  address?: true
+  city?: true
+  state?: true
+  country?: true
+  postalCode?: true
+  drivingExperienceYears?: true
+  emergencyContactName?: true
+  emergencyContactPhone?: true
   verifiedAt?: true
   verifiedByUserId?: true
   createdAt?: true
@@ -86,6 +150,16 @@ export type DriverProfileCountAggregateInputType = {
   userId?: true
   name?: true
   phone?: true
+  profilePhotoRef?: true
+  address?: true
+  city?: true
+  state?: true
+  country?: true
+  postalCode?: true
+  drivingExperienceYears?: true
+  languages?: true
+  emergencyContactName?: true
+  emergencyContactPhone?: true
   verifiedAt?: true
   verifiedByUserId?: true
   createdAt?: true
@@ -131,6 +205,18 @@ export type DriverProfileAggregateArgs<ExtArgs extends runtime.Types.Extensions.
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: DriverProfileAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: DriverProfileSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: DriverProfileMinAggregateInputType
@@ -161,6 +247,8 @@ export type DriverProfileGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   _count?: DriverProfileCountAggregateInputType | true
+  _avg?: DriverProfileAvgAggregateInputType
+  _sum?: DriverProfileSumAggregateInputType
   _min?: DriverProfileMinAggregateInputType
   _max?: DriverProfileMaxAggregateInputType
 }
@@ -170,11 +258,23 @@ export type DriverProfileGroupByOutputType = {
   userId: string
   name: string
   phone: string
+  profilePhotoRef: string | null
+  address: string | null
+  city: string | null
+  state: string | null
+  country: string | null
+  postalCode: string | null
+  drivingExperienceYears: number | null
+  languages: string[]
+  emergencyContactName: string | null
+  emergencyContactPhone: string | null
   verifiedAt: Date | null
   verifiedByUserId: string | null
   createdAt: Date
   updatedAt: Date
   _count: DriverProfileCountAggregateOutputType | null
+  _avg: DriverProfileAvgAggregateOutputType | null
+  _sum: DriverProfileSumAggregateOutputType | null
   _min: DriverProfileMinAggregateOutputType | null
   _max: DriverProfileMaxAggregateOutputType | null
 }
@@ -202,12 +302,24 @@ export type DriverProfileWhereInput = {
   userId?: Prisma.UuidFilter<"DriverProfile"> | string
   name?: Prisma.StringFilter<"DriverProfile"> | string
   phone?: Prisma.StringFilter<"DriverProfile"> | string
+  profilePhotoRef?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  address?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  city?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  state?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  country?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  postalCode?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  drivingExperienceYears?: Prisma.IntNullableFilter<"DriverProfile"> | number | null
+  languages?: Prisma.StringNullableListFilter<"DriverProfile">
+  emergencyContactName?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  emergencyContactPhone?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
   verifiedAt?: Prisma.DateTimeNullableFilter<"DriverProfile"> | Date | string | null
   verifiedByUserId?: Prisma.UuidNullableFilter<"DriverProfile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DriverProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DriverProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   verifiedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  vehicles?: Prisma.VehicleListRelationFilter
+  documents?: Prisma.ComplianceDocumentListRelationFilter
 }
 
 export type DriverProfileOrderByWithRelationInput = {
@@ -215,12 +327,24 @@ export type DriverProfileOrderByWithRelationInput = {
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  profilePhotoRef?: Prisma.SortOrderInput | Prisma.SortOrder
+  address?: Prisma.SortOrderInput | Prisma.SortOrder
+  city?: Prisma.SortOrderInput | Prisma.SortOrder
+  state?: Prisma.SortOrderInput | Prisma.SortOrder
+  country?: Prisma.SortOrderInput | Prisma.SortOrder
+  postalCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  drivingExperienceYears?: Prisma.SortOrderInput | Prisma.SortOrder
+  languages?: Prisma.SortOrder
+  emergencyContactName?: Prisma.SortOrderInput | Prisma.SortOrder
+  emergencyContactPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   verifiedBy?: Prisma.UserOrderByWithRelationInput
+  vehicles?: Prisma.VehicleOrderByRelationAggregateInput
+  documents?: Prisma.ComplianceDocumentOrderByRelationAggregateInput
 }
 
 export type DriverProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -231,12 +355,24 @@ export type DriverProfileWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.DriverProfileWhereInput | Prisma.DriverProfileWhereInput[]
   name?: Prisma.StringFilter<"DriverProfile"> | string
   phone?: Prisma.StringFilter<"DriverProfile"> | string
+  profilePhotoRef?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  address?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  city?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  state?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  country?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  postalCode?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  drivingExperienceYears?: Prisma.IntNullableFilter<"DriverProfile"> | number | null
+  languages?: Prisma.StringNullableListFilter<"DriverProfile">
+  emergencyContactName?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  emergencyContactPhone?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
   verifiedAt?: Prisma.DateTimeNullableFilter<"DriverProfile"> | Date | string | null
   verifiedByUserId?: Prisma.UuidNullableFilter<"DriverProfile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DriverProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DriverProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   verifiedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  vehicles?: Prisma.VehicleListRelationFilter
+  documents?: Prisma.ComplianceDocumentListRelationFilter
 }, "id" | "userId">
 
 export type DriverProfileOrderByWithAggregationInput = {
@@ -244,13 +380,25 @@ export type DriverProfileOrderByWithAggregationInput = {
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  profilePhotoRef?: Prisma.SortOrderInput | Prisma.SortOrder
+  address?: Prisma.SortOrderInput | Prisma.SortOrder
+  city?: Prisma.SortOrderInput | Prisma.SortOrder
+  state?: Prisma.SortOrderInput | Prisma.SortOrder
+  country?: Prisma.SortOrderInput | Prisma.SortOrder
+  postalCode?: Prisma.SortOrderInput | Prisma.SortOrder
+  drivingExperienceYears?: Prisma.SortOrderInput | Prisma.SortOrder
+  languages?: Prisma.SortOrder
+  emergencyContactName?: Prisma.SortOrderInput | Prisma.SortOrder
+  emergencyContactPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   verifiedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.DriverProfileCountOrderByAggregateInput
+  _avg?: Prisma.DriverProfileAvgOrderByAggregateInput
   _max?: Prisma.DriverProfileMaxOrderByAggregateInput
   _min?: Prisma.DriverProfileMinOrderByAggregateInput
+  _sum?: Prisma.DriverProfileSumOrderByAggregateInput
 }
 
 export type DriverProfileScalarWhereWithAggregatesInput = {
@@ -261,6 +409,16 @@ export type DriverProfileScalarWhereWithAggregatesInput = {
   userId?: Prisma.UuidWithAggregatesFilter<"DriverProfile"> | string
   name?: Prisma.StringWithAggregatesFilter<"DriverProfile"> | string
   phone?: Prisma.StringWithAggregatesFilter<"DriverProfile"> | string
+  profilePhotoRef?: Prisma.StringNullableWithAggregatesFilter<"DriverProfile"> | string | null
+  address?: Prisma.StringNullableWithAggregatesFilter<"DriverProfile"> | string | null
+  city?: Prisma.StringNullableWithAggregatesFilter<"DriverProfile"> | string | null
+  state?: Prisma.StringNullableWithAggregatesFilter<"DriverProfile"> | string | null
+  country?: Prisma.StringNullableWithAggregatesFilter<"DriverProfile"> | string | null
+  postalCode?: Prisma.StringNullableWithAggregatesFilter<"DriverProfile"> | string | null
+  drivingExperienceYears?: Prisma.IntNullableWithAggregatesFilter<"DriverProfile"> | number | null
+  languages?: Prisma.StringNullableListFilter<"DriverProfile">
+  emergencyContactName?: Prisma.StringNullableWithAggregatesFilter<"DriverProfile"> | string | null
+  emergencyContactPhone?: Prisma.StringNullableWithAggregatesFilter<"DriverProfile"> | string | null
   verifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"DriverProfile"> | Date | string | null
   verifiedByUserId?: Prisma.UuidNullableWithAggregatesFilter<"DriverProfile"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"DriverProfile"> | Date | string
@@ -271,11 +429,23 @@ export type DriverProfileCreateInput = {
   id?: string
   name: string
   phone: string
+  profilePhotoRef?: string | null
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  drivingExperienceYears?: number | null
+  languages?: Prisma.DriverProfileCreatelanguagesInput | string[]
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
   verifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutDriverProfileInput
   verifiedBy?: Prisma.UserCreateNestedOneWithoutDriverProfilesVerifiedInput
+  vehicles?: Prisma.VehicleCreateNestedManyWithoutDriverInput
+  documents?: Prisma.ComplianceDocumentCreateNestedManyWithoutDriverProfileInput
 }
 
 export type DriverProfileUncheckedCreateInput = {
@@ -283,21 +453,45 @@ export type DriverProfileUncheckedCreateInput = {
   userId: string
   name: string
   phone: string
+  profilePhotoRef?: string | null
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  drivingExperienceYears?: number | null
+  languages?: Prisma.DriverProfileCreatelanguagesInput | string[]
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
   verifiedAt?: Date | string | null
   verifiedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  vehicles?: Prisma.VehicleUncheckedCreateNestedManyWithoutDriverInput
+  documents?: Prisma.ComplianceDocumentUncheckedCreateNestedManyWithoutDriverProfileInput
 }
 
 export type DriverProfileUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  profilePhotoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drivingExperienceYears?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  languages?: Prisma.DriverProfileUpdatelanguagesInput | string[]
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutDriverProfileNestedInput
   verifiedBy?: Prisma.UserUpdateOneWithoutDriverProfilesVerifiedNestedInput
+  vehicles?: Prisma.VehicleUpdateManyWithoutDriverNestedInput
+  documents?: Prisma.ComplianceDocumentUpdateManyWithoutDriverProfileNestedInput
 }
 
 export type DriverProfileUncheckedUpdateInput = {
@@ -305,10 +499,22 @@ export type DriverProfileUncheckedUpdateInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  profilePhotoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drivingExperienceYears?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  languages?: Prisma.DriverProfileUpdatelanguagesInput | string[]
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  vehicles?: Prisma.VehicleUncheckedUpdateManyWithoutDriverNestedInput
+  documents?: Prisma.ComplianceDocumentUncheckedUpdateManyWithoutDriverProfileNestedInput
 }
 
 export type DriverProfileCreateManyInput = {
@@ -316,6 +522,16 @@ export type DriverProfileCreateManyInput = {
   userId: string
   name: string
   phone: string
+  profilePhotoRef?: string | null
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  drivingExperienceYears?: number | null
+  languages?: Prisma.DriverProfileCreatelanguagesInput | string[]
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
   verifiedAt?: Date | string | null
   verifiedByUserId?: string | null
   createdAt?: Date | string
@@ -326,6 +542,16 @@ export type DriverProfileUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  profilePhotoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drivingExperienceYears?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  languages?: Prisma.DriverProfileUpdatelanguagesInput | string[]
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -336,6 +562,16 @@ export type DriverProfileUncheckedUpdateManyInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  profilePhotoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drivingExperienceYears?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  languages?: Prisma.DriverProfileUpdatelanguagesInput | string[]
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -357,15 +593,37 @@ export type DriverProfileOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type DriverProfileCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  profilePhotoRef?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  state?: Prisma.SortOrder
+  country?: Prisma.SortOrder
+  postalCode?: Prisma.SortOrder
+  drivingExperienceYears?: Prisma.SortOrder
+  languages?: Prisma.SortOrder
+  emergencyContactName?: Prisma.SortOrder
+  emergencyContactPhone?: Prisma.SortOrder
   verifiedAt?: Prisma.SortOrder
   verifiedByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type DriverProfileAvgOrderByAggregateInput = {
+  drivingExperienceYears?: Prisma.SortOrder
 }
 
 export type DriverProfileMaxOrderByAggregateInput = {
@@ -373,6 +631,15 @@ export type DriverProfileMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  profilePhotoRef?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  state?: Prisma.SortOrder
+  country?: Prisma.SortOrder
+  postalCode?: Prisma.SortOrder
+  drivingExperienceYears?: Prisma.SortOrder
+  emergencyContactName?: Prisma.SortOrder
+  emergencyContactPhone?: Prisma.SortOrder
   verifiedAt?: Prisma.SortOrder
   verifiedByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -384,10 +651,28 @@ export type DriverProfileMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  profilePhotoRef?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  state?: Prisma.SortOrder
+  country?: Prisma.SortOrder
+  postalCode?: Prisma.SortOrder
+  drivingExperienceYears?: Prisma.SortOrder
+  emergencyContactName?: Prisma.SortOrder
+  emergencyContactPhone?: Prisma.SortOrder
   verifiedAt?: Prisma.SortOrder
   verifiedByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type DriverProfileSumOrderByAggregateInput = {
+  drivingExperienceYears?: Prisma.SortOrder
+}
+
+export type DriverProfileScalarRelationFilter = {
+  is?: Prisma.DriverProfileWhereInput
+  isNot?: Prisma.DriverProfileWhereInput
 }
 
 export type DriverProfileCreateNestedOneWithoutUserInput = {
@@ -464,28 +749,99 @@ export type DriverProfileUncheckedUpdateManyWithoutVerifiedByNestedInput = {
   deleteMany?: Prisma.DriverProfileScalarWhereInput | Prisma.DriverProfileScalarWhereInput[]
 }
 
+export type DriverProfileCreatelanguagesInput = {
+  set: string[]
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type DriverProfileUpdatelanguagesInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type DriverProfileCreateNestedOneWithoutVehiclesInput = {
+  create?: Prisma.XOR<Prisma.DriverProfileCreateWithoutVehiclesInput, Prisma.DriverProfileUncheckedCreateWithoutVehiclesInput>
+  connectOrCreate?: Prisma.DriverProfileCreateOrConnectWithoutVehiclesInput
+  connect?: Prisma.DriverProfileWhereUniqueInput
+}
+
+export type DriverProfileUpdateOneRequiredWithoutVehiclesNestedInput = {
+  create?: Prisma.XOR<Prisma.DriverProfileCreateWithoutVehiclesInput, Prisma.DriverProfileUncheckedCreateWithoutVehiclesInput>
+  connectOrCreate?: Prisma.DriverProfileCreateOrConnectWithoutVehiclesInput
+  upsert?: Prisma.DriverProfileUpsertWithoutVehiclesInput
+  connect?: Prisma.DriverProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DriverProfileUpdateToOneWithWhereWithoutVehiclesInput, Prisma.DriverProfileUpdateWithoutVehiclesInput>, Prisma.DriverProfileUncheckedUpdateWithoutVehiclesInput>
+}
+
+export type DriverProfileCreateNestedOneWithoutDocumentsInput = {
+  create?: Prisma.XOR<Prisma.DriverProfileCreateWithoutDocumentsInput, Prisma.DriverProfileUncheckedCreateWithoutDocumentsInput>
+  connectOrCreate?: Prisma.DriverProfileCreateOrConnectWithoutDocumentsInput
+  connect?: Prisma.DriverProfileWhereUniqueInput
+}
+
+export type DriverProfileUpdateOneWithoutDocumentsNestedInput = {
+  create?: Prisma.XOR<Prisma.DriverProfileCreateWithoutDocumentsInput, Prisma.DriverProfileUncheckedCreateWithoutDocumentsInput>
+  connectOrCreate?: Prisma.DriverProfileCreateOrConnectWithoutDocumentsInput
+  upsert?: Prisma.DriverProfileUpsertWithoutDocumentsInput
+  disconnect?: Prisma.DriverProfileWhereInput | boolean
+  delete?: Prisma.DriverProfileWhereInput | boolean
+  connect?: Prisma.DriverProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DriverProfileUpdateToOneWithWhereWithoutDocumentsInput, Prisma.DriverProfileUpdateWithoutDocumentsInput>, Prisma.DriverProfileUncheckedUpdateWithoutDocumentsInput>
 }
 
 export type DriverProfileCreateWithoutUserInput = {
   id?: string
   name: string
   phone: string
+  profilePhotoRef?: string | null
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  drivingExperienceYears?: number | null
+  languages?: Prisma.DriverProfileCreatelanguagesInput | string[]
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
   verifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   verifiedBy?: Prisma.UserCreateNestedOneWithoutDriverProfilesVerifiedInput
+  vehicles?: Prisma.VehicleCreateNestedManyWithoutDriverInput
+  documents?: Prisma.ComplianceDocumentCreateNestedManyWithoutDriverProfileInput
 }
 
 export type DriverProfileUncheckedCreateWithoutUserInput = {
   id?: string
   name: string
   phone: string
+  profilePhotoRef?: string | null
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  drivingExperienceYears?: number | null
+  languages?: Prisma.DriverProfileCreatelanguagesInput | string[]
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
   verifiedAt?: Date | string | null
   verifiedByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  vehicles?: Prisma.VehicleUncheckedCreateNestedManyWithoutDriverInput
+  documents?: Prisma.ComplianceDocumentUncheckedCreateNestedManyWithoutDriverProfileInput
 }
 
 export type DriverProfileCreateOrConnectWithoutUserInput = {
@@ -497,10 +853,22 @@ export type DriverProfileCreateWithoutVerifiedByInput = {
   id?: string
   name: string
   phone: string
+  profilePhotoRef?: string | null
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  drivingExperienceYears?: number | null
+  languages?: Prisma.DriverProfileCreatelanguagesInput | string[]
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
   verifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutDriverProfileInput
+  vehicles?: Prisma.VehicleCreateNestedManyWithoutDriverInput
+  documents?: Prisma.ComplianceDocumentCreateNestedManyWithoutDriverProfileInput
 }
 
 export type DriverProfileUncheckedCreateWithoutVerifiedByInput = {
@@ -508,9 +876,21 @@ export type DriverProfileUncheckedCreateWithoutVerifiedByInput = {
   userId: string
   name: string
   phone: string
+  profilePhotoRef?: string | null
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  drivingExperienceYears?: number | null
+  languages?: Prisma.DriverProfileCreatelanguagesInput | string[]
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
   verifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  vehicles?: Prisma.VehicleUncheckedCreateNestedManyWithoutDriverInput
+  documents?: Prisma.ComplianceDocumentUncheckedCreateNestedManyWithoutDriverProfileInput
 }
 
 export type DriverProfileCreateOrConnectWithoutVerifiedByInput = {
@@ -538,20 +918,44 @@ export type DriverProfileUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  profilePhotoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drivingExperienceYears?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  languages?: Prisma.DriverProfileUpdatelanguagesInput | string[]
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   verifiedBy?: Prisma.UserUpdateOneWithoutDriverProfilesVerifiedNestedInput
+  vehicles?: Prisma.VehicleUpdateManyWithoutDriverNestedInput
+  documents?: Prisma.ComplianceDocumentUpdateManyWithoutDriverProfileNestedInput
 }
 
 export type DriverProfileUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  profilePhotoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drivingExperienceYears?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  languages?: Prisma.DriverProfileUpdatelanguagesInput | string[]
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  vehicles?: Prisma.VehicleUncheckedUpdateManyWithoutDriverNestedInput
+  documents?: Prisma.ComplianceDocumentUncheckedUpdateManyWithoutDriverProfileNestedInput
 }
 
 export type DriverProfileUpsertWithWhereUniqueWithoutVerifiedByInput = {
@@ -578,10 +982,228 @@ export type DriverProfileScalarWhereInput = {
   userId?: Prisma.UuidFilter<"DriverProfile"> | string
   name?: Prisma.StringFilter<"DriverProfile"> | string
   phone?: Prisma.StringFilter<"DriverProfile"> | string
+  profilePhotoRef?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  address?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  city?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  state?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  country?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  postalCode?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  drivingExperienceYears?: Prisma.IntNullableFilter<"DriverProfile"> | number | null
+  languages?: Prisma.StringNullableListFilter<"DriverProfile">
+  emergencyContactName?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
+  emergencyContactPhone?: Prisma.StringNullableFilter<"DriverProfile"> | string | null
   verifiedAt?: Prisma.DateTimeNullableFilter<"DriverProfile"> | Date | string | null
   verifiedByUserId?: Prisma.UuidNullableFilter<"DriverProfile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"DriverProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"DriverProfile"> | Date | string
+}
+
+export type DriverProfileCreateWithoutVehiclesInput = {
+  id?: string
+  name: string
+  phone: string
+  profilePhotoRef?: string | null
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  drivingExperienceYears?: number | null
+  languages?: Prisma.DriverProfileCreatelanguagesInput | string[]
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  verifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutDriverProfileInput
+  verifiedBy?: Prisma.UserCreateNestedOneWithoutDriverProfilesVerifiedInput
+  documents?: Prisma.ComplianceDocumentCreateNestedManyWithoutDriverProfileInput
+}
+
+export type DriverProfileUncheckedCreateWithoutVehiclesInput = {
+  id?: string
+  userId: string
+  name: string
+  phone: string
+  profilePhotoRef?: string | null
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  drivingExperienceYears?: number | null
+  languages?: Prisma.DriverProfileCreatelanguagesInput | string[]
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  documents?: Prisma.ComplianceDocumentUncheckedCreateNestedManyWithoutDriverProfileInput
+}
+
+export type DriverProfileCreateOrConnectWithoutVehiclesInput = {
+  where: Prisma.DriverProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.DriverProfileCreateWithoutVehiclesInput, Prisma.DriverProfileUncheckedCreateWithoutVehiclesInput>
+}
+
+export type DriverProfileUpsertWithoutVehiclesInput = {
+  update: Prisma.XOR<Prisma.DriverProfileUpdateWithoutVehiclesInput, Prisma.DriverProfileUncheckedUpdateWithoutVehiclesInput>
+  create: Prisma.XOR<Prisma.DriverProfileCreateWithoutVehiclesInput, Prisma.DriverProfileUncheckedCreateWithoutVehiclesInput>
+  where?: Prisma.DriverProfileWhereInput
+}
+
+export type DriverProfileUpdateToOneWithWhereWithoutVehiclesInput = {
+  where?: Prisma.DriverProfileWhereInput
+  data: Prisma.XOR<Prisma.DriverProfileUpdateWithoutVehiclesInput, Prisma.DriverProfileUncheckedUpdateWithoutVehiclesInput>
+}
+
+export type DriverProfileUpdateWithoutVehiclesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  profilePhotoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drivingExperienceYears?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  languages?: Prisma.DriverProfileUpdatelanguagesInput | string[]
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutDriverProfileNestedInput
+  verifiedBy?: Prisma.UserUpdateOneWithoutDriverProfilesVerifiedNestedInput
+  documents?: Prisma.ComplianceDocumentUpdateManyWithoutDriverProfileNestedInput
+}
+
+export type DriverProfileUncheckedUpdateWithoutVehiclesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  profilePhotoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drivingExperienceYears?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  languages?: Prisma.DriverProfileUpdatelanguagesInput | string[]
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documents?: Prisma.ComplianceDocumentUncheckedUpdateManyWithoutDriverProfileNestedInput
+}
+
+export type DriverProfileCreateWithoutDocumentsInput = {
+  id?: string
+  name: string
+  phone: string
+  profilePhotoRef?: string | null
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  drivingExperienceYears?: number | null
+  languages?: Prisma.DriverProfileCreatelanguagesInput | string[]
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  verifiedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutDriverProfileInput
+  verifiedBy?: Prisma.UserCreateNestedOneWithoutDriverProfilesVerifiedInput
+  vehicles?: Prisma.VehicleCreateNestedManyWithoutDriverInput
+}
+
+export type DriverProfileUncheckedCreateWithoutDocumentsInput = {
+  id?: string
+  userId: string
+  name: string
+  phone: string
+  profilePhotoRef?: string | null
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  drivingExperienceYears?: number | null
+  languages?: Prisma.DriverProfileCreatelanguagesInput | string[]
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  verifiedAt?: Date | string | null
+  verifiedByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  vehicles?: Prisma.VehicleUncheckedCreateNestedManyWithoutDriverInput
+}
+
+export type DriverProfileCreateOrConnectWithoutDocumentsInput = {
+  where: Prisma.DriverProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.DriverProfileCreateWithoutDocumentsInput, Prisma.DriverProfileUncheckedCreateWithoutDocumentsInput>
+}
+
+export type DriverProfileUpsertWithoutDocumentsInput = {
+  update: Prisma.XOR<Prisma.DriverProfileUpdateWithoutDocumentsInput, Prisma.DriverProfileUncheckedUpdateWithoutDocumentsInput>
+  create: Prisma.XOR<Prisma.DriverProfileCreateWithoutDocumentsInput, Prisma.DriverProfileUncheckedCreateWithoutDocumentsInput>
+  where?: Prisma.DriverProfileWhereInput
+}
+
+export type DriverProfileUpdateToOneWithWhereWithoutDocumentsInput = {
+  where?: Prisma.DriverProfileWhereInput
+  data: Prisma.XOR<Prisma.DriverProfileUpdateWithoutDocumentsInput, Prisma.DriverProfileUncheckedUpdateWithoutDocumentsInput>
+}
+
+export type DriverProfileUpdateWithoutDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  profilePhotoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drivingExperienceYears?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  languages?: Prisma.DriverProfileUpdatelanguagesInput | string[]
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutDriverProfileNestedInput
+  verifiedBy?: Prisma.UserUpdateOneWithoutDriverProfilesVerifiedNestedInput
+  vehicles?: Prisma.VehicleUpdateManyWithoutDriverNestedInput
+}
+
+export type DriverProfileUncheckedUpdateWithoutDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  profilePhotoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drivingExperienceYears?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  languages?: Prisma.DriverProfileUpdatelanguagesInput | string[]
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifiedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  vehicles?: Prisma.VehicleUncheckedUpdateManyWithoutDriverNestedInput
 }
 
 export type DriverProfileCreateManyVerifiedByInput = {
@@ -589,6 +1211,16 @@ export type DriverProfileCreateManyVerifiedByInput = {
   userId: string
   name: string
   phone: string
+  profilePhotoRef?: string | null
+  address?: string | null
+  city?: string | null
+  state?: string | null
+  country?: string | null
+  postalCode?: string | null
+  drivingExperienceYears?: number | null
+  languages?: Prisma.DriverProfileCreatelanguagesInput | string[]
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
   verifiedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -598,10 +1230,22 @@ export type DriverProfileUpdateWithoutVerifiedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  profilePhotoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drivingExperienceYears?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  languages?: Prisma.DriverProfileUpdatelanguagesInput | string[]
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutDriverProfileNestedInput
+  vehicles?: Prisma.VehicleUpdateManyWithoutDriverNestedInput
+  documents?: Prisma.ComplianceDocumentUpdateManyWithoutDriverProfileNestedInput
 }
 
 export type DriverProfileUncheckedUpdateWithoutVerifiedByInput = {
@@ -609,9 +1253,21 @@ export type DriverProfileUncheckedUpdateWithoutVerifiedByInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  profilePhotoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drivingExperienceYears?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  languages?: Prisma.DriverProfileUpdatelanguagesInput | string[]
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  vehicles?: Prisma.VehicleUncheckedUpdateManyWithoutDriverNestedInput
+  documents?: Prisma.ComplianceDocumentUncheckedUpdateManyWithoutDriverProfileNestedInput
 }
 
 export type DriverProfileUncheckedUpdateManyWithoutVerifiedByInput = {
@@ -619,11 +1275,59 @@ export type DriverProfileUncheckedUpdateManyWithoutVerifiedByInput = {
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.StringFieldUpdateOperationsInput | string
+  profilePhotoRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  postalCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  drivingExperienceYears?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  languages?: Prisma.DriverProfileUpdatelanguagesInput | string[]
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type DriverProfileCountOutputType
+ */
+
+export type DriverProfileCountOutputType = {
+  vehicles: number
+  documents: number
+}
+
+export type DriverProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  vehicles?: boolean | DriverProfileCountOutputTypeCountVehiclesArgs
+  documents?: boolean | DriverProfileCountOutputTypeCountDocumentsArgs
+}
+
+/**
+ * DriverProfileCountOutputType without action
+ */
+export type DriverProfileCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DriverProfileCountOutputType
+   */
+  select?: Prisma.DriverProfileCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * DriverProfileCountOutputType without action
+ */
+export type DriverProfileCountOutputTypeCountVehiclesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.VehicleWhereInput
+}
+
+/**
+ * DriverProfileCountOutputType without action
+ */
+export type DriverProfileCountOutputTypeCountDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ComplianceDocumentWhereInput
+}
 
 
 export type DriverProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -631,12 +1335,25 @@ export type DriverProfileSelect<ExtArgs extends runtime.Types.Extensions.Interna
   userId?: boolean
   name?: boolean
   phone?: boolean
+  profilePhotoRef?: boolean
+  address?: boolean
+  city?: boolean
+  state?: boolean
+  country?: boolean
+  postalCode?: boolean
+  drivingExperienceYears?: boolean
+  languages?: boolean
+  emergencyContactName?: boolean
+  emergencyContactPhone?: boolean
   verifiedAt?: boolean
   verifiedByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   verifiedBy?: boolean | Prisma.DriverProfile$verifiedByArgs<ExtArgs>
+  vehicles?: boolean | Prisma.DriverProfile$vehiclesArgs<ExtArgs>
+  documents?: boolean | Prisma.DriverProfile$documentsArgs<ExtArgs>
+  _count?: boolean | Prisma.DriverProfileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["driverProfile"]>
 
 export type DriverProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -644,6 +1361,16 @@ export type DriverProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   userId?: boolean
   name?: boolean
   phone?: boolean
+  profilePhotoRef?: boolean
+  address?: boolean
+  city?: boolean
+  state?: boolean
+  country?: boolean
+  postalCode?: boolean
+  drivingExperienceYears?: boolean
+  languages?: boolean
+  emergencyContactName?: boolean
+  emergencyContactPhone?: boolean
   verifiedAt?: boolean
   verifiedByUserId?: boolean
   createdAt?: boolean
@@ -657,6 +1384,16 @@ export type DriverProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   userId?: boolean
   name?: boolean
   phone?: boolean
+  profilePhotoRef?: boolean
+  address?: boolean
+  city?: boolean
+  state?: boolean
+  country?: boolean
+  postalCode?: boolean
+  drivingExperienceYears?: boolean
+  languages?: boolean
+  emergencyContactName?: boolean
+  emergencyContactPhone?: boolean
   verifiedAt?: boolean
   verifiedByUserId?: boolean
   createdAt?: boolean
@@ -670,16 +1407,29 @@ export type DriverProfileSelectScalar = {
   userId?: boolean
   name?: boolean
   phone?: boolean
+  profilePhotoRef?: boolean
+  address?: boolean
+  city?: boolean
+  state?: boolean
+  country?: boolean
+  postalCode?: boolean
+  drivingExperienceYears?: boolean
+  languages?: boolean
+  emergencyContactName?: boolean
+  emergencyContactPhone?: boolean
   verifiedAt?: boolean
   verifiedByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type DriverProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "phone" | "verifiedAt" | "verifiedByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["driverProfile"]>
+export type DriverProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "phone" | "profilePhotoRef" | "address" | "city" | "state" | "country" | "postalCode" | "drivingExperienceYears" | "languages" | "emergencyContactName" | "emergencyContactPhone" | "verifiedAt" | "verifiedByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["driverProfile"]>
 export type DriverProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   verifiedBy?: boolean | Prisma.DriverProfile$verifiedByArgs<ExtArgs>
+  vehicles?: boolean | Prisma.DriverProfile$vehiclesArgs<ExtArgs>
+  documents?: boolean | Prisma.DriverProfile$documentsArgs<ExtArgs>
+  _count?: boolean | Prisma.DriverProfileCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DriverProfileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -695,12 +1445,24 @@ export type $DriverProfilePayload<ExtArgs extends runtime.Types.Extensions.Inter
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     verifiedBy: Prisma.$UserPayload<ExtArgs> | null
+    vehicles: Prisma.$VehiclePayload<ExtArgs>[]
+    documents: Prisma.$ComplianceDocumentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
     name: string
     phone: string
+    profilePhotoRef: string | null
+    address: string | null
+    city: string | null
+    state: string | null
+    country: string | null
+    postalCode: string | null
+    drivingExperienceYears: number | null
+    languages: string[]
+    emergencyContactName: string | null
+    emergencyContactPhone: string | null
     verifiedAt: Date | null
     verifiedByUserId: string | null
     createdAt: Date
@@ -1101,6 +1863,8 @@ export interface Prisma__DriverProfileClient<T, Null = never, ExtArgs extends ru
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   verifiedBy<T extends Prisma.DriverProfile$verifiedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DriverProfile$verifiedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  vehicles<T extends Prisma.DriverProfile$vehiclesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DriverProfile$vehiclesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  documents<T extends Prisma.DriverProfile$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DriverProfile$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ComplianceDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1134,6 +1898,16 @@ export interface DriverProfileFieldRefs {
   readonly userId: Prisma.FieldRef<"DriverProfile", 'String'>
   readonly name: Prisma.FieldRef<"DriverProfile", 'String'>
   readonly phone: Prisma.FieldRef<"DriverProfile", 'String'>
+  readonly profilePhotoRef: Prisma.FieldRef<"DriverProfile", 'String'>
+  readonly address: Prisma.FieldRef<"DriverProfile", 'String'>
+  readonly city: Prisma.FieldRef<"DriverProfile", 'String'>
+  readonly state: Prisma.FieldRef<"DriverProfile", 'String'>
+  readonly country: Prisma.FieldRef<"DriverProfile", 'String'>
+  readonly postalCode: Prisma.FieldRef<"DriverProfile", 'String'>
+  readonly drivingExperienceYears: Prisma.FieldRef<"DriverProfile", 'Int'>
+  readonly languages: Prisma.FieldRef<"DriverProfile", 'String[]'>
+  readonly emergencyContactName: Prisma.FieldRef<"DriverProfile", 'String'>
+  readonly emergencyContactPhone: Prisma.FieldRef<"DriverProfile", 'String'>
   readonly verifiedAt: Prisma.FieldRef<"DriverProfile", 'DateTime'>
   readonly verifiedByUserId: Prisma.FieldRef<"DriverProfile", 'String'>
   readonly createdAt: Prisma.FieldRef<"DriverProfile", 'DateTime'>
@@ -1555,6 +2329,54 @@ export type DriverProfile$verifiedByArgs<ExtArgs extends runtime.Types.Extension
    */
   include?: Prisma.UserInclude<ExtArgs> | null
   where?: Prisma.UserWhereInput
+}
+
+/**
+ * DriverProfile.vehicles
+ */
+export type DriverProfile$vehiclesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Vehicle
+   */
+  select?: Prisma.VehicleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Vehicle
+   */
+  omit?: Prisma.VehicleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.VehicleInclude<ExtArgs> | null
+  where?: Prisma.VehicleWhereInput
+  orderBy?: Prisma.VehicleOrderByWithRelationInput | Prisma.VehicleOrderByWithRelationInput[]
+  cursor?: Prisma.VehicleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.VehicleScalarFieldEnum | Prisma.VehicleScalarFieldEnum[]
+}
+
+/**
+ * DriverProfile.documents
+ */
+export type DriverProfile$documentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ComplianceDocument
+   */
+  select?: Prisma.ComplianceDocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ComplianceDocument
+   */
+  omit?: Prisma.ComplianceDocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ComplianceDocumentInclude<ExtArgs> | null
+  where?: Prisma.ComplianceDocumentWhereInput
+  orderBy?: Prisma.ComplianceDocumentOrderByWithRelationInput | Prisma.ComplianceDocumentOrderByWithRelationInput[]
+  cursor?: Prisma.ComplianceDocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ComplianceDocumentScalarFieldEnum | Prisma.ComplianceDocumentScalarFieldEnum[]
 }
 
 /**
