@@ -1,4 +1,17 @@
-import { Controller, Post, Body, Get, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Get,
+  UseGuards,
+  Request,
+  Req,
+  Res,
+  ForbiddenException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { Request as ExpressRequest, Response } from 'express';
 import { AuthService } from './auth.service.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterCompanyDto } from './dto/register-company.dto.js';
@@ -8,11 +21,21 @@ import { CurrentUser } from './decorators/current-user.decorator.js';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import type { AuthenticatedUser } from './types/authenticated-user.type.js';
+import {
+  ADMIN_WEB_REFRESH_COOKIE,
+  adminWebCookieOptions,
+  assertAdminWebRequest,
+  readCookie,
+  REFRESH_TOKEN_TTL_MS,
+} from './web-session.js';
 
 @ApiTags('Auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly configService: ConfigService,
+  ) {}
 
   @Post('register/company')
   @ApiOperation({ summary: 'Travel company registration' })
@@ -41,6 +64,24 @@ export class AuthController {
     return this.authService.login(dto);
   }
 
+  @Post('web/login')
+  @ApiOperation({ summary: 'Authenticate an active Super Admin browser session' })
+  @ApiBody({ type: LoginDto })
+  @ApiResponse({ status: 201, description: 'Super Admin browser session created' })
+  @ApiResponse({ status: 401, description: 'Invalid credentials or inactive account' })
+  @ApiResponse({ status: 403, description: 'Untrusted browser origin or CSRF request' })
+  async loginWeb(
+    @Body() dto: LoginDto,
+    @Req() request: ExpressRequest,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    this.assertWebRequest(request);
+    const result = await this.authService.loginWeb(dto);
+    const { refreshToken, ...responseBody } = result;
+    this.setWebRefreshCookie(response, refreshToken);
+    return responseBody;
+  }
+
   @Post('refresh')
   @ApiOperation({ summary: 'Refresh access token' })
   @ApiBody({ type: RefreshTokenDto })
@@ -48,6 +89,27 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'Invalid or expired refresh token' })
   refreshTokens(@Body() dto: RefreshTokenDto) {
     return this.authService.refreshTokens(dto);
+  }
+
+  @Post('web/refresh')
+  @ApiOperation({ summary: 'Rotate the Super Admin browser refresh cookie' })
+  @ApiResponse({ status: 201, description: 'Browser access token refreshed' })
+  @ApiResponse({ status: 401, description: 'Invalid, expired, or reused session' })
+  @ApiResponse({ status: 403, description: 'Untrusted browser origin or CSRF request' })
+  async refreshWeb(
+    @Req() request: ExpressRequest,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    this.assertWebRequest(request);
+    const refreshToken = readCookie(request, ADMIN_WEB_REFRESH_COOKIE);
+    if (!refreshToken) {
+      throw new UnauthorizedException('Browser refresh session is required');
+    }
+
+    const result = await this.authService.refreshWebSession({ refreshToken });
+    const { refreshToken: rotatedToken, ...responseBody } = result;
+    this.setWebRefreshCookie(response, rotatedToken);
+    return responseBody;
   }
 
   @Post('logout')
@@ -60,6 +122,28 @@ export class AuthController {
     return this.authService.logout(userId as string);
   }
 
+  @Post('web/logout')
+  @ApiOperation({ summary: 'Revoke the current Super Admin browser session' })
+  @ApiResponse({ status: 201, description: 'Browser session logged out' })
+  @ApiResponse({ status: 403, description: 'Untrusted browser origin or CSRF request' })
+  async logoutWeb(
+    @Req() request: ExpressRequest,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    this.assertWebRequest(request);
+    await this.authService.logoutWebSession(
+      readCookie(request, ADMIN_WEB_REFRESH_COOKIE),
+    );
+    response.clearCookie(
+      ADMIN_WEB_REFRESH_COOKIE,
+      adminWebCookieOptions(
+        this.configService.get<string>('nodeEnv') ?? 'development',
+        this.apiPrefix(),
+      ),
+    );
+    return { message: 'Logged out successfully' };
+  }
+
   @Get('me')
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Get current user profile' })
@@ -67,5 +151,28 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'Unauthenticated' })
   getMe(@CurrentUser() user: AuthenticatedUser) {
     return user;
+  }
+
+  private assertWebRequest(request: ExpressRequest): void {
+    const origins = this.configService.get<string[]>('corsOrigins') ?? [];
+    if (origins.length === 0) {
+      throw new ForbiddenException('Browser authentication is not configured');
+    }
+    assertAdminWebRequest(request, origins);
+  }
+
+  private setWebRefreshCookie(response: Response, refreshToken: string): void {
+    response.cookie(ADMIN_WEB_REFRESH_COOKIE, refreshToken, {
+      ...adminWebCookieOptions(
+        this.configService.get<string>('nodeEnv') ?? 'development',
+        this.apiPrefix(),
+        new Date(Date.now() + REFRESH_TOKEN_TTL_MS),
+      ),
+    });
+  }
+
+  private apiPrefix(): string {
+    return (this.configService.get<string>('apiPrefix') ?? 'api/v1')
+      .replace(/^\/+|\/+$/g, '');
   }
 }

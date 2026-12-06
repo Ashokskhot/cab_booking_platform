@@ -29,6 +29,33 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
     errors.push(`CORS_ENABLED must be "true" or "false" (got "${corsEnabled}")`);
   }
 
+  const rawCorsOrigins = String(
+    config.CORS_ORIGIN ?? 'http://localhost:5173',
+  );
+  const corsOrigins = rawCorsOrigins
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  if (corsOrigins.includes('*')) {
+    errors.push('CORS_ORIGIN must use explicit origins; wildcard origins are not allowed');
+  }
+  for (const origin of corsOrigins) {
+    try {
+      const parsed = new URL(origin);
+      if (
+        !['http:', 'https:'].includes(parsed.protocol) ||
+        parsed.origin !== origin
+      ) {
+        errors.push(`CORS_ORIGIN entries must be origins without paths (got "${origin}")`);
+      }
+    } catch {
+      errors.push(`CORS_ORIGIN contains an invalid origin ("${origin}")`);
+    }
+  }
+  if (corsOrigins.length === 0) {
+    errors.push('CORS_ORIGIN must include at least one trusted origin');
+  }
+
   const logLevel = String(config.LOG_LEVEL ?? 'info').toLowerCase();
   if (!VALID_LOG_LEVELS.includes(logLevel)) {
     errors.push(`LOG_LEVEL must be one of: ${VALID_LOG_LEVELS.join(', ')} (got "${logLevel}")`);

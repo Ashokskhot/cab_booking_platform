@@ -60,6 +60,10 @@ describe('AuthService Integration Tests', () => {
   beforeEach(async () => {
     await prisma.adminAuditLog.deleteMany();
     await prisma.companyApproval.deleteMany();
+    await prisma.complianceDocumentReview.deleteMany();
+    await prisma.vehicleReviewHistory.deleteMany();
+    await prisma.complianceDocument.deleteMany();
+    await prisma.vehicle.deleteMany();
     await prisma.refreshToken.deleteMany();
     await prisma.company.deleteMany();
     await prisma.driverProfile.deleteMany();

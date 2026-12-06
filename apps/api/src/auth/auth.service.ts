@@ -9,6 +9,8 @@ import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { JwtPayload } from './types/jwt-payload.type.js';
 import { ConfigService } from '@nestjs/config';
 import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
+import type { UserRole, UserStatus } from '../generated/prisma/enums.js';
+import { REFRESH_TOKEN_TTL_MS } from './web-session.js';
 
 @Injectable()
 export class AuthService {
@@ -71,6 +73,19 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
+    const user = await this.authenticateUser(dto, false);
+    return this.issueSession(
+      user,
+      this.configService.get<string>('JWT_ACCESS_EXPIRES_IN') || '15m',
+    );
+  }
+
+  async loginWeb(dto: LoginDto) {
+    const user = await this.authenticateUser(dto, true);
+    return this.issueSession(user, '10m');
+  }
+
+  private async authenticateUser(dto: LoginDto, adminWebOnly: boolean) {
     const email = dto.email.trim().toLowerCase();
     const user = await this.prisma.user.findUnique({ where: { email } });
     if (!user) {
@@ -79,6 +94,12 @@ export class AuthService {
     
     const passwordValid = await argon2.verify(user.passwordHash, dto.password);
     if (!passwordValid) {
+      throw new UnauthorizedException('Invalid credentials');
+    }
+    if (
+      adminWebOnly &&
+      (user.role !== 'SUPER_ADMIN' || user.status !== 'ACTIVE')
+    ) {
       throw new UnauthorizedException('Invalid credentials');
     }
     if (user.status === 'REJECTED' || user.status === 'SUSPENDED') {
@@ -90,18 +111,43 @@ export class AuthService {
     if (user.role === 'DRIVER' && user.status === 'PENDING_VERIFICATION') {
       throw new UnauthorizedException('Invalid credentials');
     }
-    const payload: JwtPayload = { sub: user.id, role: user.role, status: user.status, type: 'access' };
-    const accessToken = await this.signJwt(payload, this.configService.get<string>('JWT_ACCESS_EXPIRES_IN') || '15m');
+    return user;
+  }
+
+  private async issueSession(
+    user: {
+      id: string;
+      email: string;
+      role: UserRole;
+      status: UserStatus;
+    },
+    expiresIn: string,
+  ) {
+    const payload: JwtPayload = {
+      sub: user.id,
+      role: user.role,
+      status: user.status,
+      type: 'access',
+    };
+    const accessToken = await this.signJwt(payload, expiresIn);
     const refreshToken = await this.generateRefreshToken(user.id);
     return {
       accessToken,
       refreshToken,
-      expiresIn: this.configService.get<string>('JWT_ACCESS_EXPIRES_IN') || '15m',
+      expiresIn,
       user: { id: user.id, email: user.email, role: user.role, status: user.status },
     };
   }
 
   async refreshTokens(dto: RefreshTokenDto) {
+    return this.rotateRefreshToken(dto, false);
+  }
+
+  async refreshWebSession(dto: RefreshTokenDto) {
+    return this.rotateRefreshToken(dto, true);
+  }
+
+  private async rotateRefreshToken(dto: RefreshTokenDto, adminWebOnly: boolean) {
     const tokenHash = createHash('sha256')
       .update(dto.refreshToken)
       .digest('hex');
@@ -142,6 +188,13 @@ export class AuthService {
       });
 
       if (!user) {
+        return { status: 'account-unavailable' as const };
+      }
+
+      if (
+        adminWebOnly &&
+        (user.role !== 'SUPER_ADMIN' || user.status !== 'ACTIVE')
+      ) {
         return { status: 'account-unavailable' as const };
       }
 
@@ -247,8 +300,9 @@ export class AuthService {
       type: 'access',
     };
 
-    const expiresIn =
-      this.configService.get<string>('JWT_ACCESS_EXPIRES_IN') || '15m';
+    const expiresIn = adminWebOnly
+      ? '10m'
+      : this.configService.get<string>('JWT_ACCESS_EXPIRES_IN') || '15m';
 
     const accessToken = await this.signJwt(payload, expiresIn);
 
@@ -272,6 +326,16 @@ export class AuthService {
     });
   }
 
+  async logoutWebSession(refreshToken?: string): Promise<void> {
+    if (!refreshToken) return;
+
+    const tokenHash = createHash('sha256').update(refreshToken).digest('hex');
+    await this.prisma.refreshToken.updateMany({
+      where: { tokenHash, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
   private async signJwt(payload: JwtPayload, expiresIn: string): Promise<string> {
     return this.jwtService.signAsync(payload, {
       expiresIn: expiresIn as JwtSignOptions['expiresIn'],
@@ -282,7 +346,13 @@ export class AuthService {
     const token = randomBytes(64).toString('base64url');
     const tokenHash = createHash('sha256').update(token).digest('hex');
 
-    await this.prisma.refreshToken.create({ data: { userId, tokenHash, expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000) } });
+    await this.prisma.refreshToken.create({
+      data: {
+        userId,
+        tokenHash,
+        expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS),
+      },
+    });
     return token;
   }
 }

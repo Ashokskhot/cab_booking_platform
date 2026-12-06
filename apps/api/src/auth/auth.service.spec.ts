@@ -293,6 +293,56 @@ describe('AuthService', () => {
     });
   });
 
+  describe('loginWeb', () => {
+    it('authenticates active Super Admin and issues a ten-minute access token', async () => {
+      const passwordHash = await argon2.hash('Password@123');
+      prismaMock.user.findUnique.mockResolvedValue({
+        ...activeCompanyUser,
+        role: 'SUPER_ADMIN',
+        status: 'ACTIVE',
+        passwordHash,
+      });
+      prismaMock.refreshToken.create.mockResolvedValue({});
+
+      const result = await authService.loginWeb({
+        email: 'ADMIN@EXAMPLE.COM',
+        password: 'Password@123',
+      });
+
+      expect(result.accessToken).toBe('mock-access-token');
+      expect(result.expiresIn).toBe('10m');
+      expect(result.user.role).toBe('SUPER_ADMIN');
+      expect(jwtMock.signAsync).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'access' }),
+        { expiresIn: '10m' },
+      );
+    });
+
+    it.each([
+      { role: 'TRAVEL_COMPANY', status: 'ACTIVE' },
+      { role: 'DRIVER', status: 'ACTIVE' },
+      { role: 'SUPER_ADMIN', status: 'SUSPENDED' },
+      { role: 'SUPER_ADMIN', status: 'PENDING_VERIFICATION' },
+    ])('rejects $role account with $status status', async ({ role, status }) => {
+      const passwordHash = await argon2.hash('Password@123');
+      prismaMock.user.findUnique.mockResolvedValue({
+        ...activeCompanyUser,
+        role,
+        status,
+        passwordHash,
+      });
+
+      await expect(
+        authService.loginWeb({
+          email: 'admin@example.com',
+          password: 'Password@123',
+        }),
+      ).rejects.toThrow(UnauthorizedException);
+      expect(prismaMock.refreshToken.create).not.toHaveBeenCalled();
+      expect(jwtMock.signAsync).not.toHaveBeenCalled();
+    });
+  });
+
   describe('refreshTokens', () => {
     const oldRefreshToken = 'old-refresh-token';
 
@@ -443,6 +493,49 @@ describe('AuthService', () => {
     });
   });
 
+  describe('refreshWebSession', () => {
+    const refreshDto: RefreshTokenDto = {
+      refreshToken: 'old-refresh-token',
+    };
+
+    const activeRefreshTokenRecord = {
+      id: 'refresh-token-id',
+      userId: 'company-user-id',
+      tokenHash: 'mock-token-hash',
+      expiresAt: new Date(Date.now() + 60_000),
+      revokedAt: null,
+      createdAt: new Date(),
+    };
+
+    it('rotates only active Super Admin sessions', async () => {
+      txMock.refreshToken.findUnique.mockResolvedValue(activeRefreshTokenRecord);
+      txMock.user.findUnique.mockResolvedValue({
+        ...activeCompanyUser,
+        role: 'SUPER_ADMIN',
+        status: 'ACTIVE',
+      });
+      txMock.refreshToken.updateMany.mockResolvedValue({ count: 1 });
+      txMock.refreshToken.create.mockResolvedValue({});
+
+      const result = await authService.refreshWebSession(refreshDto);
+
+      expect(result.expiresIn).toBe('10m');
+      expect(result.user.role).toBe('SUPER_ADMIN');
+      expect(txMock.refreshToken.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('rejects non-admin refresh without consuming the mobile refresh token', async () => {
+      txMock.refreshToken.findUnique.mockResolvedValue(activeRefreshTokenRecord);
+      txMock.user.findUnique.mockResolvedValue(activeCompanyUser);
+
+      await expect(
+        authService.refreshWebSession(refreshDto),
+      ).rejects.toThrow(UnauthorizedException);
+      expect(txMock.refreshToken.updateMany).not.toHaveBeenCalled();
+      expect(txMock.refreshToken.create).not.toHaveBeenCalled();
+    });
+  });
+
   describe('logout', () => {
     it('should revoke all active refresh tokens for a user', async () => {
       prismaMock.refreshToken.updateMany.mockResolvedValue({
@@ -459,6 +552,25 @@ describe('AuthService', () => {
         data: {
           revokedAt: expect.any(Date),
         },
+      });
+
+    });
+  });
+
+  describe('logoutWebSession', () => {
+    it('revokes only the supplied browser refresh token', async () => {
+      const { createHash } = await import('node:crypto');
+      prismaMock.refreshToken.updateMany.mockResolvedValue({ count: 1 });
+      const token = 'browser-refresh-token';
+
+      await authService.logoutWebSession(token);
+
+      expect(prismaMock.refreshToken.updateMany).toHaveBeenCalledWith({
+        where: {
+          tokenHash: createHash('sha256').update(token).digest('hex'),
+          revokedAt: null,
+        },
+        data: { revokedAt: expect.any(Date) },
       });
     });
   });

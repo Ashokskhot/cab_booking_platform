@@ -10,6 +10,9 @@ dotenv.config({
   override: true,
 });
 
+// Keep integration configuration explicit even if the host environment has a wildcard.
+process.env.CORS_ORIGIN = 'http://localhost:5173';
+
 const databaseUrl = process.env.DATABASE_URL;
 
 if (!databaseUrl) {

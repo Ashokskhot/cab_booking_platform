@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
+import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware.js';
@@ -48,6 +49,20 @@ async function bootstrap(): Promise<void> {
   const config = configuration();
   const apiPrefix = config.apiPrefix ?? 'api/v1';
   app.setGlobalPrefix(apiPrefix);
+  const configService = app.get(ConfigService);
+  const corsEnabled = configService.get<boolean>('corsEnabled') ?? true;
+  const corsOrigins = configService.get<string[]>('corsOrigins') ?? [];
+  app.enableCors({
+    origin: corsEnabled ? corsOrigins : false,
+    credentials: true,
+    methods: ['GET', 'HEAD', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Requested-With',
+    ],
+    maxAge: 600,
+  });
 
   // --- Swagger / OpenAPI ---
   const isSwaggerEnabled = process.env.SWAGGER_ENABLED === 'true' || 
