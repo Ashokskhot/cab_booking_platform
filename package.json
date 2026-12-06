@@ -13,7 +13,11 @@
     "onlyBuiltDependencies": [
       "@prisma/client",
       "@prisma/engines",
-      "prisma"
+      "prisma",
+      "argon2"
+    ],
+    "ignoredBuiltDependencies": [
+      "@parcel/watcher"
     ]
   },
   "scripts": {

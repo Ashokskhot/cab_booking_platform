@@ -1,13 +1,40 @@
 {
   "name": "@cab-booking/admin-web",
-  "version": "0.0.0",
   "private": true,
-  "description": "React + Vite admin web app for the Cab Booking Platform (not scaffolded yet).",
+  "version": "0.0.0",
+  "type": "module",
   "scripts": {
-    "build": "echo \"@cab-booking/admin-web: build not scaffolded yet\"",
-    "dev": "echo \"@cab-booking/admin-web: dev not scaffolded yet\"",
-    "lint": "echo \"@cab-booking/admin-web: lint not scaffolded yet\"",
-    "typecheck": "echo \"@cab-booking/admin-web: typecheck not scaffolded yet\"",
-    "test": "echo \"@cab-booking/admin-web: test not scaffolded yet\""
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.12",
+    "@tanstack/react-query": "^5.108.5",
+    "axios": "^1.22.0",
+    "lucide-react": "^1.88.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.93.0",
+    "react-router-dom": "^7.18.7",
+    "recharts": "^3.11.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.14.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.73.0",
+    "vite": "^8.4.0"
   }
 }
