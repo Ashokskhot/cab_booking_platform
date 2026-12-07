@@ -39,6 +39,23 @@ describe('LoginForm', () => {
     expect(await screen.findByRole('button', { name: 'Sign in' })).toBeEnabled();
   });
 
+  it('toggles password visibility without changing its value', async () => {
+    const user = userEvent.setup();
+    const onLogin = vi.fn<(_email: string, _password: string) => Promise<void>>();
+
+    render(<LoginForm onLogin={onLogin} />);
+    const password = screen.getByLabelText('Password');
+    await user.type(password, 'private-password');
+    expect(password).toHaveAttribute('type', 'password');
+
+    await user.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(password).toHaveAttribute('type', 'text');
+    expect(password).toHaveValue('private-password');
+
+    await user.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(password).toHaveAttribute('type', 'password');
+  });
+
   it('shows a safe authentication error', async () => {
     const user = userEvent.setup();
     const onLogin = vi.fn().mockRejectedValue({

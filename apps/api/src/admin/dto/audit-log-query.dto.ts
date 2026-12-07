@@ -1,6 +1,19 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, Min, Max } from 'class-validator';
+import {
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
+} from 'class-validator';
+import {
+  AdminAuditAction,
+  AdminAuditTargetEntity,
+} from '../../generated/prisma/enums.js';
 
 export class AuditLogQueryDto {
   @ApiProperty({
@@ -30,4 +43,21 @@ export class AuditLogQueryDto {
   @Max(100)
   @IsOptional()
   limit?: number;
+
+  @ApiProperty({ maxLength: 100, required: false })
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  @MaxLength(100)
+  search?: string;
+
+  @ApiProperty({ enum: AdminAuditAction, required: false })
+  @IsOptional()
+  @IsEnum(AdminAuditAction)
+  action?: AdminAuditAction;
+
+  @ApiProperty({ enum: AdminAuditTargetEntity, required: false })
+  @IsOptional()
+  @IsEnum(AdminAuditTargetEntity)
+  targetEntity?: AdminAuditTargetEntity;
 }

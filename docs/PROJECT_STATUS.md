@@ -19,10 +19,12 @@ future product version.
 ## Overall Status
 
 **MVP is not complete.** Phases 1–3 are implemented. Operational profile,
-vehicle and driver-compliance backend APIs are implemented. Admin Web now has
-a separate Super Admin browser-authentication flow and placeholder dashboard;
-the operational dashboard and Expo client workflows remain incomplete. The
-production document-storage provider is also not implemented.
+vehicle and driver-compliance backend APIs are implemented. Admin Web now
+includes a separate Super Admin browser-authentication flow and an in-progress
+operations portal with live operational totals and management views. Expo
+client workflows, complete platform operations/reporting and production
+document storage remain incomplete. The latest portal/API changes have not
+been verified with automated checks.
 
 ## Completed Phases
 
@@ -55,8 +57,8 @@ implemented client applications.
 - Self-suspension and Super Admin suspension prevention.
 - Paginated audit-log API.
 
-This is the Super Admin management API only. It is not the complete Super Admin
-web dashboard or operational management experience.
+This phase delivered the Super Admin management API. The separate Admin Web
+operations portal is being developed and remains incomplete.
 
 ## Implemented Modules
 
@@ -81,13 +83,21 @@ payment or platform-fee models.
 Company and driver registration still start with basic identity/contact
 fields; the operational profile APIs described above extend those records.
 
+The Admin Web portal now connects to the Super Admin APIs for company and
+driver lists/details and creation, company approval/rejection, vehicle and
+document review, user status management, and audit-log search. It includes a
+dashboard populated from API totals, recent audit activity, pending compliance
+records and registrations. This administration UI is still in progress and
+does not provide bookings, platform configuration, analytics or financial
+reporting. Its latest changes are not yet verified.
+
 ## MVP Capability Assessment
 
 | Capability | Status | Source-based assessment |
 |---|---|---|
 | Driver document upload, storage and verification workflow | Partial | Upload, signature/size validation, private development/test storage, owner access and Super Admin review APIs are implemented. Production storage and Expo submission/review experiences are not. Basic driver account verification remains a separate Phase 3 workflow. |
-| Company operational profile and management | Partial | Owner-scoped profile read/update and Super Admin profile inspection APIs are implemented; the company Expo workflows and broader operations UI are not. |
-| Driver operational profile and vehicle management | Partial | Owner-scoped profile and vehicle APIs, replacement/history, one-current-vehicle database enforcement and Super Admin vehicle review are implemented; the Driver Expo workflows are not. |
+| Company operational profile and management | Partial | Owner-scoped profile read/update, Super Admin inspection, company approval/account actions and listing are implemented; the company Expo workflows and profile editing UI are not. |
+| Driver operational profile and vehicle management | Partial | Owner-scoped profile and vehicle APIs, replacement/history, one-current-vehicle database enforcement, Super Admin vehicle review and driver management views are implemented; the Driver Expo workflows are not. |
 | Travel Company requirement creation and publishing | Not implemented | No requirement/transport-request API or model exists. |
 | Driver job discovery and offers/applications | Not implemented | No job discovery, offer or application workflow exists. |
 | Driver selection and booking assignment | Not implemented | No booking assignment workflow exists. |
@@ -97,7 +107,7 @@ fields; the operational profile APIs described above extend those records.
 | Operational reporting | Not implemented | Admin audit history exists, but it is not booking history or operational reporting. |
 | Direct Travel Company–Driver payment records | Not implemented | No payment or transaction records/API exist. |
 | Fixed platform fee per completed booking | Not implemented | No fee calculation or tracking exists. |
-| Super Admin web dashboard and operations | Partial | Admin Web has browser login, in-memory access-token handling, protected routing, session restoration/logout and a placeholder dashboard. Operational dashboard modules remain unimplemented; existing Super Admin APIs are not the complete operations experience. |
+| Super Admin web dashboard and operations | Partial | Admin Web has browser login, protected routing, session restoration/logout, API-backed operational totals, and management views/actions for companies, drivers, vehicles, documents, users and audit logs. Booking operations, platform configuration, analytics and financial reporting are not implemented. The latest portal changes are unverified. |
 | Platform analytics and financial reporting | Not implemented | No analytics or financial reporting implementation exists. |
 | Security and access-control hardening | Partial | Authentication/admin controls exist; hardening across all MVP workflows remains. |
 | Integration and end-to-end testing | Partial | Auth/admin API test suites exist; marketplace and full MVP workflow coverage remains. |
@@ -106,7 +116,8 @@ fields; the operational profile APIs described above extend those records.
 
 ## Verification Status
 
-Latest API checks run against the current worktree:
+Historical baseline checks run before the current Admin Operations Portal and
+API additions:
 
 - Unit tests: **101 passed** across 10 suites.
 - Integration tests: **45 passed, 1 failed** across 7 suites. The browser-auth
@@ -124,9 +135,12 @@ Latest API checks run against the current worktree:
   there in the prior Milestone 1 verification. No migrations were run for the
   browser-auth work.
 
-These results verify the current API workflows covered by the tests, not the
-unimplemented Expo applications, operational admin dashboard, marketplace,
-payment features or full production readiness.
+No tests, lint, typecheck, build, browser automation, Prisma validation or
+migration were run for the current Admin Operations Portal changes. The
+additive audit-action migration has not been applied. The historical results
+above verify only the worktree as it existed when those commands were run.
+They do not verify the new portal/API work or the unimplemented Expo
+applications, marketplace, payment features or production readiness.
 
 Milestone 1 test coverage includes owner-scoped profile updates, vehicle
 registration/replacement and history, document validation/replacement/private

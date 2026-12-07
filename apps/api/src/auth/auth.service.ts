@@ -1,6 +1,15 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { Prisma } from '../generated/prisma/client.js';
+import {
+  AdminAuditAction,
+  AdminAuditTargetEntity,
+} from '../generated/prisma/enums.js';
 import * as argon2 from 'argon2';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterCompanyDto } from './dto/register-company.dto.js';
@@ -21,55 +30,199 @@ export class AuthService {
   ) {}
 
   async registerCompany(dto: RegisterCompanyDto): Promise<{ message: string }> {
-    const email = dto.email.trim().toLowerCase();
-    const existingUser = await this.prisma.user.findUnique({ where: { email } });
-    if (existingUser) {
-      throw new UnauthorizedException('Email already registered');
-    }
-    const passwordHash = await argon2.hash(dto.password, { type: argon2.argon2id });
-
-    await this.prisma.user.create({
-      data: {
-        email,
-        passwordHash,
-        role: 'TRAVEL_COMPANY',
-        status: 'PENDING_APPROVAL',
-        company: {
-          create: {
-            name: dto.companyName,
-            registrationNumber: dto.registrationNumber,
-            phone: dto.phone,
-            address: dto.address,
-          },
-        },
-      },
-    });
+    await this.createCompanyAccount(dto);
     return { message: 'Registration successful. Awaiting super admin approval.' };
   }
 
-  async registerDriver(dto: RegisterDriverDto): Promise<{ message: string }> {
+  async createCompanyForAdmin(
+    dto: RegisterCompanyDto & {
+      contactPerson?: string;
+      contactEmail?: string;
+    },
+    actorUserId: string,
+  ) {
+    const user = await this.createCompanyAccount(dto, actorUserId);
+    return {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      status: user.status,
+      createdAt: user.createdAt,
+      company: user.company,
+    };
+  }
+
+  private async createCompanyAccount(
+    dto: RegisterCompanyDto & {
+      contactPerson?: string;
+      contactEmail?: string;
+    },
+    actorUserId?: string,
+  ) {
     const email = dto.email.trim().toLowerCase();
     const existingUser = await this.prisma.user.findUnique({ where: { email } });
     if (existingUser) {
-      throw new UnauthorizedException('Email already registered');
+      throw actorUserId
+        ? new ConflictException('Email already registered')
+        : new UnauthorizedException('Email already registered');
     }
     const passwordHash = await argon2.hash(dto.password, { type: argon2.argon2id });
 
-    await this.prisma.user.create({
-      data: {
-        email,
-        passwordHash,
-        role: 'DRIVER',
-        status: 'PENDING_VERIFICATION',
-        driverProfile: {
-          create: {
-            name: dto.name,
-            phone: dto.phone,
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const existingUser = await tx.user.findUnique({ where: { email } });
+        if (existingUser) {
+          throw actorUserId
+            ? new ConflictException('Email already registered')
+            : new UnauthorizedException('Email already registered');
+        }
+
+        const user = await tx.user.create({
+          data: {
+            email,
+            passwordHash,
+            role: 'TRAVEL_COMPANY',
+            status: 'PENDING_APPROVAL',
+            company: {
+              create: {
+                name: dto.companyName.trim(),
+                registrationNumber: dto.registrationNumber?.trim() || null,
+                phone: dto.phone.trim(),
+                address: dto.address.trim(),
+                contactPerson: dto.contactPerson?.trim() || null,
+                contactEmail: dto.contactEmail?.trim().toLowerCase() || null,
+              },
+            },
           },
-        },
-      },
-    });
+          select: {
+            id: true,
+            email: true,
+            role: true,
+            status: true,
+            createdAt: true,
+            company: { select: { id: true } },
+          },
+        });
+
+        if (actorUserId && user.company) {
+          await tx.adminAuditLog.create({
+            data: {
+              actorUserId,
+              targetUserId: user.id,
+              targetEntity: AdminAuditTargetEntity.COMPANY,
+              targetEntityId: user.company.id,
+              action: AdminAuditAction.COMPANY_CREATED_BY_ADMIN,
+              details: null,
+            },
+          });
+        }
+
+        return user;
+      });
+    } catch (error) {
+      if (
+        actorUserId &&
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException(
+          'Email or company identifier is already registered',
+        );
+      }
+      throw error;
+    }
+  }
+
+  async registerDriver(dto: RegisterDriverDto): Promise<{ message: string }> {
+    await this.createDriverAccount(dto);
     return { message: 'Registration successful. Driver verification pending.' };
+  }
+
+  async createDriverForAdmin(
+    dto: RegisterDriverDto,
+    actorUserId: string,
+  ) {
+    const user = await this.createDriverAccount(dto, actorUserId);
+    return {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      status: user.status,
+      createdAt: user.createdAt,
+      driverProfile: user.driverProfile,
+    };
+  }
+
+  private async createDriverAccount(
+    dto: RegisterDriverDto,
+    actorUserId?: string,
+  ) {
+    const email = dto.email.trim().toLowerCase();
+    const existingUser = await this.prisma.user.findUnique({ where: { email } });
+    if (existingUser) {
+      throw actorUserId
+        ? new ConflictException('Email already registered')
+        : new UnauthorizedException('Email already registered');
+    }
+    const passwordHash = await argon2.hash(dto.password, { type: argon2.argon2id });
+
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const existingUser = await tx.user.findUnique({ where: { email } });
+        if (existingUser) {
+          throw actorUserId
+            ? new ConflictException('Email already registered')
+            : new UnauthorizedException('Email already registered');
+        }
+
+        const user = await tx.user.create({
+          data: {
+            email,
+            passwordHash,
+            role: 'DRIVER',
+            status: 'PENDING_VERIFICATION',
+            driverProfile: {
+              create: {
+                name: dto.name.trim(),
+                phone: dto.phone.trim(),
+              },
+            },
+          },
+          select: {
+            id: true,
+            email: true,
+            role: true,
+            status: true,
+            createdAt: true,
+            driverProfile: { select: { id: true } },
+          },
+        });
+
+        if (actorUserId && user.driverProfile) {
+          await tx.adminAuditLog.create({
+            data: {
+              actorUserId,
+              targetUserId: user.id,
+              targetEntity: AdminAuditTargetEntity.DRIVER_PROFILE,
+              targetEntityId: user.driverProfile.id,
+              action: AdminAuditAction.DRIVER_CREATED_BY_ADMIN,
+              details: null,
+            },
+          });
+        }
+
+        return user;
+      });
+    } catch (error) {
+      if (
+        actorUserId &&
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException('Email already registered');
+      }
+      throw error;
+    }
   }
 
   async login(dto: LoginDto) {

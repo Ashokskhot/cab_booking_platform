@@ -1,0 +1,168 @@
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ArrowLeft } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { ConfirmationDialog } from '@/components/confirmation-dialog';
+import { PageHeading } from '@/components/page-heading';
+import { StateMessage } from '@/components/state-message';
+import { StatusBadge } from '@/components/status-badge';
+import { useToast } from '@/components/toast-provider';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { adminService } from '@/features/admin/services/admin.service';
+import { apiErrorMessage } from '@/lib/api-error';
+
+export function VehicleDetailPage() {
+  const { vehicleId } = useParams();
+  const queryClient = useQueryClient();
+  const toast = useToast();
+  const [action, setAction] = useState<'approve' | 'reject' | null>(null);
+  const query = useQuery({
+    queryKey: ['vehicle', vehicleId],
+    queryFn: () => adminService.getVehicle(vehicleId!),
+    enabled: Boolean(vehicleId),
+  });
+  const mutation = useMutation({
+    mutationFn: (reason?: string) =>
+      action === 'approve'
+        ? adminService.approveVehicle(vehicleId!)
+        : adminService.rejectVehicle(vehicleId!, reason!),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['vehicle', vehicleId] });
+      await queryClient.invalidateQueries({ queryKey: ['vehicles'] });
+      await queryClient.invalidateQueries({ queryKey: ['documents'] });
+      await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      await queryClient.invalidateQueries({ queryKey: ['audit'] });
+      toast.success('Vehicle review saved', 'The vehicle status was updated.');
+      setAction(null);
+    },
+    onError: (error) => toast.error(
+      'Vehicle review failed',
+      apiErrorMessage(error, 'Refresh the page and try again.'),
+    ),
+  });
+
+  return (
+    <div className="min-h-full">
+      <PageHeading
+        title="Vehicle details"
+        description="Vehicle identity, review status, compliance documents, and replacement history."
+        actions={<Button variant="outline" asChild><Link to="/vehicles"><ArrowLeft />Back to vehicles</Link></Button>}
+      />
+      {query.isLoading ? (
+        <Skeleton className="mb-4 h-64 w-full" />
+      ) : query.isError ? (
+        <StateMessage
+          kind="error"
+          title="Vehicle could not be loaded"
+          description="The vehicle record request failed."
+          onRetry={() => void query.refetch()}
+        />
+      ) : query.data ? (
+        <>
+          <Card className="mb-4 py-0">
+            <CardContent className="p-5 sm:p-7">
+              <div className="mb-5 flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-start">
+                <div>
+                  <p className="mb-1 text-[10px] font-extrabold tracking-[0.12em] text-primary uppercase">Vehicle</p>
+                  <h2 className="m-0 text-xl font-extrabold tracking-tight text-[#1c2d4d]">{query.data.registrationNumber}</h2>
+                  <p className="mb-0 mt-1 text-xs text-muted-foreground"><Link className="font-semibold text-primary hover:underline" to={`/drivers/${query.data.driver.id}`}>{query.data.driver.name}</Link> · {query.data.driver.user.email}</p>
+                </div>
+                <div className="flex flex-wrap justify-start gap-1.5 sm:justify-end">
+                  <StatusBadge status={query.data.status} />
+                  <StatusBadge status={query.data.verificationStatus} />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {[
+                  ['Type', query.data.vehicleType],
+                  ['Manufacturer', query.data.manufacturer],
+                  ['Model', query.data.model],
+                  ['Manufacturing year', query.data.manufacturingYear?.toString()],
+                  ['Seating capacity', query.data.seatingCapacity?.toString()],
+                  ['Fuel type', query.data.fuelType],
+                  ['Color', query.data.color],
+                  ['Registered', new Date(query.data.createdAt).toLocaleString()],
+                  ['Rejection reason', query.data.rejectionReason],
+                  ['Replaces vehicle', query.data.replacesVehicleId],
+                  ['Replacement vehicle', query.data.replacedBy?.registrationNumber],
+                ].map(([label, value]) => (
+                  <div className="grid min-w-0 gap-1.5 rounded-[14px] border border-slate-100 bg-slate-50/60 p-3.5" key={label}>
+                    <span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">{label}</span>
+                    <strong className="break-words text-xs font-semibold leading-relaxed text-[#283a59]">{value || 'Not provided'}</strong>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="mb-4 py-0">
+            <CardContent className="p-5 sm:p-7">
+              <div className="mb-4">
+                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-[#1c2d4d]">Vehicle documents</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Document content remains private and is accessed through secure review.</p></div>
+              </div>
+              {query.data.documents?.length ? (
+                <Table>
+                  <TableHeader><TableRow><TableHead>Document type</TableHead><TableHead>Status</TableHead><TableHead>Submitted</TableHead><TableHead>Expires</TableHead><TableHead /></TableRow></TableHeader>
+                  <TableBody>{query.data.documents.map((document) => (
+                    <TableRow key={document.id}>
+                      <TableCell>{document.documentType.replaceAll('_', ' ')}</TableCell>
+                      <TableCell><StatusBadge status={document.status} /></TableCell>
+                      <TableCell>{new Date(document.submittedAt).toLocaleDateString()}</TableCell>
+                      <TableCell>{document.expiresAt ? new Date(document.expiresAt).toLocaleDateString() : 'No expiry'}</TableCell>
+                      <TableCell className="text-right"><Button variant="outline" size="sm" asChild><Link to={`/compliance/${document.id}`}>Review</Link></Button></TableCell>
+                    </TableRow>
+                  ))}</TableBody>
+                </Table>
+              ) : (
+                <StateMessage title="No vehicle documents" description="No compliance documents are linked to this vehicle." />
+              )}
+            </CardContent>
+          </Card>
+          <Card className="mb-4 py-0">
+            <CardContent className="p-5 sm:p-7">
+              <div className="mb-4">
+                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-[#1c2d4d]">Review history</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Vehicle approval and rejection decisions.</p></div>
+              </div>
+              {query.data.reviewHistory?.length ? (
+                <Table>
+                  <TableHeader><TableRow><TableHead>Decision</TableHead><TableHead>Reviewer</TableHead><TableHead>Reason</TableHead><TableHead>Date</TableHead></TableRow></TableHeader>
+                  <TableBody>{query.data.reviewHistory.map((review, index) => (
+                    <TableRow key={`${review.reviewedAt}-${index}`}>
+                      <TableCell><StatusBadge status={review.decision} /></TableCell>
+                      <TableCell>{review.reviewer.email}</TableCell>
+                      <TableCell>{review.reason || 'Not provided'}</TableCell>
+                      <TableCell>{new Date(review.reviewedAt).toLocaleString()}</TableCell>
+                    </TableRow>
+                  ))}</TableBody>
+                </Table>
+              ) : (
+                <StateMessage title="No review history" description="This vehicle has not been reviewed." />
+              )}
+            </CardContent>
+          </Card>
+          {query.data.status === 'CURRENT' && query.data.verificationStatus === 'PENDING' && (
+            <div className="my-4 flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setAction('reject')}>Reject</Button>
+              <Button onClick={() => setAction('approve')}>Approve vehicle</Button>
+            </div>
+          )}
+        </>
+      ) : null}
+      <ConfirmationDialog
+        open={action !== null}
+        title={action === 'approve' ? 'Approve vehicle' : 'Reject vehicle'}
+        description={action === 'approve' ? 'This will approve the pending current vehicle.' : 'Provide a reason for rejecting this vehicle.'}
+        confirmLabel={action === 'approve' ? 'Approve' : 'Reject'}
+        destructive={action === 'reject'}
+        requireReason={action === 'reject'}
+        pending={mutation.isPending}
+        onOpenChange={(open) => {
+          if (!open && !mutation.isPending) setAction(null);
+        }}
+        onConfirm={(reason) => mutation.mutate(reason)}
+      />
+    </div>
+  );
+}

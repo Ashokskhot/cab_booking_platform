@@ -55,6 +55,15 @@ const ADMIN_VEHICLE_SELECT = {
   verifiedAt: true,
   rejectionReason: true,
   replacesVehicleId: true,
+  replacedBy: {
+    select: {
+      id: true,
+      registrationNumber: true,
+      status: true,
+      verificationStatus: true,
+      createdAt: true,
+    },
+  },
   createdAt: true,
   updatedAt: true,
   driver: {
@@ -178,6 +187,27 @@ export class ComplianceAdminService {
     } else if (query.verificationStatus === 'REJECTED') {
       filters.push({ user: { is: { status: 'REJECTED' } } });
     }
+    const search = query.search?.trim();
+    if (search) {
+      filters.push({
+        OR: [
+          { name: { contains: search, mode: 'insensitive' } },
+          { phone: { contains: search, mode: 'insensitive' } },
+          {
+            user: {
+              is: { email: { contains: search, mode: 'insensitive' } },
+            },
+          },
+          {
+            vehicles: {
+              some: {
+                registrationNumber: { contains: search, mode: 'insensitive' },
+              },
+            },
+          },
+        ],
+      });
+    }
     if (filters.length > 0) where.AND = filters;
 
     const [drivers, total] = await this.prisma.$transaction([
@@ -199,6 +229,9 @@ export class ComplianceAdminService {
             select: {
               id: true,
               registrationNumber: true,
+              manufacturer: true,
+              model: true,
+              vehicleType: true,
               status: true,
               verificationStatus: true,
             },
@@ -227,7 +260,6 @@ export class ComplianceAdminService {
         id: true,
         name: true,
         phone: true,
-        profilePhotoRef: true,
         address: true,
         city: true,
         state: true,
@@ -240,14 +272,28 @@ export class ComplianceAdminService {
         updatedAt: true,
         user: { select: { id: true, email: true, status: true } },
         vehicles: {
-          where: { status: 'CURRENT' },
+          orderBy: { createdAt: 'desc' },
           select: {
             id: true,
             registrationNumber: true,
             vehicleType: true,
+            manufacturer: true,
+            model: true,
+            createdAt: true,
             verificationStatus: true,
             status: true,
           },
+        },
+        documents: {
+          select: {
+            id: true,
+            documentType: true,
+            status: true,
+            expiresAt: true,
+            submittedAt: true,
+            vehicleId: true,
+          },
+          orderBy: { submittedAt: 'desc' },
         },
       },
     });
@@ -256,21 +302,70 @@ export class ComplianceAdminService {
       throw new NotFoundException('Driver profile not found');
     }
 
+    const activity = await this.prisma.adminAuditLog.findMany({
+      where: {
+        targetEntity: 'DRIVER_PROFILE',
+        targetEntityId: driver.id,
+      },
+      select: {
+        id: true,
+        action: true,
+        details: true,
+        createdAt: true,
+        actor: { select: { id: true, email: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+
     return {
       ...driver,
       verificationStatus: driver.verifiedAt ? 'APPROVED' : this.driverStatus(driver.user.status),
+      documents: driver.documents.map((document) => ({
+        ...document,
+        status: effectiveDocumentStatus(
+          document.status,
+          document.expiresAt,
+        ),
+      })),
+      activity,
     };
   }
 
   async listVehicles(query: AdminVehiclesQueryDto) {
     const page = query.page ?? 1;
     const limit = query.limit ?? 20;
-    const where: Prisma.VehicleWhereInput = {
-      ...(query.status && { status: query.status }),
-      ...(query.verificationStatus && {
-        verificationStatus: query.verificationStatus,
-      }),
-    };
+    const filters: Prisma.VehicleWhereInput[] = [];
+    if (query.status) filters.push({ status: query.status });
+    if (query.verificationStatus) {
+      filters.push({ verificationStatus: query.verificationStatus });
+    }
+    const search = query.search?.trim();
+    if (search) {
+      filters.push({
+        OR: [
+          { registrationNumber: { contains: search, mode: 'insensitive' } },
+          { manufacturer: { contains: search, mode: 'insensitive' } },
+          { model: { contains: search, mode: 'insensitive' } },
+          {
+            driver: {
+              is: { name: { contains: search, mode: 'insensitive' } },
+            },
+          },
+          {
+            driver: {
+              is: {
+                user: {
+                  is: { email: { contains: search, mode: 'insensitive' } },
+                },
+              },
+            },
+          },
+        ],
+      });
+    }
+    const where: Prisma.VehicleWhereInput =
+      filters.length > 0 ? { AND: filters } : {};
 
     const [vehicles, total] = await this.prisma.$transaction([
       this.prisma.vehicle.findMany({
@@ -326,6 +421,37 @@ export class ComplianceAdminService {
     }
     if (query.status) {
       filters.push(this.documentStatusFilter(query.status));
+    }
+    const search = query.search?.trim();
+    if (search) {
+      filters.push({
+        OR: [
+          {
+            driverProfile: {
+              is: { name: { contains: search, mode: 'insensitive' } },
+            },
+          },
+          {
+            driverProfile: {
+              is: {
+                user: {
+                  is: { email: { contains: search, mode: 'insensitive' } },
+                },
+              },
+            },
+          },
+          {
+            vehicle: {
+              is: {
+                registrationNumber: {
+                  contains: search,
+                  mode: 'insensitive',
+                },
+              },
+            },
+          },
+        ],
+      });
     }
     const where: Prisma.ComplianceDocumentWhereInput =
       filters.length > 0 ? { AND: filters } : {};

@@ -99,8 +99,9 @@ payments, notifications, mobile apps, web dashboard or production deployment.
 - Added exact-origin and `X-Requested-With` checks for browser-auth endpoints,
   explicit credentialed CORS origins, and production-secure cookie settings.
 - Added the Admin Web login form, in-memory access-token handling, startup
-  session restoration, protected routing and a placeholder dashboard. No
-  operational dashboard modules were added.
+  session restoration and protected routing; the initial dashboard was a
+  placeholder and was subsequently expanded in the operations-portal work
+  below.
 - Added focused API unit/integration and Admin Web tests. The browser-auth
   integration suite passed 6 tests. The Admin Web suite passed 9 tests.
 - Admin Web build and lint passed. API typecheck, lint and build passed. API
@@ -112,12 +113,32 @@ payments, notifications, mobile apps, web dashboard or production deployment.
   integration cleanup was updated to remove Milestone 1 dependent records
   before their parent driver profiles.
 
-## Remaining Work
+## Super Admin Operations Portal (Implemented; Verification Pending)
 
-The next work is not recorded here as completed. Refer to
-[`ROADMAP.md`](./ROADMAP.md) for the planned MVP milestones, including
-operational profiles and driver documents; transport requirements, discovery,
-assignment and booking lifecycle; notifications and history; direct
-transaction records and platform fees; the Super Admin web dashboard and
-analytics; and release readiness. B2C consumer ride-hailing remains outside the
-current MVP.
+- Added searchable, paginated Super Admin APIs for companies and platform
+  users, plus company approval-history retrieval and user details.
+- Added Super Admin company and driver account creation. New accounts retain
+  the existing pending statuses and the creation action is recorded in the
+  admin audit log.
+- Extended driver, vehicle, document and audit-log APIs with search/filter
+  support and added driver vehicle/document/activity details plus vehicle
+  replacement and review history. Document APIs continue returning metadata,
+  with private content served only through the guarded download endpoint.
+- Added Admin Web company, driver, vehicle, compliance, user and audit-log
+  management views, account/review actions, retry/error feedback, and an
+  API-backed dashboard with recent operational data.
+- Added the unapplied additive Prisma migration
+  `20261206180000_add_admin_registration_audit_actions` for the two
+  admin-created account audit actions.
+
+The portal and API changes are not verified. No tests, lint, typecheck, build,
+browser automation, Prisma validation or database migration were run for this
+work. The migration has not been applied. No booking, dispatch, trip,
+notification, payment, fee or analytics functionality was added.
+
+Refer to [`ROADMAP.md`](./ROADMAP.md) for the remaining MVP milestones:
+completing profile/compliance client and storage work; transport requirements,
+discovery, assignment and booking lifecycle; notifications and history; direct
+transaction records and platform fees; Super Admin booking/financial
+operations; and release readiness. B2C consumer ride-hailing remains outside
+the current MVP.

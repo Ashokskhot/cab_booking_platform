@@ -20,8 +20,8 @@ product version.
 
 The backend is a **modular NestJS monolith**. It owns domain logic and
 PostgreSQL access; clients communicate with it over HTTP. Admin Web contains
-browser authentication and a placeholder dashboard; the Expo applications and
-shared packages remain scaffolds.
+browser authentication and an in-progress Super Admin operations portal. The
+Expo applications and shared packages remain scaffolds.
 
 ```text
 cab-booking-platform/
@@ -29,7 +29,7 @@ cab-booking-platform/
 │   ├── api/              # NestJS modular monolith — identity, admin, profiles, vehicles, compliance
 │   ├── driver-app/       # React Native + Expo — package scaffold only
 │   ├── company-app/      # React Native + Expo — package scaffold only
-│   └── admin-web/        # React + Vite — Super Admin auth shell and placeholder dashboard
+│   └── admin-web/        # React + Vite — Super Admin auth and operations portal
 ├── packages/
 │   ├── shared-types/     # Package placeholder; no implemented contracts
 │   ├── validation/       # Package placeholder; no implemented schemas
@@ -68,7 +68,7 @@ shared source.
 | Prisma database service | Implemented |
 | Configuration and common API concerns | Implemented |
 | Authentication and identity | Mobile authentication for the three roles; separate browser session for active Super Admin |
-| Super Admin governance API | Implemented for company decisions, driver decisions, user status and audit-log retrieval |
+| Super Admin governance API | Implemented for company/driver decisions, user status, audit logs, searchable company/user lists and account creation |
 | Company/driver operational profile APIs | Implemented for owner-scoped read/update; Super Admin profile inspection API |
 | Driver vehicles | Implemented for registration, update, replacement/history, and Super Admin review |
 | Driver compliance documents | Implemented for upload, private owner access and Super Admin review; local storage is development/test-only |
@@ -96,7 +96,7 @@ history is persisted and review decisions are coupled to audit records.
 
 There are no transport-requirement, booking, notification, payment, fee,
 analytics or platform-configuration models in the current Prisma schema.
-Company/driver Expo workflows and operational Super Admin dashboard modules
+Company/driver Expo workflows and Super Admin booking/financial operations
 remain unimplemented.
 
 ## Authentication and Authorization
@@ -110,9 +110,16 @@ operations as active users.
 The Super Admin API supports company approve/reject, basic driver
 verify/reject, user suspend/reactivate, paginated audit-log retrieval,
 operational profile inspection, vehicle/document listing and review, review
-history, and private document downloads. Admin Web currently provides browser
-login, protected routing, session restoration/logout and a placeholder
-dashboard; the operational management UI is not implemented.
+history, and private document downloads. Admin Web provides browser login,
+protected routing, session restoration/logout, an operational dashboard and
+management pages for companies, drivers, vehicles, compliance documents,
+users and audit logs. Company/driver creation, approval/rejection,
+suspension/reactivation, search/filtering and review-history displays are
+integrated with current Super Admin APIs. This is an in-progress operations
+portal, not complete platform management: booking operations, platform
+configuration, analytics and financial reporting are not implemented. The
+current portal changes have not yet been verified by the project's automated
+checks.
 
 ### Browser Authentication for Admin Web
 
@@ -143,6 +150,9 @@ refresh cookie is sent.
 - PostgreSQL/Prisma is the API's persistence layer.
 - Database access is through `PrismaService` in `apps/api`.
 - Schema changes are managed through Prisma migrations.
+- The additive migration `20261206180000_add_admin_registration_audit_actions`
+  adds audit actions for Super Admin-created company and driver accounts. It
+  has been created but not applied.
 - Persistent data includes identity, approvals, refresh tokens, admin audit
   records, operational profiles, vehicles, compliance-document metadata and
   review history.

@@ -15,12 +15,13 @@ completed job. B2C consumer ride-hailing is not part of this MVP.
 
 - **Completed:** Phases 1, 2 and 3.
 - **In progress:** Operational Profiles and Driver Compliance backend APIs are
-  implemented and verified; Expo client workflows and production document
-  storage remain. Admin Web browser authentication and its placeholder
-  dashboard foundation are implemented; operational dashboard work remains.
-- **Current development focus:** Complete remaining operational client/storage
-  work and build the dependent marketplace workflows; no operational dashboard,
-  booking, notification or payment modules are complete.
+  implemented and previously verified; Expo client workflows and production
+  document storage remain. An API-backed Admin Web operations portal and
+  supporting company/user APIs have been implemented but are not yet verified.
+- **Current development focus:** Review and verify the current portal/API
+  changes, complete the remaining profile/compliance client and storage work,
+  then build the dependent marketplace workflows. Booking, notification and
+  payment modules are not implemented.
 - **MVP status:** Incomplete. Do not mark the MVP complete until every required
   capability below is implemented and verified.
 
@@ -129,26 +130,27 @@ settlement process; those must not be inferred from this roadmap.
 
 **Depends on:** Completed booking records and an agreed fee value/rule.
 
-### Super Admin Operations and Reporting — Planned
+### Super Admin Operations and Reporting — In Progress
 
-- Build the React web dashboard for the Super Admin.
-- Provide operational management for companies, drivers, bookings and
-  transactions, including platform-fee monitoring and platform configuration.
+- Complete the React web operations portal for the Super Admin. Current
+  implementation includes dashboard totals and recent activity; company and
+  driver listing/details and account creation; company approval/rejection;
+  vehicle and document reviews; user suspension/reactivation; and searchable
+  audit logs.
+- Add operational management for bookings and transactions, including
+  platform-fee monitoring and platform configuration.
 - Add platform-wide operational reports for bookings and trips.
 - Add financial reports for transactions, platform fees and financial
   summaries.
-- Integrate the dashboard with the implemented governance API and future
-  booking/payment APIs.
+- Complete integration with future booking/payment APIs.
 
-Admin Web now includes browser-specific Super Admin authentication, protected
-routes and a placeholder dashboard. The existing company/driver decision,
-user-status and audit-log APIs are backend foundations only; they are not the
-operational dashboard or the broader management experience.
+The current portal/API additions have not been verified by tests, lint,
+typechecking or builds. A new additive migration for admin-created account
+audit actions exists but has not been applied.
 
-The dashboard's visual shell and other foundation work may proceed alongside
-backend development. Each operational dashboard capability depends on its
-relevant company, driver, booking, reporting or transaction API being
-implemented.
+The dashboard's visual shell and current administration views can be completed
+alongside backend development. Each future operational/financial dashboard
+capability depends on its relevant booking, reporting or transaction API.
 
 ### MVP Hardening and Release Readiness — Planned
 

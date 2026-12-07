@@ -5,7 +5,7 @@ import { useAuth } from '../../features/auth/hooks/use-auth';
 export function ProtectedRoute({ children }: { children: ReactNode }) {
   const { user, status } = useAuth();
   if (status === 'loading') {
-    return <main className="auth-loading" aria-label="Restoring admin session">Loading…</main>;
+    return <main className="grid min-h-screen place-items-center text-sm text-muted-foreground" aria-label="Restoring admin session">Loading…</main>;
   }
   if (!user || user.role !== 'SUPER_ADMIN' || user.status !== 'ACTIVE') {
     return <Navigate to="/login" replace />;
@@ -16,7 +16,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 export function PublicOnlyRoute({ children }: { children: ReactNode }) {
   const { user, status } = useAuth();
   if (status === 'loading') {
-    return <main className="auth-loading" aria-label="Restoring admin session">Loading…</main>;
+    return <main className="grid min-h-screen place-items-center text-sm text-muted-foreground" aria-label="Restoring admin session">Loading…</main>;
   }
   if (user?.role === 'SUPER_ADMIN' && user.status === 'ACTIVE') {
     return <Navigate to="/" replace />;

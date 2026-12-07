@@ -4,12 +4,226 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-
+import { Prisma } from '../generated/prisma/client.js';
+import {
+  AdminAuditAction,
+  AdminAuditTargetEntity,
+  UserStatus,
+} from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { AdminCompaniesQueryDto } from './dto/admin-companies-query.dto.js';
+import type { AdminUsersQueryDto } from './dto/admin-users-query.dto.js';
+
+const ADMIN_USER_SELECT = {
+  id: true,
+  email: true,
+  role: true,
+  status: true,
+  createdAt: true,
+  company: {
+    select: {
+      id: true,
+      name: true,
+      displayName: true,
+    },
+  },
+  driverProfile: {
+    select: {
+      id: true,
+      name: true,
+    },
+  },
+} satisfies Prisma.UserSelect;
 
 @Injectable()
 export class AdminService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async listCompanies(query: AdminCompaniesQueryDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const search = query.search?.trim();
+    const statusForApproval: Record<
+      NonNullable<AdminCompaniesQueryDto['approvalStatus']>,
+      UserStatus[]
+    > = {
+      PENDING: [UserStatus.PENDING_APPROVAL],
+      APPROVED: [UserStatus.ACTIVE, UserStatus.SUSPENDED],
+      REJECTED: [UserStatus.REJECTED],
+    };
+    const filters: Prisma.CompanyWhereInput[] = [];
+    if (query.accountStatus) {
+      filters.push({ user: { is: { status: query.accountStatus } } });
+    }
+    if (query.approvalStatus) {
+      filters.push({
+        user: { is: { status: { in: statusForApproval[query.approvalStatus] } } },
+      });
+    }
+    if (search) {
+      filters.push({
+        OR: [
+          { name: { contains: search, mode: 'insensitive' } },
+          { displayName: { contains: search, mode: 'insensitive' } },
+          { registrationNumber: { contains: search, mode: 'insensitive' } },
+          { phone: { contains: search, mode: 'insensitive' } },
+          { contactPerson: { contains: search, mode: 'insensitive' } },
+          { contactEmail: { contains: search, mode: 'insensitive' } },
+          {
+            user: {
+              is: { email: { contains: search, mode: 'insensitive' } },
+            },
+          },
+        ],
+      });
+    }
+    const where: Prisma.CompanyWhereInput =
+      filters.length > 0 ? { AND: filters } : {};
+
+    const [companies, total] = await this.prisma.$transaction([
+      this.prisma.company.findMany({
+        where,
+        select: {
+          id: true,
+          name: true,
+          displayName: true,
+          registrationNumber: true,
+          phone: true,
+          contactPerson: true,
+          contactEmail: true,
+          createdAt: true,
+          user: {
+            select: { id: true, email: true, status: true, createdAt: true },
+          },
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.company.count({ where }),
+    ]);
+
+    const items = companies.map((company) => ({
+      ...company,
+      approvalStatus:
+        company.user.status === UserStatus.PENDING_APPROVAL
+          ? 'PENDING'
+          : company.user.status === UserStatus.REJECTED
+            ? 'REJECTED'
+            : 'APPROVED',
+    }));
+    return { items, meta: this.pageMeta(page, limit, total) };
+  }
+
+  async getCompany(companyId: string) {
+    const company = await this.prisma.company.findUnique({
+      where: { id: companyId },
+      select: {
+        id: true,
+        name: true,
+        displayName: true,
+        registrationNumber: true,
+        phone: true,
+        address: true,
+        contactPerson: true,
+        contactEmail: true,
+        businessDescription: true,
+        city: true,
+        state: true,
+        country: true,
+        postalCode: true,
+        taxRegistrationNumber: true,
+        createdAt: true,
+        updatedAt: true,
+        user: {
+          select: { id: true, email: true, status: true, createdAt: true },
+        },
+        companyApprovals: {
+          select: {
+            id: true,
+            decision: true,
+            remarks: true,
+            createdAt: true,
+            reviewer: { select: { id: true, email: true } },
+          },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+
+    if (!company) throw new NotFoundException('Company not found');
+    const { name, companyApprovals, ...profile } = company;
+    return {
+      ...profile,
+      legalName: name,
+      approvalHistory: companyApprovals,
+    };
+  }
+
+  async getCompanyApprovalHistory(companyId: string) {
+    const company = await this.prisma.company.findUnique({
+      where: { id: companyId },
+      select: { id: true },
+    });
+    if (!company) throw new NotFoundException('Company not found');
+
+    return this.prisma.companyApproval.findMany({
+      where: { companyId },
+      select: {
+        id: true,
+        decision: true,
+        remarks: true,
+        createdAt: true,
+        reviewer: { select: { id: true, email: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async listUsers(query: AdminUsersQueryDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const search = query.search?.trim();
+    const where: Prisma.UserWhereInput = {
+      ...(query.role && { role: query.role }),
+      ...(query.status && { status: query.status }),
+      ...(search && {
+        OR: [
+          { email: { contains: search, mode: 'insensitive' } },
+          {
+            company: {
+              is: { name: { contains: search, mode: 'insensitive' } },
+            },
+          },
+          {
+            driverProfile: {
+              is: { name: { contains: search, mode: 'insensitive' } },
+            },
+          },
+        ],
+      }),
+    };
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.user.findMany({
+        where,
+        select: ADMIN_USER_SELECT,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.user.count({ where }),
+    ]);
+    return { items, meta: this.pageMeta(page, limit, total) };
+  }
+
+  async getUser(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: ADMIN_USER_SELECT,
+    });
+    if (!user) throw new NotFoundException('User not found');
+    return user;
+  }
 
   /**
    * Approve a travel company.
@@ -344,7 +558,15 @@ export class AdminService {
   /**
    * Get paginated admin audit logs.
    */
-  async getAuditLog(page = 1, limit = 20) {
+  async getAuditLog(
+    page = 1,
+    limit = 20,
+    filters: {
+      search?: string;
+      action?: AdminAuditAction;
+      targetEntity?: AdminAuditTargetEntity;
+    } = {},
+  ) {
     const safePage = Math.max(1, Math.floor(Number(page) || 1));
     const safeLimit = Math.min(
       100,
@@ -353,8 +575,30 @@ export class AdminService {
 
     const skip = (safePage - 1) * safeLimit;
 
+    const search = filters.search?.trim();
+    const where: Prisma.AdminAuditLogWhereInput = {
+      ...(filters.action && { action: filters.action }),
+      ...(filters.targetEntity && { targetEntity: filters.targetEntity }),
+      ...(search && {
+        OR: [
+          { details: { contains: search, mode: 'insensitive' } },
+          {
+            actor: {
+              is: { email: { contains: search, mode: 'insensitive' } },
+            },
+          },
+          {
+            target: {
+              is: { email: { contains: search, mode: 'insensitive' } },
+            },
+          },
+        ],
+      }),
+    };
+
     const [items, total] = await this.prisma.$transaction([
       this.prisma.adminAuditLog.findMany({
+        where,
         skip,
         take: safeLimit,
         orderBy: { createdAt: 'desc' },
@@ -374,17 +618,21 @@ export class AdminService {
           },
         },
       }),
-      this.prisma.adminAuditLog.count(),
+      this.prisma.adminAuditLog.count({ where }),
     ]);
 
     return {
       items,
-      meta: {
-        page: safePage,
-        limit: safeLimit,
-        total,
-        totalPages: Math.ceil(total / safeLimit),
-      },
+      meta: this.pageMeta(safePage, safeLimit, total),
+    };
+  }
+
+  private pageMeta(page: number, limit: number, total: number) {
+    return {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
     };
   }
 }

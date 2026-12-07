@@ -22,11 +22,97 @@ import { Roles } from '../auth/decorators/roles.decorator.js';
 import { UserRole } from '../generated/prisma/enums.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import type { AuthenticatedUser } from '../auth/types/authenticated-user.type.js';
+import { AuthService } from '../auth/auth.service.js';
+import { AdminCompaniesQueryDto, AdminCreateCompanyDto } from './dto/admin-companies-query.dto.js';
+import { AdminCreateDriverDto } from './dto/admin-create-driver.dto.js';
+import { AdminUsersQueryDto } from './dto/admin-users-query.dto.js';
 
 @ApiTags('Admin')
 @Controller('admin')
 export class AdminController {
-  constructor(private readonly adminService: AdminService) {}
+  constructor(
+    private readonly adminService: AdminService,
+    private readonly authService: AuthService,
+  ) {}
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
+  @Get('companies')
+  @ApiOperation({ summary: 'List travel companies with filters and pagination' })
+  @ApiResponse({ status: 200, description: 'Travel companies retrieved' })
+  listCompanies(@Query() query: AdminCompaniesQueryDto) {
+    return this.adminService.listCompanies(query);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
+  @Get('companies/:companyId')
+  @ApiOperation({ summary: 'View a travel company and its approval history' })
+  @ApiParam({ name: 'companyId', type: 'string' })
+  @ApiResponse({ status: 200, description: 'Travel company retrieved' })
+  @ApiResponse({ status: 404, description: 'Company not found' })
+  getCompany(@Param('companyId', ParseUUIDPipe) companyId: string) {
+    return this.adminService.getCompany(companyId);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
+  @Get('companies/:companyId/approval-history')
+  @ApiOperation({ summary: 'View a company approval and rejection history' })
+  @ApiParam({ name: 'companyId', type: 'string' })
+  getCompanyApprovalHistory(
+    @Param('companyId', ParseUUIDPipe) companyId: string,
+  ) {
+    return this.adminService.getCompanyApprovalHistory(companyId);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
+  @Post('companies')
+  @ApiOperation({ summary: 'Create a pending travel-company account' })
+  @ApiBody({ type: AdminCreateCompanyDto })
+  @ApiResponse({ status: 201, description: 'Company account created' })
+  @ApiResponse({ status: 409, description: 'Email or company identifier already exists' })
+  createCompany(
+    @Body() dto: AdminCreateCompanyDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.authService.createCompanyForAdmin(dto, user.id);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
+  @Post('drivers')
+  @ApiOperation({ summary: 'Create a pending driver account' })
+  @ApiBody({ type: AdminCreateDriverDto })
+  @ApiResponse({ status: 201, description: 'Driver account created' })
+  @ApiResponse({ status: 409, description: 'Email is already registered' })
+  createDriver(
+    @Body() dto: AdminCreateDriverDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.authService.createDriverForAdmin(dto, user.id);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
+  @Get('users')
+  @ApiOperation({ summary: 'List platform login accounts with filters and pagination' })
+  @ApiResponse({ status: 200, description: 'Platform users retrieved' })
+  listUsers(@Query() query: AdminUsersQueryDto) {
+    return this.adminService.listUsers(query);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.SUPER_ADMIN)
+  @Get('users/:userId')
+  @ApiOperation({ summary: 'View a platform login account and linked profile' })
+  @ApiParam({ name: 'userId', type: 'string' })
+  @ApiResponse({ status: 200, description: 'Platform user retrieved' })
+  @ApiResponse({ status: 404, description: 'User not found' })
+  getUser(@Param('userId', ParseUUIDPipe) userId: string) {
+    return this.adminService.getUser(userId);
+  }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.SUPER_ADMIN)
@@ -150,6 +236,10 @@ export class AdminController {
   async getAuditLog(
     @Query() query: AuditLogQueryDto
   ) {
-    return this.adminService.getAuditLog(query.page, query.limit);
+    return this.adminService.getAuditLog(query.page, query.limit, {
+      search: query.search,
+      action: query.action,
+      targetEntity: query.targetEntity,
+    });
   }
 }
