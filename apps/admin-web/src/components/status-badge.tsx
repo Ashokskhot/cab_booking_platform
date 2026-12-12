@@ -5,7 +5,7 @@ import type { PlatformStatus, StatusTone } from '@cab-booking/design-tokens';
 const statusStyles: Record<StatusTone, string> = {
   success: 'border-success/20 bg-success/10 text-success',
   warning: 'border-warning/25 bg-warning/10 text-warning',
-  danger: 'border-destructive/20 bg-destructive/10 text-destructive',
+  destructive: 'border-destructive/20 bg-destructive/10 text-destructive',
   info: 'border-primary/20 bg-primary/10 text-primary',
   neutral: 'border-border bg-muted text-muted-foreground',
 };

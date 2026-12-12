@@ -31,7 +31,7 @@ import {
   SheetContent,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { useToast } from '@/components/toast-provider';
+import { useToast } from '@/components/toast-hooks';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { cn } from '@/lib/utils';
 

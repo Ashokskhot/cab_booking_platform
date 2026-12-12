@@ -65,8 +65,7 @@ async function bootstrap(): Promise<void> {
   });
 
   // --- Swagger / OpenAPI ---
-  const isSwaggerEnabled = process.env.SWAGGER_ENABLED === 'true' || 
-    (process.env.SWAGGER_ENABLED !== 'false' && process.env.NODE_ENV !== 'production');
+  const isSwaggerEnabled = configService.get<boolean>('swaggerEnabled') ?? false;
   SwaggerModuleRoot.configure(app, isSwaggerEnabled);
 
   const port = config.port ?? 3000;

@@ -1,9 +1,15 @@
 # `@cab-booking/design-tokens`
 
-Framework-independent design foundations shared by Cab Booking Platform
-clients. This package has no React, DOM, or React Native dependency.
+Framework-independent design foundations shared by Cab Booking Platform clients.
 
-## Admin Web setup
+This package contains design values and shared platform status mappings. It has no React, DOM, Tailwind, or React Native dependency.
+
+## Package structure
+
+- `src/index.ts` — strongly typed design tokens and platform status mappings.
+- `src/tokens.css` — CSS custom properties for web applications.
+
+## Installation
 
 Add the workspace package to a client manifest:
 
@@ -15,35 +21,73 @@ Add the workspace package to a client manifest:
 }
 ```
 
-Import the CSS variables before consuming them in the client stylesheet:
+## CSS usage
+
+Import the CSS variables into the consuming application's stylesheet:
 
 ```css
 @import "@cab-booking/design-tokens/tokens.css";
 ```
 
-The stylesheet defines the approved brand palette, semantic colors, Manrope
-typography values, spacing scale, radii, elevation, and light/dark theme
-variables. Add the `.dark` class to the application root to use the dark
-semantic theme; brand colors remain available as `--cb-brand-*`. Use
-`--cb-color-on-brand` for readable content on brand-colored surfaces.
-Modal and drawer overlays use the theme-specific `--cb-color-scrim` token.
+The stylesheet provides:
 
-For code that needs typed token or status values, import the plain TypeScript
-exports:
+- Brand palette: emerald, orange and navy.
+- Theme colors: background, surface, text, border and semantic colors.
+- Semantic foreground and surface colors.
+- Typography: Manrope font family, font sizes, weights and line heights.
+- Spacing scale.
+- Border radius scale.
+- Elevation and shadow values.
+- Light and dark themes.
+
+The default theme is light. Add the `.dark` class to the application root to activate the dark theme.
+
+Brand colors use the `--cb-brand-*` prefix. Theme colors use `--cb-color-*`.
+
+## TypeScript usage
+
+Import the typed token definitions:
 
 ```ts
 import { designTokens } from '@cab-booking/design-tokens';
 
+const primaryColor = designTokens.color.light.primary;
 const warningColor = designTokens.color.light.warning;
+const darkBackground = designTokens.color.dark.background;
+
 const statusTone = designTokens.status.PENDING_VERIFICATION;
 ```
 
-## Conventions
+The exported `PlatformStatus` and `StatusTone` types provide shared status typing.
 
-- Keep this package limited to design values and shared status-tone definitions;
-  UI components belong in their consuming applications.
-- Use the `--cb-*` prefix for CSS custom properties to avoid collisions.
-- Keep CSS custom properties and the TypeScript `designTokens` object in sync.
-- Use semantic colors in components; reserve brand tokens for brand identity.
-- Add new platform status mappings here only when they have a stable shared
-  visual meaning. Do not define feature-specific UI or fabricate status values.
+## Token conventions
+
+- Use camelCase property names in TypeScript.
+- Use kebab-case CSS custom property names.
+- Use the `--cb-*` prefix for CSS variables to avoid naming collisions.
+- Keep TypeScript and CSS token values synchronized.
+- Maintain identical semantic property sets for light and dark themes.
+- Use semantic colors rather than hardcoding colors in consuming applications.
+- Preserve existing brand colors and their intended meaning.
+- Keep application-specific aliases, such as Tailwind and shadcn variables, inside the consuming application.
+- Add shared status mappings only when their visual meaning is stable across platform clients.
+
+## Theme compatibility
+
+The TypeScript token object and CSS variables must expose equivalent semantic tokens and synchronized values for both light and dark themes. TypeScript uses camelCase property names, while CSS uses kebab-case custom properties.
+
+When adding or changing a token:
+
+1. Update both TypeScript and CSS.
+2. Provide values for both light and dark themes.
+3. Preserve compatibility with existing consumers.
+4. Update this documentation when the token structure changes.
+
+## Framework independence
+
+This package must remain independent of UI frameworks.
+
+- React components belong in consuming applications.
+- Tailwind and shadcn aliases belong in Admin Web.
+- React Native components and platform-specific styling belong in Expo applications.
+- Shared design values belong in this package.

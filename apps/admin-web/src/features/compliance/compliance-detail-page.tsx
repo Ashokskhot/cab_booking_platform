@@ -8,7 +8,7 @@ import { StateMessage } from '@/components/state-message';
 import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { useToast } from '@/components/toast-provider';
+import { useToast } from '@/components/toast-hooks';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { adminService } from '@/features/admin/services/admin.service';

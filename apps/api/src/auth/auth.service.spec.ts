@@ -31,12 +31,14 @@ describe('AuthService', () => {
   let txMock!: {
       user: {
           findUnique: ReturnType<typeof jest.fn>;
+          create: ReturnType<typeof jest.fn>;
       };
       refreshToken: {
           findUnique: ReturnType<typeof jest.fn>;
           updateMany: ReturnType<typeof jest.fn>;
           create: ReturnType<typeof jest.fn>;
       };
+      $queryRaw: ReturnType<typeof jest.fn>;
   };
 
   let jwtMock: {
@@ -60,12 +62,18 @@ describe('AuthService', () => {
     txMock = {
       user: {
         findUnique: jest.fn(),
+        create: jest.fn(),
       },
       refreshToken: {
         findUnique: jest.fn(),
         updateMany: jest.fn(),
         create: jest.fn(),
       },
+      $queryRaw: jest
+        .fn<() => Promise<{ id: string }[]>>()
+        .mockResolvedValue([
+          { id: 'refresh-token-id' },
+        ]),
     };
 
     prismaMock = {
@@ -90,7 +98,17 @@ describe('AuthService', () => {
     };
 
     configMock = {
-      get: jest.fn(() => '15m'),
+      get: jest.fn((key: string) => {
+        if (key === 'jwtRefreshExpiresInDays') {
+          return 7;
+        }
+
+        if (key === 'JWT_ACCESS_EXPIRES_IN') {
+          return '15m';
+        }
+
+        return undefined;
+      }),
       getOrThrow: jest.fn(() => 'test-secret'),
     };
 
@@ -103,8 +121,15 @@ describe('AuthService', () => {
 
   describe('registerCompany', () => {
     it('should register a company successfully', async () => {
-      prismaMock.user.findUnique.mockResolvedValue(null);
-      prismaMock.user.create.mockResolvedValue({});
+      txMock.user.findUnique.mockResolvedValue(null);
+      txMock.user.create.mockResolvedValue({
+        id: 'company-user-id',
+        email: 'company@example.com',
+        role: 'TRAVEL_COMPANY',
+        status: 'PENDING_APPROVAL',
+        createdAt: new Date(),
+        company: { id: 'company-id' },
+      });
 
       const dto: RegisterCompanyDto = {
         companyName: 'ABC Travels',
@@ -121,15 +146,15 @@ describe('AuthService', () => {
         message: 'Registration successful. Awaiting super admin approval.',
       });
 
-      expect(prismaMock.user.findUnique).toHaveBeenCalledWith({
-        where: {
+      expect(txMock.user.findUnique).toHaveBeenCalledWith({
+          where: {
           email: 'company@example.com',
         },
       });
 
-      expect(prismaMock.user.create).toHaveBeenCalledTimes(1);
+      expect(txMock.user.create).toHaveBeenCalledTimes(1);
 
-      const createCall = prismaMock.user.create.mock.calls[0]?.[0];
+      const createCall = txMock.user.create.mock.calls[0]?.[0];
 
       expect(createCall.data.email).toBe('company@example.com');
       expect(createCall.data.role).toBe('TRAVEL_COMPANY');
@@ -140,6 +165,8 @@ describe('AuthService', () => {
         registrationNumber: 'REG123',
         phone: '9876543210',
         address: 'Pune, Maharashtra',
+        contactPerson: null,
+        contactEmail: null,
       });
 
       const passwordValid = await argon2.verify(
@@ -153,8 +180,8 @@ describe('AuthService', () => {
 
   describe('registerDriver', () => {
     it('should register a driver successfully', async () => {
-      prismaMock.user.findUnique.mockResolvedValue(null);
-      prismaMock.user.create.mockResolvedValue({});
+      txMock.user.findUnique.mockResolvedValue(null);
+      txMock.user.create.mockResolvedValue({});
 
       const dto: RegisterDriverDto = {
         name: 'John Driver',
@@ -169,15 +196,15 @@ describe('AuthService', () => {
         message: 'Registration successful. Driver verification pending.',
       });
 
-      expect(prismaMock.user.findUnique).toHaveBeenCalledWith({
+      expect(txMock.user.findUnique).toHaveBeenCalledWith({
         where: {
           email: 'driver@example.com',
         },
       });
 
-      expect(prismaMock.user.create).toHaveBeenCalledTimes(1);
+      expect(txMock.user.create).toHaveBeenCalledTimes(1);
 
-      const createCall = prismaMock.user.create.mock.calls[0]?.[0];
+      const createCall = txMock.user.create.mock.calls[0]?.[0];
 
       expect(createCall.data.email).toBe('driver@example.com');
       expect(createCall.data.role).toBe('DRIVER');
@@ -213,6 +240,7 @@ describe('AuthService', () => {
         password: 'Password@123',
       };
 
+      const beforeLogin = Date.now();
       const result = await authService.login(dto);
 
       expect(result.accessToken).toBe('mock-access-token');
@@ -229,6 +257,19 @@ describe('AuthService', () => {
       expect(jwtMock.signAsync).toHaveBeenCalledTimes(1);
 
       expect(prismaMock.refreshToken.create).toHaveBeenCalledTimes(1);
+
+      const createCall = prismaMock.refreshToken.create.mock.calls[0]?.[0];
+
+      const expectedExpiry =
+        beforeLogin + 7 * 24 * 60 * 60 * 1000;
+
+      expect(createCall.data.expiresAt.getTime()).toBeGreaterThanOrEqual(
+        expectedExpiry,
+      );
+
+      expect(createCall.data.expiresAt.getTime()).toBeLessThanOrEqual(
+        expectedExpiry + 1000,
+      );
     });
 
     it('should reject an invalid password', async () => {
@@ -349,6 +390,7 @@ describe('AuthService', () => {
     const activeRefreshTokenRecord = {
       id: 'refresh-token-id',
       userId: 'company-user-id',
+      familyId: 'refresh-family-1',
       tokenHash: 'mock-token-hash',
       expiresAt: new Date(Date.now() + 60_000),
       revokedAt: null,
@@ -372,6 +414,7 @@ describe('AuthService', () => {
 
       txMock.refreshToken.create.mockResolvedValue({});
 
+      const beforeRotation = Date.now();
       const result = await authService.refreshTokens(refreshDto);
 
       expect(result.accessToken).toBe('mock-access-token');
@@ -390,7 +433,57 @@ describe('AuthService', () => {
       );
 
       expect(txMock.refreshToken.create).toHaveBeenCalledTimes(1);
+
+      expect(txMock.refreshToken.create).toHaveBeenCalledWith({
+        data: expect.objectContaining({
+          userId: 'company-user-id',
+          familyId: 'refresh-family-1',
+          tokenHash: expect.any(String),
+          expiresAt: expect.any(Date),
+        }),
+      });
+
+      const createdTokenData = txMock.refreshToken.create.mock.calls[0]?.[0];
+      expect(createdTokenData.data.expiresAt).toBeInstanceOf(Date);
+
+      const expectedExpiry = beforeRotation + 7 * 24 * 60 * 60 * 1000;
+      expect(createdTokenData.data.expiresAt.getTime()).toBeGreaterThanOrEqual(
+        expectedExpiry,
+      );
+
+      expect(createdTokenData.data.expiresAt.getTime()).toBeLessThanOrEqual(
+        expectedExpiry + 1000,
+      );
+
       expect(jwtMock.signAsync).toHaveBeenCalledTimes(1);
+    });
+
+    it('should use the configured refresh-token expiry during rotation', async () => {
+      configMock.get.mockImplementation((key: string) => {
+        if (key === 'jwtRefreshExpiresInDays') return 30;
+        if (key === 'JWT_ACCESS_EXPIRES_IN') return '15m';
+        return undefined;
+      });
+
+      txMock.refreshToken.findUnique.mockResolvedValue(
+        activeRefreshTokenRecord,
+      );
+      txMock.user.findUnique.mockResolvedValue(activeCompanyUser);
+      txMock.refreshToken.updateMany.mockResolvedValue({ count: 1 });
+      txMock.refreshToken.create.mockResolvedValue({});
+
+      const beforeRotation = Date.now();
+
+      await authService.refreshTokens(refreshDto);
+
+      const createCall = txMock.refreshToken.create.mock.calls[0]?.[0];
+      const actualExpiry = createCall.data.expiresAt.getTime();
+
+      const expectedExpiry =
+        beforeRotation + 30 * 24 * 60 * 60 * 1000;
+
+      expect(actualExpiry).toBeGreaterThanOrEqual(expectedExpiry);
+      expect(actualExpiry).toBeLessThanOrEqual(expectedExpiry + 1000);
     });
 
     it('should reject an unknown refresh token', async () => {
@@ -403,7 +496,7 @@ describe('AuthService', () => {
       expect(txMock.refreshToken.create).not.toHaveBeenCalled();
     });
 
-    it('should revoke all active sessions when a revoked token is reused', async () => {
+    it('should revoke only the affected session family when a revoked token is reused', async () => {
       txMock.refreshToken.findUnique.mockResolvedValue({
         ...activeRefreshTokenRecord,
         revokedAt: new Date(),
@@ -421,7 +514,7 @@ describe('AuthService', () => {
 
       expect(txMock.refreshToken.updateMany).toHaveBeenCalledWith({
         where: {
-          userId: 'company-user-id',
+          familyId: 'refresh-family-1',
           revokedAt: null,
         },
         data: {
@@ -466,6 +559,16 @@ describe('AuthService', () => {
         'Refresh token reuse detected. Please log in again.',
       );
 
+      expect(txMock.refreshToken.updateMany).toHaveBeenCalledWith({
+        where: {
+          familyId: 'refresh-family-1',
+          revokedAt: null,
+        },
+        data: {
+          revokedAt: expect.any(Date),
+        },
+      });
+
       expect(txMock.refreshToken.create).not.toHaveBeenCalled();
       expect(jwtMock.signAsync).not.toHaveBeenCalled();
     });
@@ -501,6 +604,7 @@ describe('AuthService', () => {
     const activeRefreshTokenRecord = {
       id: 'refresh-token-id',
       userId: 'company-user-id',
+      familyId: 'refresh-family-1',
       tokenHash: 'mock-token-hash',
       expiresAt: new Date(Date.now() + 60_000),
       revokedAt: null,

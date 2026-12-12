@@ -26,7 +26,6 @@ import {
   adminWebCookieOptions,
   assertAdminWebRequest,
   readCookie,
-  REFRESH_TOKEN_TTL_MS,
 } from './web-session.js';
 
 @ApiTags('Auth')
@@ -161,12 +160,19 @@ export class AuthController {
     assertAdminWebRequest(request, origins);
   }
 
+  private getRefreshTokenTtlMs(): number {
+    const expiresInDays =
+      this.configService.get<number>('jwtRefreshExpiresInDays') ?? 7;
+
+    return expiresInDays * 24 * 60 * 60 * 1000;
+  }
+
   private setWebRefreshCookie(response: Response, refreshToken: string): void {
     response.cookie(ADMIN_WEB_REFRESH_COOKIE, refreshToken, {
       ...adminWebCookieOptions(
         this.configService.get<string>('nodeEnv') ?? 'development',
         this.apiPrefix(),
-        new Date(Date.now() + REFRESH_TOKEN_TTL_MS),
+        new Date(Date.now() + this.getRefreshTokenTtlMs()),
       ),
     });
   }

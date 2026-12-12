@@ -4,7 +4,6 @@ import type { CookieOptions, Request } from 'express';
 export const ADMIN_WEB_REFRESH_COOKIE = 'admin_web_refresh';
 export const ADMIN_WEB_REQUEST_HEADER = 'x-requested-with';
 export const ADMIN_WEB_REQUEST_HEADER_VALUE = 'XMLHttpRequest';
-export const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 export function assertAdminWebRequest(
   request: Request,

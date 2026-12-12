@@ -4,7 +4,7 @@ import { LoaderCircle } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { useToast } from '@/components/toast-provider';
+import { useToast } from '@/components/toast-hooks';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,

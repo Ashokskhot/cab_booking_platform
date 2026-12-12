@@ -9,6 +9,19 @@
       content="Secure administration workspace for the Cab Booking Platform."
     />
     <title>Cab Booking Platform | Admin</title>
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('cab-booking-theme');
+
+        if (savedTheme === 'dark') {
+          document.documentElement.classList.add('dark');
+        } else if (savedTheme === 'light') {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch {
+        // Continue with the default theme if localStorage is unavailable.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

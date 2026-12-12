@@ -174,9 +174,26 @@ describe('Browser authentication integration', () => {
     expect(setCookie).toContain('Path=/api/v1/auth/web');
     expect(setCookie).toContain('Expires=');
 
-    const token = decodeURIComponent(setCookie!.split(';')[0]!.split('=').slice(1).join('='));
+    const token = decodeURIComponent(
+      setCookie!.split(';')[0]!.split('=').slice(1).join('='),
+    );
     const tokenHash = createHash('sha256').update(token).digest('hex');
-    expect(await prisma.refreshToken.findUnique({ where: { tokenHash } })).not.toBeNull();
+
+    const tokenRecord = await prisma.refreshToken.findUniqueOrThrow({
+      where: { tokenHash },
+    });
+
+    const cookieExpiresMatch = setCookie!.match(/Expires=([^;]+)/i);
+
+    expect(cookieExpiresMatch).not.toBeNull();
+
+    const cookieExpiresAt = new Date(cookieExpiresMatch![1]!).getTime();
+    const databaseExpiresAt = tokenRecord.expiresAt.getTime();
+
+    // Cookie dates have second-level precision.
+    expect(Math.abs(cookieExpiresAt - databaseExpiresAt)).toBeLessThanOrEqual(
+      1000,
+    );
   });
 
   it('rejects invalid credentials, non-admins, and inactive Super Admins', async () => {
@@ -261,6 +278,7 @@ describe('Browser authentication integration', () => {
     await prisma.refreshToken.create({
       data: {
         userId: user.id,
+        familyId: randomUUID(),
         tokenHash: createHash('sha256').update(expiredToken).digest('hex'),
         expiresAt: new Date(Date.now() - 1000),
       },
