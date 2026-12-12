@@ -5,7 +5,7 @@ import { AlertCircle, Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { useOptionalToast } from '@/components/toast-provider';
+import { useOptionalToast } from '@/components/toast-hooks';
 import { safeAuthError } from '../services/auth.service';
 
 const loginSchema = z.object({

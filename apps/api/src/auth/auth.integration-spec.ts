@@ -200,36 +200,63 @@ describe('AuthService Integration Tests', () => {
     expect(newRecord?.revokedAt).toBeNull();
   });
 
-  it('revokes active sessions when an old refresh token is reused', async () => {
-    const { user, email } = await createActiveDriver();
+  it('revokes only the affected session family when an old refresh token is reused', async () => {
+    const { email } = await createActiveDriver();
 
-    const login = await authService.login({ email, password });
+    // First login creates session family A.
+    const loginA = await authService.login({ email, password });
 
-    const refreshed = await authService.refreshTokens({
-      refreshToken: login.refreshToken,
+    // Second login creates independent session family B.
+    const loginB = await authService.login({ email, password });
+
+    const hashA = createHash('sha256')
+      .update(loginA.refreshToken)
+      .digest('hex');
+
+    const tokenRecordA = await prisma.refreshToken.findUniqueOrThrow({
+      where: { tokenHash: hashA },
     });
 
+    const hashB = createHash('sha256')
+      .update(loginB.refreshToken)
+      .digest('hex');
+
+    const tokenRecordB = await prisma.refreshToken.findUniqueOrThrow({
+      where: { tokenHash: hashB },
+    });
+
+    expect(tokenRecordA.familyId).not.toBe(tokenRecordB.familyId);
+
+    await authService.refreshTokens({
+      refreshToken: loginA.refreshToken,
+    });
+
+    // Reusing the old token compromises family A.
     await expect(
       authService.refreshTokens({
-        refreshToken: login.refreshToken,
+        refreshToken: loginA.refreshToken,
       }),
     ).rejects.toBeInstanceOf(UnauthorizedException);
 
-    const activeTokens = await prisma.refreshToken.count({
+    // Family A must have no active tokens.
+    const activeFamilyA = await prisma.refreshToken.count({
       where: {
-        userId: user.id,
+        familyId: tokenRecordA.familyId,
         revokedAt: null,
       },
     });
 
-    expect(activeTokens).toBe(0);
+    expect(activeFamilyA).toBe(0);
 
-    // The replacement token should also be unusable after reuse detection.
-    await expect(
-      authService.refreshTokens({
-        refreshToken: refreshed.refreshToken,
-      }),
-    ).rejects.toBeInstanceOf(UnauthorizedException);
+    // Family B must remain active.
+    const activeFamilyB = await prisma.refreshToken.count({
+      where: {
+        familyId: tokenRecordB.familyId,
+        revokedAt: null,
+      },
+    });
+
+    expect(activeFamilyB).toBe(1);
   });
 
   it('revokes all active refresh tokens on logout', async () => {
@@ -249,17 +276,34 @@ describe('AuthService Integration Tests', () => {
     expect(activeTokens).toBe(0);
   });
 
-  it('allows only one concurrent refresh and detects token reuse', async () => {
-    const { user, email } = await createActiveDriver();
+  it('allows only one concurrent refresh and revokes only its session family', async () => {
+    const { email } = await createActiveDriver();
 
-    const login = await authService.login({ email, password });
+    const loginA = await authService.login({ email, password });
+    const loginB = await authService.login({ email, password });
+
+    const hashA = createHash('sha256')
+      .update(loginA.refreshToken)
+      .digest('hex');
+
+    const tokenRecordA = await prisma.refreshToken.findUniqueOrThrow({
+      where: { tokenHash: hashA },
+    });
+
+    const hashB = createHash('sha256')
+      .update(loginB.refreshToken)
+      .digest('hex');
+
+    const tokenRecordB = await prisma.refreshToken.findUniqueOrThrow({
+      where: { tokenHash: hashB },
+    });
 
     const results = await Promise.allSettled([
       authService.refreshTokens({
-        refreshToken: login.refreshToken,
+        refreshToken: loginA.refreshToken,
       }),
       authService.refreshTokens({
-        refreshToken: login.refreshToken,
+        refreshToken: loginA.refreshToken,
       }),
     ]);
 
@@ -274,14 +318,22 @@ describe('AuthService Integration Tests', () => {
     expect(successful).toHaveLength(1);
     expect(rejected).toHaveLength(1);
 
-    const activeTokens = await prisma.refreshToken.count({
+    const activeFamilyA = await prisma.refreshToken.count({
       where: {
-        userId: user.id,
+        familyId: tokenRecordA.familyId,
         revokedAt: null,
       },
     });
 
-    // Reuse detection should revoke the replacement token too.
-    expect(activeTokens).toBe(0);
+    expect(activeFamilyA).toBe(0);
+
+    const activeFamilyB = await prisma.refreshToken.count({
+      where: {
+        familyId: tokenRecordB.familyId,
+        revokedAt: null,
+      },
+    });
+
+    expect(activeFamilyB).toBe(1);
   });
 });

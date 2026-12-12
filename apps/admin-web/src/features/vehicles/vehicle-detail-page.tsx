@@ -6,7 +6,7 @@ import { ConfirmationDialog } from '@/components/confirmation-dialog';
 import { PageHeading } from '@/components/page-heading';
 import { StateMessage } from '@/components/state-message';
 import { StatusBadge } from '@/components/status-badge';
-import { useToast } from '@/components/toast-provider';
+import { useToast } from '@/components/toast-hooks';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';

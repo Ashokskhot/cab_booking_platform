@@ -154,6 +154,7 @@ export type CompanyApprovalScalarFieldEnum = (typeof CompanyApprovalScalarFieldE
 export const RefreshTokenScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  familyId: 'familyId',
   tokenHash: 'tokenHash',
   expiresAt: 'expiresAt',
   revokedAt: 'revokedAt',

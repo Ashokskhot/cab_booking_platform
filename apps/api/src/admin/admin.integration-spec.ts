@@ -37,18 +37,19 @@ type ApiResult = {
       accessToken?: string;
       user?: { id: string; role: string };
       items?: Array<Record<string, unknown>>;
-      meta?: {
-        page: number;
-        limit: number;
-        total: number;
-        totalPages: number;
-      };
+    };
+    meta?: {
+      pagination?: {
+        page: number,
+        limit: number,
+        total: number,
+        totalPages: number,
+      },
     };
     error?: {
       code?: string;
       details?: unknown;
     };
-    meta?: unknown;
   };
 };
 
@@ -839,11 +840,13 @@ describe('Admin API integration', () => {
       expect(result.status).toBe(200);
       expect(result.body.success).toBe(true);
       expect(result.body.data?.items).toHaveLength(1);
-      expect(result.body.data?.meta).toMatchObject({
-        page: 1,
-        limit: 10,
-        total: 1,
-        totalPages: 1,
+      expect(result.body.meta).toMatchObject({
+        pagination: {
+          page: 1,
+          limit: 10,
+          total: 1,
+          totalPages: 1,
+        },
       });
     });
   });

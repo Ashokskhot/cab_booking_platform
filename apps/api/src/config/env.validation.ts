@@ -29,6 +29,17 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
     errors.push(`CORS_ENABLED must be "true" or "false" (got "${corsEnabled}")`);
   }
 
+  const swaggerEnabled = String(
+    config.SWAGGER_ENABLED ??
+      (nodeEnv === 'production' ? 'false' : 'true'),
+  ).toLowerCase();
+
+  if (swaggerEnabled !== 'true' && swaggerEnabled !== 'false') {
+    errors.push(
+      `SWAGGER_ENABLED must be "true" or "false" (got "${swaggerEnabled}")`,
+    );
+  }
+
   const rawCorsOrigins = String(
     config.CORS_ORIGIN ?? 'http://localhost:5173',
   );
@@ -59,6 +70,16 @@ export function validateEnv(config: Record<string, unknown>): Record<string, unk
   const logLevel = String(config.LOG_LEVEL ?? 'info').toLowerCase();
   if (!VALID_LOG_LEVELS.includes(logLevel)) {
     errors.push(`LOG_LEVEL must be one of: ${VALID_LOG_LEVELS.join(', ')} (got "${logLevel}")`);
+  }
+
+  const refreshExpiresInDays = Number(
+    config.JWT_REFRESH_EXPIRES_IN_DAYS ?? 7,
+  );
+
+  if (!Number.isSafeInteger(refreshExpiresInDays) || refreshExpiresInDays < 1) {
+    errors.push(
+      `JWT_REFRESH_EXPIRES_IN_DAYS must be a positive integer (got "${String(config.JWT_REFRESH_EXPIRES_IN_DAYS)}")`,
+    );
   }
 
   const databaseUrl = String(config.DATABASE_URL ?? '');

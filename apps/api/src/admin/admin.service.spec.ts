@@ -508,6 +508,7 @@ describe('AdminService', () => {
       });
 
       expect(prisma.adminAuditLog.findMany).toHaveBeenCalledWith({
+        where: {},
         skip: 20,
         take: 20,
         orderBy: { createdAt: 'desc' },

@@ -7,7 +7,7 @@ import { Pagination } from '@/components/pagination';
 import { SearchField } from '@/components/search-field';
 import { StateMessage } from '@/components/state-message';
 import { StatusBadge } from '@/components/status-badge';
-import { useToast } from '@/components/toast-provider';
+import { useToast } from '@/components/toast-hooks';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';

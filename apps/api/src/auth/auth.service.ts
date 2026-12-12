@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import {
   ConflictException,
   Injectable,
@@ -19,7 +19,6 @@ import { JwtPayload } from './types/jwt-payload.type.js';
 import { ConfigService } from '@nestjs/config';
 import { JwtService, type JwtSignOptions } from '@nestjs/jwt';
 import type { UserRole, UserStatus } from '../generated/prisma/enums.js';
-import { REFRESH_TOKEN_TTL_MS } from './web-session.js';
 
 @Injectable()
 export class AuthService {
@@ -28,6 +27,13 @@ export class AuthService {
     private readonly configService: ConfigService,
     private readonly jwtService: JwtService,
   ) {}
+
+  private getRefreshTokenTtlMs(): number {
+    const expiresInDays =
+      this.configService.get<number>('jwtRefreshExpiresInDays') ?? 7;
+
+    return expiresInDays * 24 * 60 * 60 * 1000;
+  }
 
   async registerCompany(dto: RegisterCompanyDto): Promise<{ message: string }> {
     await this.createCompanyAccount(dto);
@@ -308,8 +314,22 @@ export class AuthService {
     const now = new Date();
 
     const result = await this.prisma.$transaction(async (tx) => {
+      // Lock the refresh-token row to serialize concurrent refresh attempts.
+      const lockedTokens = await tx.$queryRaw<
+        { id: string }[]
+      >`
+        SELECT id
+        FROM refresh_tokens
+        WHERE token_hash = ${tokenHash}
+        FOR UPDATE
+      `;
+
+      if (lockedTokens.length === 0) {
+        return { status: 'invalid' as const };
+      }
+
       const tokenRecord = await tx.refreshToken.findUnique({
-        where: { tokenHash },
+        where: { id: lockedTokens[0]!.id },
       });
 
       if (!tokenRecord) {
@@ -321,7 +341,7 @@ export class AuthService {
       if (tokenRecord.revokedAt) {
         await tx.refreshToken.updateMany({
           where: {
-            userId: tokenRecord.userId,
+            familyId: tokenRecord.familyId,
             revokedAt: null,
           },
           data: {
@@ -394,7 +414,7 @@ export class AuthService {
         if (latestRecord?.revokedAt) {
           await tx.refreshToken.updateMany({
             where: {
-              userId: tokenRecord.userId,
+              familyId: tokenRecord.familyId,
               revokedAt: null,
             },
             data: {
@@ -418,9 +438,10 @@ export class AuthService {
       await tx.refreshToken.create({
         data: {
           userId: user.id,
+          familyId: tokenRecord.familyId,
           tokenHash: newTokenHash,
           expiresAt: new Date(
-            now.getTime() + 30 * 24 * 60 * 60 * 1000,
+            now.getTime() + this.getRefreshTokenTtlMs(),
           ),
         },
       });
@@ -498,12 +519,14 @@ export class AuthService {
   private async generateRefreshToken(userId: string): Promise<string> {
     const token = randomBytes(64).toString('base64url');
     const tokenHash = createHash('sha256').update(token).digest('hex');
+    const familyId = randomUUID();
 
     await this.prisma.refreshToken.create({
       data: {
         userId,
+        familyId,
         tokenHash,
-        expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS),
+        expiresAt: new Date(Date.now() + this.getRefreshTokenTtlMs()),
       },
     });
     return token;
