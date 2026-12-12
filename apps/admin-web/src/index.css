@@ -2,59 +2,64 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/manrope";
+@import "@cab-booking/design-tokens/tokens.css";
 
 @custom-variant dark (&:is(.dark *));
 
-:root {
-  color-scheme: light;
+:root,
+.dark {
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
-  --background: #f4f6fb;
-  --foreground: #172554;
-  --card: #ffffff;
-  --card-foreground: #172554;
-  --popover: #ffffff;
-  --popover-foreground: #172554;
-  --primary: #3b5bdb;
-  --primary-foreground: #ffffff;
-  --secondary: #e9edff;
-  --secondary-foreground: #172554;
-  --muted: #f3f5f9;
-  --muted-foreground: #64748b;
-  --accent: #edf0ff;
-  --accent-foreground: #172554;
-  --destructive: #dc2626;
-  --success: #0d9488;
-  --warning: #d97706;
-  --border: #e2e8f0;
-  --input: #e2e8f0;
-  --ring: #3b5bdb;
-  --radius: 1rem;
-  --sidebar: #172554;
-  --sidebar-foreground: #ffffff;
-  --sidebar-primary: #3b5bdb;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #23376d;
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgb(255 255 255 / 12%);
-  --sidebar-ring: #8ca2ff;
-  --brand-navy: #172554;
-  --brand-blue: #3b5bdb;
-  --brand-teal: #0d9488;
+  --background: var(--cb-color-background);
+  --foreground: var(--cb-color-text);
+  --card: var(--cb-color-surface);
+  --card-foreground: var(--cb-color-text);
+  --popover: var(--cb-color-surface);
+  --popover-foreground: var(--cb-color-text);
+  --scrim: var(--cb-color-scrim);
+  --primary: var(--cb-color-primary);
+  --primary-foreground: var(--cb-color-primary-foreground);
+  --secondary: var(--cb-color-secondary-surface);
+  --secondary-foreground: var(--cb-color-text);
+  --muted: var(--cb-color-muted-surface);
+  --muted-foreground: var(--cb-color-text-muted);
+  --accent: var(--cb-color-accent-surface);
+  --accent-foreground: var(--cb-color-text);
+  --destructive: var(--cb-color-destructive);
+  --success: var(--cb-color-success);
+  --warning: var(--cb-color-warning);
+  --border: var(--cb-color-border);
+  --input: var(--cb-color-border);
+  --ring: var(--cb-color-primary);
+  --radius: var(--cb-radius-xl);
+  --sidebar: var(--cb-brand-navy);
+  --sidebar-foreground: var(--cb-color-on-brand);
+  --sidebar-primary: var(--cb-color-primary);
+  --sidebar-primary-foreground: var(--cb-color-primary-foreground);
+  --sidebar-accent: color-mix(in srgb, var(--cb-color-on-brand) 8%, transparent);
+  --sidebar-accent-foreground: var(--cb-color-on-brand);
+  --sidebar-border: color-mix(in srgb, var(--cb-color-on-brand) 12%, transparent);
+  --sidebar-ring: var(--cb-color-primary);
+  --brand-navy: var(--cb-brand-navy);
+  --brand-blue: var(--cb-brand-emerald);
+  --brand-orange: var(--cb-brand-orange);
+  --brand-teal: var(--cb-color-success);
+  --info: var(--cb-color-info);
 }
 
 @theme inline {
-  --font-sans: "Manrope Variable", "Segoe UI", sans-serif;
-  --font-heading: "Manrope Variable", "Segoe UI", sans-serif;
+  --font-sans: "Manrope Variable", var(--cb-font-family-sans);
+  --font-heading: "Manrope Variable", var(--cb-font-family-sans);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+  --color-scrim: var(--scrim);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -71,7 +76,9 @@
   --color-ring: var(--ring);
   --color-brand-navy: var(--brand-navy);
   --color-brand-blue: var(--brand-blue);
+  --color-brand-orange: var(--brand-orange);
   --color-brand-teal: var(--brand-teal);
+  --color-info: var(--info);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -80,11 +87,11 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --radius-sm: calc(var(--radius) * 0.65);
-  --radius-md: calc(var(--radius) * 0.82);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-sm: var(--cb-radius-sm);
+  --radius-md: var(--cb-radius-md);
+  --radius-lg: var(--cb-radius-lg);
+  --radius-xl: var(--cb-radius-xl);
+  --radius-2xl: var(--cb-radius-2xl);
 }
 
 @layer base {

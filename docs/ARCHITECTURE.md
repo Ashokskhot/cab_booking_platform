@@ -21,7 +21,7 @@ product version.
 The backend is a **modular NestJS monolith**. It owns domain logic and
 PostgreSQL access; clients communicate with it over HTTP. Admin Web contains
 browser authentication and an in-progress Super Admin operations portal. The
-Expo applications and shared packages remain scaffolds.
+Expo applications and most shared packages remain scaffolds.
 
 ```text
 cab-booking-platform/
@@ -34,15 +34,17 @@ cab-booking-platform/
 │   ├── shared-types/     # Package placeholder; no implemented contracts
 │   ├── validation/       # Package placeholder; no implemented schemas
 │   ├── config/           # Package placeholder
-│   └── api-client/       # Package placeholder; no implemented client
+│   ├── api-client/       # Package placeholder; no implemented client
+│   └── design-tokens/    # Shared framework-independent values and themes
 ├── docs/
 └── pnpm-workspace.yaml
 ```
 
 The intended dependency direction is clients → shared API client/contracts →
-NestJS API over HTTP. Only the API may access the database. At present, the
-client and package directories contain package manifests but no application or
-shared source.
+NestJS API over HTTP. Admin Web also consumes `@cab-booking/design-tokens` for
+shared visual values; design tokens do not depend on application frameworks.
+Only the API may access the database. The shared-types, validation, config,
+and api-client packages remain placeholders.
 
 ## Backend — `apps/api`
 

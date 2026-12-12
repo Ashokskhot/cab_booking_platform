@@ -22,7 +22,7 @@ export function StateMessage({
       className={`mx-auto flex min-h-52 max-w-xl flex-col items-center justify-center px-6 py-10 text-center ${kind === 'error' ? 'text-destructive' : 'text-muted-foreground'}`}
       role={kind === 'error' ? 'alert' : undefined}
     >
-      <span className={`mb-3 grid size-11 place-items-center rounded-2xl ${kind === 'error' ? 'bg-destructive/10' : 'bg-muted'}`}>
+      <span className={`mb-3 grid size-11 place-items-center rounded-xl ${kind === 'error' ? 'bg-destructive/10' : 'bg-muted'}`}>
         <Icon size={22} aria-hidden="true" />
       </span>
       <h3 className="m-0 text-sm font-bold text-foreground">{title}</h3>

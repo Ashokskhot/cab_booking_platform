@@ -27,10 +27,10 @@ const icons = {
 };
 
 const toastStyles: Record<ToastKind, { surface: string; icon: string }> = {
-  success: { surface: 'border-teal-100', icon: 'bg-teal-50 text-teal-700' },
-  error: { surface: 'border-red-100', icon: 'bg-red-50 text-red-700' },
-  warning: { surface: 'border-amber-100', icon: 'bg-amber-50 text-amber-700' },
-  info: { surface: 'border-blue-100', icon: 'bg-blue-50 text-blue-700' },
+  success: { surface: 'border-success/20', icon: 'bg-success/10 text-success' },
+  error: { surface: 'border-destructive/20', icon: 'bg-destructive/10 text-destructive' },
+  warning: { surface: 'border-warning/25', icon: 'bg-warning/10 text-warning' },
+  info: { surface: 'border-primary/20', icon: 'bg-primary/10 text-primary' },
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -78,7 +78,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           const Icon = icons[item.kind];
           const styles = toastStyles[item.kind];
           return (
-            <div className={`flex items-start gap-3 rounded-2xl border bg-white p-4 shadow-[0_12px_32px_rgb(23_37_84_/_12%)] animate-in fade-in slide-in-from-top-2 duration-200 ${styles.surface}`} key={item.id} role={item.kind === 'error' ? 'alert' : 'status'}>
+            <div className={`flex items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-[var(--cb-shadow-md)] animate-in fade-in slide-in-from-top-2 duration-200 motion-reduce:animate-none ${styles.surface}`} key={item.id} role={item.kind === 'error' ? 'alert' : 'status'}>
               <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${styles.icon}`} aria-hidden="true"><Icon size={18} /></span>
               <div className="grid min-w-0 flex-1 gap-1 pt-0.5">
                 <strong className="text-sm font-bold text-foreground">{item.title}</strong>

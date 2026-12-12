@@ -29,7 +29,8 @@ cab-booking-platform/
 │   ├── shared-types/     # Shared domain types / DTOs
 │   ├── validation/       # Shared runtime validation schemas
 │   ├── config/           # Shared tsconfig / lint / env presets
-│   └── api-client/       # Typed HTTP client for apps → api
+│   ├── api-client/       # Typed HTTP client for apps → api
+│   └── design-tokens/    # Framework-independent brand and theme tokens
 ├── docs/                 # Architecture & process documentation
 ├── .clinerules/          # Project rules for the AI agent
 ├── turbo.json            # Turborepo task pipeline
@@ -50,6 +51,8 @@ cab-booking-platform/
 - `apps/*` depend on `packages/*`, never the reverse.
 - `packages/*` must **never** depend on `apps/*`.
 - Do not create circular dependencies between packages.
+- `@cab-booking/design-tokens` contains values and themes only; keep UI
+  components in the consuming applications.
 - Only `apps/api` is allowed to access the database. Clients go through the API.
 
 ## Technology Stack

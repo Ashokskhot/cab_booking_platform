@@ -22,7 +22,7 @@ export function SearchField({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className="h-10 rounded-xl bg-white pl-10 pr-10 text-xs"
+        className="h-10 rounded-xl bg-background pl-10 pr-10 text-xs"
       />
       {value && (
         <button

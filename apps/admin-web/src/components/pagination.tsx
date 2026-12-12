@@ -15,7 +15,7 @@ export function Pagination({
   onPageChange,
 }: PaginationProps) {
   return (
-    <div className="flex min-h-16 items-center justify-between gap-3 border-t border-border/70 bg-white px-4 py-3 sm:px-5">
+    <div className="flex min-h-16 items-center justify-between gap-3 border-t border-border/70 bg-card px-4 py-3 sm:px-5">
       <p className="m-0 text-[10px] text-muted-foreground sm:text-xs">
         Page {page} of {Math.max(totalPages, 1)} · {total} results
       </p>
