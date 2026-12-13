@@ -107,8 +107,8 @@ export function DriversPage() {
         description="Review driver profiles, verification status, vehicles, and account access."
         actions={<Button onClick={() => setCreateOpen(true)}>Add Driver</Button>}
       />
-      <section className="overflow-hidden rounded-[18px] border border-[#e5eaf2] bg-white shadow-sm">
-        <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-100 bg-white p-3.5 sm:p-[18px]">
+      <section className="overflow-hidden rounded-md border border-border bg-card shadow-none">
+        <div className="flex flex-wrap items-center gap-2.5 border-b border-border bg-card p-3 sm:p-4">
           <SearchField
             value={search}
             onChange={(value) => { setSearch(value); setPage(1); }}
@@ -165,8 +165,8 @@ export function DriversPage() {
                   <TableRow key={driver.id}>
                     <TableCell>
                       <div className="grid gap-1">
-                        <strong className="text-[11px] font-bold text-[#263958]">{driver.name}</strong>
-                        <span className="text-[10px] text-slate-500">{driver.user.email}</span>
+                        <strong className="text-[11px] font-bold text-foreground">{driver.name}</strong>
+                        <span className="text-[10px] text-muted-foreground">{driver.user.email}</span>
                       </div>
                     </TableCell>
                     <TableCell>{driver.phone}</TableCell>
@@ -177,7 +177,7 @@ export function DriversPage() {
                     <TableCell><StatusBadge status={driver.user.status} /></TableCell>
                     <TableCell>{new Date(driver.createdAt).toLocaleDateString()}</TableCell>
                     <TableCell className="text-right">
-                      <div className="flex min-w-[260px] flex-wrap items-center justify-end gap-1.5">
+                      <div className="flex min-w-65 flex-wrap items-center justify-end gap-1.5">
                         <Button variant="outline" size="sm" asChild>
                           <Link to={`/drivers/${driver.id}`}>View</Link>
                         </Button>

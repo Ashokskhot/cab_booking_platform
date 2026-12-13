@@ -26,7 +26,7 @@ export function StatusBadge({ status }: { status?: string }) {
   return (
     <Badge
       variant="outline"
-      className={`h-6 rounded-full px-2.5 text-[10px] font-bold ${statusStyles[getStatusTone(status)]}`}
+      className={`inline-flex h-5 items-center rounded-sm border px-2 text-[10px] font-semibold tracking-tight ${statusStyles[getStatusTone(status)]}`}
     >
       {label}
     </Badge>

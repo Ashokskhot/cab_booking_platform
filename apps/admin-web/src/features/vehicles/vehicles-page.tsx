@@ -49,8 +49,8 @@ export function VehiclesPage() {
   return (
     <div className="min-h-full">
         <PageHeading title="Vehicles" description="Review current and replacement vehicle records." />
-        <section className="overflow-hidden rounded-[18px] border border-[#e5eaf2] bg-white shadow-sm">
-          <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-100 bg-white p-3.5 sm:p-[18px]">
+        <section className="overflow-hidden rounded-md border border-border bg-card shadow-none">
+          <div className="flex flex-wrap items-center gap-2.5 border-b border-border bg-card p-3 sm:p-4">
             <SearchField
               value={search}
               onChange={(value) => { setSearch(value); setPage(1); }}
@@ -103,8 +103,8 @@ export function VehiclesPage() {
                       <TableCell>{[vehicle.manufacturer, vehicle.model].filter(Boolean).join(' ') || vehicle.vehicleType}</TableCell>
                       <TableCell>
                         <div className="grid gap-1">
-                          <strong className="text-[11px] font-bold text-[#263958]">{vehicle.driver.name}</strong>
-                          <span className="text-[10px] text-slate-500">{vehicle.driver.user.email}</span>
+                          <strong className="text-[11px] font-bold text-foreground">{vehicle.driver.name}</strong>
+                          <span className="text-[10px] text-muted-foreground">{vehicle.driver.user.email}</span>
                         </div>
                       </TableCell>
                       <TableCell><StatusBadge status={vehicle.status} /></TableCell>

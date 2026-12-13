@@ -83,10 +83,10 @@ export function ComplianceDetailPage() {
           <>
             <Card className="mb-4 py-0">
               <CardContent className="p-5 sm:p-7">
-                <div className="mb-5 flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-start">
+                <div className="mb-5 flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-start">
                   <div>
                     <p className="mb-1 text-[10px] font-extrabold tracking-[0.12em] text-primary uppercase">Compliance document</p>
-                    <h2 className="m-0 text-xl font-extrabold tracking-tight text-[#1c2d4d]">{query.data.documentType.replaceAll('_', ' ')}</h2>
+                    <h2 className="m-0 text-xl font-extrabold tracking-tight text-foreground">{query.data.documentType.replaceAll('_', ' ')}</h2>
                     <p className="mb-0 mt-1 text-xs text-muted-foreground">{query.data.driverProfile.name} · {query.data.driverProfile.user.email}</p>
                   </div>
                   <StatusBadge status={query.data.status} />
@@ -103,9 +103,9 @@ export function ComplianceDetailPage() {
                     ['Reviewed', query.data.reviewedAt ? new Date(query.data.reviewedAt).toLocaleString() : null],
                     ['Rejection reason', query.data.rejectionReason],
                   ].map(([label, value]) => (
-                    <div className="grid min-w-0 gap-1.5 rounded-[14px] border border-slate-100 bg-slate-50/60 p-3.5" key={label}>
-                      <span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">{label}</span>
-                      <strong className="break-words text-xs font-semibold leading-relaxed text-[#283a59]">{value || 'Not provided'}</strong>
+                    <div className="grid min-w-0 gap-1.5 rounded-md border border-border bg-muted/50 p-3.5" key={label}>
+                      <span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">{label}</span>
+                      <strong className="wrap-break-word text-xs font-semibold leading-relaxed text-foreground">{value || 'Not provided'}</strong>
                     </div>
                   ))}
                 </div>
@@ -118,7 +118,7 @@ export function ComplianceDetailPage() {
             </Card>
             <Card className="mb-4 py-0">
               <CardContent className="p-5 sm:p-7">
-                <div className="mb-4"><div><h2 className="m-0 text-sm font-extrabold tracking-tight text-[#1c2d4d]">Review history</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Document approval and rejection decisions.</p></div></div>
+                <div className="mb-4"><div><h2 className="m-0 text-sm font-extrabold tracking-tight text-foreground">Review history</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Document approval and rejection decisions.</p></div></div>
                 {query.data.reviews?.length ? (
                   <Table>
                     <TableHeader><TableRow><TableHead>Decision</TableHead><TableHead>Reviewer</TableHead><TableHead>Reason</TableHead><TableHead>Date</TableHead></TableRow></TableHeader>

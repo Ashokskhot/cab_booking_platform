@@ -8,20 +8,20 @@ export function LoginPage() {
   const { login } = useAuth();
 
   return (
-    <main className="grid min-h-screen bg-white md:grid-cols-[minmax(0,1.04fr)_minmax(460px,0.96fr)]">
+    <main className="grid min-h-screen bg-background md:grid-cols-[minmax(0,1.04fr)_minmax(460px,0.96fr)]">
       <section className="relative hidden min-h-screen flex-col overflow-hidden bg-brand-navy p-8 text-white md:flex lg:p-14" aria-label="About Cab Booking Platform">
-        <span className="pointer-events-none absolute -right-36 -bottom-60 size-[580px] rounded-full border border-white/[0.08]" aria-hidden="true" />
-        <span className="pointer-events-none absolute -right-24 -bottom-40 size-[420px] rounded-full border border-white/[0.08]" aria-hidden="true" />
+        <span className="pointer-events-none absolute -right-36 -bottom-60 size-145 rounded-full border border-white/8" aria-hidden="true" />
+        <span className="pointer-events-none absolute -right-24 -bottom-40 size-105 rounded-full border border-white/8" aria-hidden="true" />
         <BrandLockup />
         <div className="relative z-10 mt-24 max-w-xl lg:mt-32">
           <p className="mb-4 flex items-center gap-2 text-[11px] font-bold tracking-[0.16em] text-blue-200 uppercase before:h-px before:w-6 before:bg-blue-300">Corporate mobility, coordinated</p>
-          <h1 className="m-0 max-w-lg text-4xl leading-[1.08] font-extrabold tracking-[-0.05em] text-white lg:text-5xl">Move business forward.</h1>
+          <h1 className="m-0 max-w-lg text-4xl leading-[1.08] font-extrabold tracking-tighter text-white lg:text-5xl">Move business forward.</h1>
           <p className="mt-5 max-w-lg text-sm leading-7 text-blue-100/80 lg:text-base">
             One clear view of the people and journeys that keep business
             moving. Manage your transportation network with confidence.
           </p>
         </div>
-        <div className="relative z-10 mt-auto w-full max-w-[560px] py-10" aria-hidden="true">
+        <div className="relative z-10 mt-auto w-full max-w-140 py-10" aria-hidden="true">
           <svg className="h-auto w-full" viewBox="0 0 480 156" fill="none">
             <path
               d="M37 108h84c30 0 34-62 68-62h77c26 0 25 62 57 62h119"
@@ -66,9 +66,9 @@ export function LoginPage() {
         </div>
       </section>
 
-      <section className="flex min-h-screen flex-col items-center justify-center bg-[#f4f6fb] px-5 py-10 sm:px-8 md:px-12" aria-label="Administrator sign in">
-        <BrandLockup className="mb-8 text-brand-navy md:hidden [&>span:first-child]:border-[#d9e3f0] [&>span:first-child]:bg-[#eaf1f9] [&>span:first-child]:text-primary [&>span:last-child>small]:text-slate-500" />
-        <Card className="w-full max-w-[440px] rounded-[20px] border-[#e5eaf2] bg-white p-7 shadow-[0_2px_6px_rgb(23_37_84_/_4%),0_16px_40px_rgb(23_37_84_/_7%)] sm:p-10" aria-labelledby="login-title">
+      <section className="flex min-h-screen flex-col items-center justify-center bg-background px-5 py-10 sm:px-8 md:px-12" aria-label="Administrator sign in">
+        <BrandLockup className="mb-8 text-brand-navy md:hidden [&>span:first-child]:border-[#d9e3f0] [&>span:first-child]:bg-[#eaf1f9] [&>span:first-child]:text-primary [&>span:last-child>small]:text-muted-foreground" />
+        <Card className="w-full max-w-110 rounded-md border-border bg-card p-7 shadow-none sm:p-10" aria-labelledby="login-title">
           <p className="mb-4 flex items-center gap-2 text-[10px] font-extrabold tracking-[0.13em] text-primary uppercase">
             <CarFront size={15} aria-hidden="true" />
             Admin workspace
@@ -79,7 +79,7 @@ export function LoginPage() {
             operations.
           </p>
           <LoginForm onLogin={login} />
-          <p className="mb-0 mt-7 flex items-center justify-center gap-2 text-xs text-slate-500">
+          <p className="mb-0 mt-7 flex items-center justify-center gap-2 text-xs text-muted-foreground">
             <LockKeyhole size={14} aria-hidden="true" />
             <span className="text-teal-700">Secure administrator access</span>
           </p>

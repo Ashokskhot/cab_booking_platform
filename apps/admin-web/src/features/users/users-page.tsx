@@ -83,8 +83,8 @@ export function UsersPage() {
         title="Users"
         description="Manage platform login accounts and navigate to their linked profiles."
       />
-      <section className="overflow-hidden rounded-[18px] border border-[#e5eaf2] bg-white shadow-sm">
-        <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-100 bg-white p-3.5 sm:p-[18px]">
+      <section className="overflow-hidden rounded-md border border-border bg-card shadow-none">
+        <div className="flex flex-wrap items-center gap-2.5 border-b border-border bg-card p-3 sm:p-4">
           <SearchField
             value={search}
             onChange={(value) => { setSearch(value); setPage(1); }}
@@ -180,15 +180,15 @@ export function UsersPage() {
             <StateMessage kind="error" title="Account details unavailable" description="The account could not be loaded." onRetry={() => void userQuery.refetch()} />
           ) : userQuery.data ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="grid min-w-0 gap-1.5 rounded-[14px] border border-slate-100 bg-slate-50/60 p-3.5"><span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Name</span><strong className="break-words text-xs font-semibold text-[#283a59]">{profileName(userQuery.data)}</strong></div>
-              <div className="grid min-w-0 gap-1.5 rounded-[14px] border border-slate-100 bg-slate-50/60 p-3.5"><span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Email</span><strong className="break-words text-xs font-semibold text-[#283a59]">{userQuery.data.email}</strong></div>
-              <div className="grid min-w-0 gap-1.5 rounded-[14px] border border-slate-100 bg-slate-50/60 p-3.5"><span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Role</span><strong className="break-words text-xs font-semibold text-[#283a59]">{userQuery.data.role.replaceAll('_', ' ')}</strong></div>
-              <div className="grid min-w-0 gap-1.5 rounded-[14px] border border-slate-100 bg-slate-50/60 p-3.5"><span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Status</span><strong className="break-words text-xs font-semibold text-[#283a59]"><StatusBadge status={userQuery.data.status} /></strong></div>
-              <div className="grid min-w-0 gap-1.5 rounded-[14px] border border-slate-100 bg-slate-50/60 p-3.5"><span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Registered</span><strong className="break-words text-xs font-semibold text-[#283a59]">{new Date(userQuery.data.createdAt).toLocaleString()}</strong></div>
+              <div className="grid min-w-0 gap-1.5 rounded-md border border-border bg-muted/50 p-3.5"><span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">Name</span><strong className="wrap-break-word text-xs font-semibold text-foreground">{profileName(userQuery.data)}</strong></div>
+              <div className="grid min-w-0 gap-1.5 rounded-md border border-border bg-muted/50 p-3.5"><span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">Email</span><strong className="wrap-break-word text-xs font-semibold text-foreground">{userQuery.data.email}</strong></div>
+              <div className="grid min-w-0 gap-1.5 rounded-md border border-border bg-muted/50 p-3.5"><span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">Role</span><strong className="wrap-break-word text-xs font-semibold text-foreground">{userQuery.data.role.replaceAll('_', ' ')}</strong></div>
+              <div className="grid min-w-0 gap-1.5 rounded-md border border-border bg-muted/50 p-3.5"><span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">Status</span><strong className="wrap-break-word text-xs font-semibold text-foreground"><StatusBadge status={userQuery.data.status} /></strong></div>
+              <div className="grid min-w-0 gap-1.5 rounded-md border border-border bg-muted/50 p-3.5"><span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">Registered</span><strong className="wrap-break-word text-xs font-semibold text-foreground">{new Date(userQuery.data.createdAt).toLocaleString()}</strong></div>
               {linkedProfile && (
-                <div className="grid min-w-0 gap-1.5 rounded-[14px] border border-slate-100 bg-slate-50/60 p-3.5">
-                  <span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Linked profile</span>
-                  <strong className="break-words text-xs font-semibold text-[#283a59]"><Link to={linkedProfile.to} onClick={() => setSelectedUserId(null)}>{linkedProfile.label}</Link></strong>
+                <div className="grid min-w-0 gap-1.5 rounded-md border border-border bg-muted/50 p-3.5">
+                  <span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">Linked profile</span>
+                  <strong className="wrap-break-word text-xs font-semibold text-foreground"><Link to={linkedProfile.to} onClick={() => setSelectedUserId(null)}>{linkedProfile.label}</Link></strong>
                 </div>
               )}
             </div>

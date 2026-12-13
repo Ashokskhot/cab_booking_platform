@@ -46,7 +46,7 @@ export function LoginForm({
 
   return (
     <form className="grid gap-3" onSubmit={submit} noValidate>
-      <label className="text-xs font-semibold text-slate-700" htmlFor="email">Email address</label>
+      <label className="text-xs font-semibold text-foreground" htmlFor="email">Email address</label>
       <Input
         id="email"
         autoComplete="username"
@@ -63,7 +63,7 @@ export function LoginForm({
         </p>
       )}
 
-      <label className="mt-2 text-xs font-semibold text-slate-700" htmlFor="password">Password</label>
+      <label className="mt-2 text-xs font-semibold text-foreground" htmlFor="password">Password</label>
       <div className="relative">
         <Input
           id="password"
@@ -77,7 +77,7 @@ export function LoginForm({
         />
         <button
           type="button"
-          className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-brand-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground transition-colors hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onClick={() => setPasswordVisible((visible) => !visible)}
           aria-label={passwordVisible ? 'Hide password' : 'Show password'}
           aria-pressed={passwordVisible}

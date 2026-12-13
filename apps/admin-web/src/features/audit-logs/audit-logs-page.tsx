@@ -36,8 +36,8 @@ export function AuditLogsPage() {
           title="Audit logs"
           description="Review platform administrative actions and their targets."
         />
-        <section className="overflow-hidden rounded-[18px] border border-[#e5eaf2] bg-white shadow-sm">
-          <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-100 bg-white p-3.5 sm:p-[18px]">
+        <section className="overflow-hidden rounded-md border border-border bg-card shadow-none">
+          <div className="flex flex-wrap items-center gap-2.5 border-b border-border bg-card p-3 sm:p-4">
             <SearchField
               value={search}
               onChange={(value) => { setSearch(value); setPage(1); }}
@@ -104,8 +104,8 @@ export function AuditLogsPage() {
                       <TableCell>{item.targetEntity.replaceAll('_', ' ')}</TableCell>
                       <TableCell>
                         <div className="grid gap-1">
-                          <strong className="text-[11px] font-bold text-[#263958]">{item.target?.email ?? item.targetEntityId}</strong>
-                          {item.target?.role && <span className="text-[10px] text-slate-500">{item.target.role}</span>}
+                          <strong className="text-[11px] font-bold text-foreground">{item.target?.email ?? item.targetEntityId}</strong>
+                          {item.target?.role && <span className="text-[10px] text-muted-foreground">{item.target.role}</span>}
                         </div>
                       </TableCell>
                       <TableCell className="text-right">
@@ -132,12 +132,12 @@ export function AuditLogsPage() {
             </DialogHeader>
             {selected && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="grid min-w-0 gap-1.5 rounded-[14px] border border-slate-100 bg-slate-50/60 p-3.5"><span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Action</span><strong className="break-words text-xs font-semibold text-[#283a59]">{selected.action.replaceAll('_', ' ')}</strong></div>
-                <div className="grid min-w-0 gap-1.5 rounded-[14px] border border-slate-100 bg-slate-50/60 p-3.5"><span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Date</span><strong className="break-words text-xs font-semibold text-[#283a59]">{new Date(selected.createdAt).toLocaleString()}</strong></div>
-                <div className="grid min-w-0 gap-1.5 rounded-[14px] border border-slate-100 bg-slate-50/60 p-3.5"><span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Actor</span><strong className="break-words text-xs font-semibold text-[#283a59]">{selected.actor?.email ?? 'Unknown'}</strong></div>
-                <div className="grid min-w-0 gap-1.5 rounded-[14px] border border-slate-100 bg-slate-50/60 p-3.5"><span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Target entity</span><strong className="break-words text-xs font-semibold text-[#283a59]">{selected.targetEntity.replaceAll('_', ' ')}</strong></div>
-                <div className="grid min-w-0 gap-1.5 rounded-[14px] border border-slate-100 bg-slate-50/60 p-3.5"><span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Target</span><strong className="break-words text-xs font-semibold text-[#283a59]">{selected.target?.email ?? selected.targetEntityId}</strong></div>
-                <div className="grid min-w-0 gap-1.5 rounded-[14px] border border-slate-100 bg-slate-50/60 p-3.5"><span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">Details</span><strong className="break-words text-xs font-semibold text-[#283a59]">{selected.details || 'No details'}</strong></div>
+                <div className="grid min-w-0 gap-1.5 rounded-md border border-border bg-muted/50 p-3.5"><span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">Action</span><strong className="break-words text-xs font-semibold text-foreground">{selected.action.replaceAll('_', ' ')}</strong></div>
+                <div className="grid min-w-0 gap-1.5 rounded-md border border-border bg-muted/50 p-3.5"><span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">Date</span><strong className="break-words text-xs font-semibold text-foreground">{new Date(selected.createdAt).toLocaleString()}</strong></div>
+                <div className="grid min-w-0 gap-1.5 rounded-md border border-border bg-muted/50 p-3.5"><span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">Actor</span><strong className="break-words text-xs font-semibold text-foreground">{selected.actor?.email ?? 'Unknown'}</strong></div>
+                <div className="grid min-w-0 gap-1.5 rounded-md border border-border bg-muted/50 p-3.5"><span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">Target entity</span><strong className="break-words text-xs font-semibold text-foreground">{selected.targetEntity.replaceAll('_', ' ')}</strong></div>
+                <div className="grid min-w-0 gap-1.5 rounded-md border border-border bg-muted/50 p-3.5"><span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">Target</span><strong className="break-words text-xs font-semibold text-foreground">{selected.target?.email ?? selected.targetEntityId}</strong></div>
+                <div className="grid min-w-0 gap-1.5 rounded-md border border-border bg-muted/50 p-3.5"><span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">Details</span><strong className="break-words text-xs font-semibold text-foreground">{selected.details || 'No details'}</strong></div>
               </div>
             )}
           </DialogContent>

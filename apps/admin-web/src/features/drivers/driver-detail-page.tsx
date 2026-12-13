@@ -68,10 +68,10 @@ export function DriverDetailPage() {
         <>
           <Card className="mb-4 py-0">
             <CardContent className="p-5 sm:p-7">
-              <div className="mb-5 flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-start">
+              <div className="mb-5 flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-start">
                 <div>
                   <p className="mb-1 text-[10px] font-extrabold tracking-[0.12em] text-primary uppercase">Driver profile</p>
-                  <h2 className="m-0 text-xl font-extrabold tracking-tight text-[#1c2d4d]">{query.data.name}</h2>
+                  <h2 className="m-0 text-xl font-extrabold tracking-tight text-foreground">{query.data.name}</h2>
                   <p className="mb-0 mt-1 text-xs text-muted-foreground">{query.data.user.email}</p>
                 </div>
                 <div className="flex flex-wrap justify-start gap-1.5 sm:justify-end">
@@ -88,9 +88,9 @@ export function DriverDetailPage() {
                   ['Languages', query.data.languages.join(', ')],
                   ['Registered', new Date(query.data.createdAt).toLocaleString()],
                 ].map(([label, value]) => (
-                  <div className="grid min-w-0 gap-1.5 rounded-[14px] border border-slate-100 bg-slate-50/60 p-3.5" key={label}>
-                    <span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">{label}</span>
-                    <strong className="break-words text-xs font-semibold leading-relaxed text-[#283a59]">{value || 'Not provided'}</strong>
+                  <div className="grid min-w-0 gap-1.5 rounded-md border border-border bg-muted/50 p-3.5" key={label}>
+                    <span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">{label}</span>
+                    <strong className="wrap-break-word text-xs font-semibold leading-relaxed text-foreground">{value || 'Not provided'}</strong>
                   </div>
                 ))}
               </div>
@@ -100,7 +100,7 @@ export function DriverDetailPage() {
           <Card className="mb-4 py-0">
             <CardContent className="p-5 sm:p-7">
               <div className="mb-4">
-                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-[#1c2d4d]">Vehicle history</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Current and replaced vehicle records.</p></div>
+                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-foreground">Vehicle history</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Current and replaced vehicle records.</p></div>
               </div>
               {query.data.vehicles.length ? (
                 <Table>
@@ -125,7 +125,7 @@ export function DriverDetailPage() {
           <Card className="mb-4 py-0">
             <CardContent className="p-5 sm:p-7">
               <div className="mb-4">
-                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-[#1c2d4d]">Compliance documents</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Private document content is available only through the secure review flow.</p></div>
+                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-foreground">Compliance documents</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Private document content is available only through the secure review flow.</p></div>
               </div>
               {query.data.documents.length ? (
                 <Table>
@@ -149,7 +149,7 @@ export function DriverDetailPage() {
           <Card className="mb-4 py-0">
             <CardContent className="p-5 sm:p-7">
               <div className="mb-4">
-                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-[#1c2d4d]">Administrative activity</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Audited changes made to this driver profile.</p></div>
+                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-foreground">Administrative activity</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Audited changes made to this driver profile.</p></div>
               </div>
               {query.data.activity.length ? (
                 <Table>

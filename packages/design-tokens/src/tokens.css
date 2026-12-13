@@ -27,7 +27,8 @@
   --cb-color-warning: #ea7317;
   --cb-color-info: #2563eb;
 
-  --cb-font-family-sans: "Manrope Variable", "Manrope", "Segoe UI", sans-serif;
+  /* --cb-font-family-sans: "Manrope Variable", "Manrope", "Segoe UI", sans-serif; */
+  --cb-font-family-sans: "Inter Variable", "Inter", sans-serif;
   --cb-font-size-xs: 0.75rem;
   --cb-font-size-sm: 0.875rem;
   --cb-font-size-base: 1rem;
@@ -58,11 +59,11 @@
   --cb-space-16: 4rem;
 
   --cb-radius-none: 0;
-  --cb-radius-sm: 0.375rem;
-  --cb-radius-md: 0.5rem;
-  --cb-radius-lg: 0.75rem;
-  --cb-radius-xl: 1rem;
-  --cb-radius-2xl: 1.5rem;
+  --cb-radius-sm: 0.25rem;
+  --cb-radius-md: 0.375rem;
+  --cb-radius-lg: 0.5rem;
+  --cb-radius-xl: 0.625rem;
+  --cb-radius-2xl: 0.75rem;
   --cb-radius-full: 9999px;
 
   --cb-shadow-none: none;
