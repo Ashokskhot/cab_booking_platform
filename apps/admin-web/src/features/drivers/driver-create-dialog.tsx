@@ -89,11 +89,12 @@ export function DriverCreateDialog({
         </DialogHeader>
         <DialogBody>
           <form
+            id="driver-create-form"
             className="grid gap-5"
             onSubmit={handleSubmit((values) => mutation.mutate(values))}
             noValidate
           >
-            <div className="grid max-h-[min(60vh,560px)] grid-cols-1 gap-4 overflow-y-auto px-0.5 py-1 sm:grid-cols-2">
+            <div className="grid max-h-[min(60vh,560px)] grid-cols-1 gap-4 overflow-hidden px-0.5 py-1 sm:grid-cols-2">
               {fields.map((field) => (
                 <div className="grid min-w-0 content-start gap-2" key={field.name}>
                   <label className="text-xs font-semibold text-foreground" htmlFor={`driver-${field.name}`}>{field.label} *</label>
@@ -119,7 +120,7 @@ export function DriverCreateDialog({
           <Button type="button" variant="outline" disabled={mutation.isPending} onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button type="submit" disabled={mutation.isPending}>
+          <Button type="submit" form="driver-create-form" disabled={mutation.isPending}>
             {mutation.isPending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
             {mutation.isPending ? 'Creating…' : 'Create driver'}
           </Button>

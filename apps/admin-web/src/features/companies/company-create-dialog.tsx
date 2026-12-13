@@ -115,7 +115,12 @@ export function CompanyCreateDialog({
           </DialogDescription>
         </DialogHeader>
         <DialogBody>
-          <form className="grid gap-5" onSubmit={submit} noValidate>
+          <form
+            id="company-create-form"
+            className="grid gap-5"
+            onSubmit={submit}
+            noValidate
+          >
             <div className="grid max-h-[min(60vh,560px)] grid-cols-1 gap-4 overflow-hidden px-0.5 py-1 sm:grid-cols-2">
               {fields.map((field) => (
                 <div className="grid min-w-0 content-start gap-2" key={field.name}>
@@ -144,7 +149,7 @@ export function CompanyCreateDialog({
           <Button type="button" variant="outline" disabled={mutation.isPending} onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button type="submit" disabled={mutation.isPending}>
+          <Button type="submit" form="company-create-form" disabled={mutation.isPending}>
             {mutation.isPending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
             {mutation.isPending ? 'Creating…' : 'Create company'}
           </Button>
