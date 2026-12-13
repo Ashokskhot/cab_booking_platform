@@ -8,6 +8,7 @@ import { useToast } from '@/components/toast-hooks';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -79,48 +80,50 @@ export function DriverCreateDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[680px]">
+      <DialogContent className="max-w-170">
         <DialogHeader>
           <DialogTitle>Add driver</DialogTitle>
           <DialogDescription>
             Creates a driver and login account. Verification is still required before activation.
           </DialogDescription>
         </DialogHeader>
-        <form
-          className="grid gap-5"
-          onSubmit={handleSubmit((values) => mutation.mutate(values))}
-          noValidate
-        >
-          <div className="grid max-h-[min(60vh,560px)] grid-cols-1 gap-4 overflow-y-auto px-0.5 py-1 sm:grid-cols-2">
-            {fields.map((field) => (
-              <div className="grid min-w-0 content-start gap-2" key={field.name}>
-                <label className="text-xs font-semibold text-foreground" htmlFor={`driver-${field.name}`}>{field.label} *</label>
-                <Input
-                  id={`driver-${field.name}`}
-                  type={field.type ?? 'text'}
-                  autoComplete={field.name === 'password' ? 'new-password' : undefined}
-                  aria-invalid={Boolean(errors[field.name])}
-                  aria-describedby={errors[field.name] ? `driver-${field.name}-error` : undefined}
-                  {...register(field.name)}
-                />
-                {errors[field.name] && (
-                  <p className="-mt-1 mb-0 text-xs text-destructive" id={`driver-${field.name}-error`} role="alert">
-                    {errors[field.name]?.message}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" disabled={mutation.isPending} onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={mutation.isPending}>
-              {mutation.isPending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
-              {mutation.isPending ? 'Creating…' : 'Create driver'}
-            </Button>
-          </DialogFooter>
-        </form>
+        <DialogBody>
+          <form
+            className="grid gap-5"
+            onSubmit={handleSubmit((values) => mutation.mutate(values))}
+            noValidate
+          >
+            <div className="grid max-h-[min(60vh,560px)] grid-cols-1 gap-4 overflow-y-auto px-0.5 py-1 sm:grid-cols-2">
+              {fields.map((field) => (
+                <div className="grid min-w-0 content-start gap-2" key={field.name}>
+                  <label className="text-xs font-semibold text-foreground" htmlFor={`driver-${field.name}`}>{field.label} *</label>
+                  <Input
+                    id={`driver-${field.name}`}
+                    type={field.type ?? 'text'}
+                    autoComplete={field.name === 'password' ? 'new-password' : undefined}
+                    aria-invalid={Boolean(errors[field.name])}
+                    aria-describedby={errors[field.name] ? `driver-${field.name}-error` : undefined}
+                    {...register(field.name)}
+                  />
+                  {errors[field.name] && (
+                    <p className="-mt-1 mb-0 text-xs text-destructive" id={`driver-${field.name}-error`} role="alert">
+                      {errors[field.name]?.message}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </form>
+        </DialogBody>
+        <DialogFooter>
+          <Button type="button" variant="outline" disabled={mutation.isPending} onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={mutation.isPending}>
+            {mutation.isPending && <LoaderCircle className="animate-spin" aria-hidden="true" />}
+            {mutation.isPending ? 'Creating…' : 'Create driver'}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   );
