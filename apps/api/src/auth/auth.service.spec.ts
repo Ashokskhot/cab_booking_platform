@@ -213,6 +213,7 @@ describe('AuthService', () => {
       expect(createCall.data.driverProfile.create).toEqual({
         name: 'John Driver',
         phone: '9876543210',
+        onboardingStatus: 'PENDING_SUBMISSION',
       });
 
       const passwordValid = await argon2.verify(
@@ -331,6 +332,64 @@ describe('AuthService', () => {
       await expect(authService.login(dto)).rejects.toThrow(
         UnauthorizedException,
       );
+    });
+
+    it('should allow a PENDING_VERIFICATION driver to log in for onboarding', async () => {
+      const passwordHash = await argon2.hash('Password@123');
+      prismaMock.user.findUnique.mockResolvedValue({
+        id: 'driver-user-id',
+        email: 'driver@example.com',
+        passwordHash,
+        role: 'DRIVER',
+        status: 'PENDING_VERIFICATION',
+      });
+      prismaMock.refreshToken.create.mockResolvedValue({});
+
+      const result = await authService.login({
+        email: 'driver@example.com',
+        password: 'Password@123',
+      });
+
+      expect(result.accessToken).toBe('mock-access-token');
+      expect(result.user.status).toBe('PENDING_VERIFICATION');
+    });
+
+    it('should allow a REJECTED driver to log in for onboarding resubmission', async () => {
+      const passwordHash = await argon2.hash('Password@123');
+      prismaMock.user.findUnique.mockResolvedValue({
+        id: 'driver-user-id',
+        email: 'driver@example.com',
+        passwordHash,
+        role: 'DRIVER',
+        status: 'REJECTED',
+      });
+      prismaMock.refreshToken.create.mockResolvedValue({});
+
+      const result = await authService.login({
+        email: 'driver@example.com',
+        password: 'Password@123',
+      });
+
+      expect(result.accessToken).toBe('mock-access-token');
+      expect(result.user.status).toBe('REJECTED');
+    });
+
+    it('should reject a SUSPENDED driver on login', async () => {
+      const passwordHash = await argon2.hash('Password@123');
+      prismaMock.user.findUnique.mockResolvedValue({
+        id: 'driver-user-id',
+        email: 'driver@example.com',
+        passwordHash,
+        role: 'DRIVER',
+        status: 'SUSPENDED',
+      });
+
+      await expect(
+        authService.login({
+          email: 'driver@example.com',
+          password: 'Password@123',
+        }),
+      ).rejects.toThrow(UnauthorizedException);
     });
   });
 

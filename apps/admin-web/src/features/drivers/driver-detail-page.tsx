@@ -68,17 +68,36 @@ export function DriverDetailPage() {
         <>
           <Card className="mb-4 py-0">
             <CardContent className="p-5 sm:p-7">
-              <div className="mb-5 flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-start">
+              <div className="mb-5 flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-start">
                 <div>
                   <p className="mb-1 text-[10px] font-extrabold tracking-[0.12em] text-primary uppercase">Driver profile</p>
-                  <h2 className="m-0 text-xl font-extrabold tracking-tight text-[#1c2d4d]">{query.data.name}</h2>
+                  <h2 className="m-0 text-xl font-extrabold tracking-tight text-foreground">{query.data.name}</h2>
                   <p className="mb-0 mt-1 text-xs text-muted-foreground">{query.data.user.email}</p>
                 </div>
                 <div className="flex flex-wrap justify-start gap-1.5 sm:justify-end">
-                  <StatusBadge status={query.data.verificationStatus} />
+                  <StatusBadge status={query.data.onboardingStatus} />
                   <StatusBadge status={query.data.user.status} />
+                  {query.data.eligibility && (
+                    <StatusBadge
+                      status={query.data.eligibility.dispatchEligible ? 'APPROVED' : 'PENDING'}
+                    />
+                  )}
                 </div>
               </div>
+              {query.data.rejectionReason && (
+                <StateMessage
+                  kind="error"
+                  title="Driver onboarding rejected"
+                  description={query.data.rejectionReason}
+                />
+              )}
+              {query.data.onboardingStatus === 'PENDING_REVIEW' &&
+                query.data.verificationHistory?.some((entry) => entry.decision === 'REJECTED') && (
+                  <StateMessage
+                    title="Resubmitted for review"
+                    description="This driver previously had a rejected onboarding submission and has resubmitted updated details."
+                  />
+                )}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {[
                   ['Phone', query.data.phone],
@@ -86,21 +105,114 @@ export function DriverDetailPage() {
                   ['Country', query.data.country],
                   ['Driving experience', query.data.drivingExperienceYears === null || query.data.drivingExperienceYears === undefined ? null : `${query.data.drivingExperienceYears} years`],
                   ['Languages', query.data.languages.join(', ')],
+                  ['Emergency contact', [query.data.emergencyContactName, query.data.emergencyContactPhone].filter(Boolean).join(' · ')],
+                  ['Onboarding submitted', query.data.onboardingSubmittedAt ? new Date(query.data.onboardingSubmittedAt).toLocaleString() : null],
+                  ['Dispatch eligibility', query.data.eligibility ? (query.data.eligibility.dispatchEligible ? 'Eligible for dispatch' : 'Not eligible for dispatch') : null],
                   ['Registered', new Date(query.data.createdAt).toLocaleString()],
                 ].map(([label, value]) => (
-                  <div className="grid min-w-0 gap-1.5 rounded-[14px] border border-slate-100 bg-slate-50/60 p-3.5" key={label}>
-                    <span className="text-[9px] font-bold tracking-wider text-slate-500 uppercase">{label}</span>
-                    <strong className="break-words text-xs font-semibold leading-relaxed text-[#283a59]">{value || 'Not provided'}</strong>
+                  <div className="grid min-w-0 gap-1.5 rounded-md border border-border bg-muted/50 p-3.5" key={label}>
+                    <span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">{label}</span>
+                    <strong className="wrap-break-word text-xs font-semibold leading-relaxed text-foreground">{value || 'Not provided'}</strong>
                   </div>
                 ))}
               </div>
             </CardContent>
           </Card>
 
+          {query.data.eligibility && (
+            <Card className="mb-4 py-0">
+              <CardContent className="p-5 sm:p-7">
+                <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                  <div>
+                    <h2 className="m-0 text-sm font-extrabold tracking-tight text-foreground">Onboarding & dispatch eligibility</h2>
+                    <p className="mb-0 mt-1 text-[11px] text-muted-foreground">Bottom-up checklist: documents and vehicle must be approved before driver onboarding approval.</p>
+                  </div>
+                  <StatusBadge status={query.data.eligibility.canApproveDriverOnboarding ? 'APPROVED' : 'PENDING'} />
+                </div>
+                <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="rounded-md border border-border bg-muted/40 p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">Profile completeness</span>
+                      <StatusBadge status={query.data.eligibility.profileComplete ? 'APPROVED' : 'PENDING'} />
+                    </div>
+                    <p className="mb-0 mt-2 text-xs text-muted-foreground">
+                      {query.data.eligibility.profileComplete
+                        ? 'All mandatory driver profile fields are complete.'
+                        : `Missing: ${query.data.eligibility.missingProfileFields.join(', ')}`}
+                    </p>
+                  </div>
+                  <div className="rounded-md border border-border bg-muted/40 p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">Dispatch eligibility</span>
+                      <StatusBadge status={query.data.eligibility.dispatchEligible ? 'APPROVED' : 'REJECTED'} />
+                    </div>
+                    <p className="mb-0 mt-2 text-xs text-muted-foreground">
+                      {query.data.eligibility.dispatchEligible
+                        ? 'Driver meets all active onboarding, vehicle, and document requirements.'
+                        : query.data.eligibility.dispatchBlockers[0] || 'Requirements incomplete.'}
+                    </p>
+                  </div>
+                </div>
+                {query.data.eligibility.approvalBlockers.length > 0 && (
+                  <StateMessage
+                    title="Approval prerequisites remaining"
+                    description={query.data.eligibility.approvalBlockers.join(' • ')}
+                  />
+                )}
+                <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+                  <div>
+                    <h3 className="mb-2 text-xs font-bold tracking-wider text-muted-foreground uppercase">Mandatory driver documents</h3>
+                    <Table>
+                      <TableHeader><TableRow><TableHead>Requirement</TableHead><TableHead>Status</TableHead><TableHead>Expiry</TableHead><TableHead /></TableRow></TableHeader>
+                      <TableBody>
+                        {query.data.eligibility.driverDocuments.map((doc) => (
+                          <TableRow key={doc.documentType}>
+                            <TableCell>{doc.label}</TableCell>
+                            <TableCell><StatusBadge status={doc.status} /></TableCell>
+                            <TableCell>{doc.expiresAt ? new Date(doc.expiresAt).toLocaleDateString() : '—'}</TableCell>
+                            <TableCell className="text-right">
+                              {doc.documentId ? (
+                                <Button variant="outline" size="sm" asChild><Link to={`/compliance/${doc.documentId}`}>Review</Link></Button>
+                              ) : (
+                                <span className="text-[10px] text-muted-foreground">Not uploaded</span>
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                  <div>
+                    <h3 className="mb-2 text-xs font-bold tracking-wider text-muted-foreground uppercase">Mandatory vehicle documents</h3>
+                    <Table>
+                      <TableHeader><TableRow><TableHead>Requirement</TableHead><TableHead>Status</TableHead><TableHead>Expiry</TableHead><TableHead /></TableRow></TableHeader>
+                      <TableBody>
+                        {query.data.eligibility.vehicleDocuments.map((doc) => (
+                          <TableRow key={doc.documentType}>
+                            <TableCell>{doc.label}</TableCell>
+                            <TableCell><StatusBadge status={doc.status} /></TableCell>
+                            <TableCell>{doc.expiresAt ? new Date(doc.expiresAt).toLocaleDateString() : '—'}</TableCell>
+                            <TableCell className="text-right">
+                              {doc.documentId ? (
+                                <Button variant="outline" size="sm" asChild><Link to={`/compliance/${doc.documentId}`}>Review</Link></Button>
+                              ) : (
+                                <span className="text-[10px] text-muted-foreground">Not uploaded</span>
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           <Card className="mb-4 py-0">
             <CardContent className="p-5 sm:p-7">
               <div className="mb-4">
-                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-[#1c2d4d]">Vehicle history</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Current and replaced vehicle records.</p></div>
+                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-foreground">Vehicle history</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Current and replaced vehicle records.</p></div>
               </div>
               {query.data.vehicles.length ? (
                 <Table>
@@ -125,23 +237,24 @@ export function DriverDetailPage() {
           <Card className="mb-4 py-0">
             <CardContent className="p-5 sm:p-7">
               <div className="mb-4">
-                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-[#1c2d4d]">Compliance documents</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Private document content is available only through the secure review flow.</p></div>
+                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-foreground">Driver documents</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Private driver document content is accessed through the secure review flow.</p></div>
               </div>
               {query.data.documents.length ? (
                 <Table>
-                  <TableHeader><TableRow><TableHead>Document type</TableHead><TableHead>Review status</TableHead><TableHead>Submitted</TableHead><TableHead>Expires</TableHead><TableHead /></TableRow></TableHeader>
+                  <TableHeader><TableRow><TableHead>Document type</TableHead><TableHead>Review status</TableHead><TableHead>Submitted</TableHead><TableHead>Expires</TableHead><TableHead>Rejection reason</TableHead><TableHead /></TableRow></TableHeader>
                   <TableBody>{query.data.documents.map((document) => (
                     <TableRow key={document.id}>
                       <TableCell>{document.documentType.replaceAll('_', ' ')}</TableCell>
                       <TableCell><StatusBadge status={document.status} /></TableCell>
                       <TableCell>{new Date(document.submittedAt).toLocaleDateString()}</TableCell>
                       <TableCell>{document.expiresAt ? new Date(document.expiresAt).toLocaleDateString() : 'No expiry'}</TableCell>
+                      <TableCell>{document.rejectionReason || '—'}</TableCell>
                       <TableCell className="text-right"><Button variant="outline" size="sm" asChild><Link to={`/compliance/${document.id}`}>Review</Link></Button></TableCell>
                     </TableRow>
                   ))}</TableBody>
                 </Table>
               ) : (
-                <StateMessage title="No compliance documents" description="This driver has not submitted any compliance documents." />
+                <StateMessage title="No driver documents" description="This driver has not submitted any driver compliance documents." />
               )}
             </CardContent>
           </Card>
@@ -149,7 +262,55 @@ export function DriverDetailPage() {
           <Card className="mb-4 py-0">
             <CardContent className="p-5 sm:p-7">
               <div className="mb-4">
-                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-[#1c2d4d]">Administrative activity</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Audited changes made to this driver profile.</p></div>
+                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-foreground">Current vehicle documents</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Compliance documents attached to the driver's current vehicle.</p></div>
+              </div>
+              {query.data.vehicleDocuments?.length ? (
+                <Table>
+                  <TableHeader><TableRow><TableHead>Document type</TableHead><TableHead>Review status</TableHead><TableHead>Submitted</TableHead><TableHead>Expires</TableHead><TableHead>Rejection reason</TableHead><TableHead /></TableRow></TableHeader>
+                  <TableBody>{query.data.vehicleDocuments.map((document) => (
+                    <TableRow key={document.id}>
+                      <TableCell>{document.documentType.replaceAll('_', ' ')}</TableCell>
+                      <TableCell><StatusBadge status={document.status} /></TableCell>
+                      <TableCell>{new Date(document.submittedAt).toLocaleDateString()}</TableCell>
+                      <TableCell>{document.expiresAt ? new Date(document.expiresAt).toLocaleDateString() : 'No expiry'}</TableCell>
+                      <TableCell>{document.rejectionReason || '—'}</TableCell>
+                      <TableCell className="text-right"><Button variant="outline" size="sm" asChild><Link to={`/compliance/${document.id}`}>Review</Link></Button></TableCell>
+                    </TableRow>
+                  ))}</TableBody>
+                </Table>
+              ) : (
+                <StateMessage title="No vehicle documents" description="No compliance documents are attached to the current vehicle." />
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="mb-4 py-0">
+            <CardContent className="p-5 sm:p-7">
+              <div className="mb-4">
+                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-foreground">Onboarding verification history</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Immutable submission, resubmission, approval, and rejection history.</p></div>
+              </div>
+              {query.data.verificationHistory?.length ? (
+                <Table>
+                  <TableHeader><TableRow><TableHead>Decision</TableHead><TableHead>Actor</TableHead><TableHead>Reason / Remarks</TableHead><TableHead>Date</TableHead></TableRow></TableHeader>
+                  <TableBody>{query.data.verificationHistory.map((item) => (
+                    <TableRow key={item.id}>
+                      <TableCell><StatusBadge status={item.decision} /></TableCell>
+                      <TableCell>{item.actor.email}</TableCell>
+                      <TableCell>{item.reason || '—'}</TableCell>
+                      <TableCell>{new Date(item.createdAt).toLocaleString()}</TableCell>
+                    </TableRow>
+                  ))}</TableBody>
+                </Table>
+              ) : (
+                <StateMessage title="No verification history" description="This driver has not yet submitted onboarding for review." />
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="mb-4 py-0">
+            <CardContent className="p-5 sm:p-7">
+              <div className="mb-4">
+                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-foreground">Administrative activity</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Audited changes made to this driver profile.</p></div>
               </div>
               {query.data.activity.length ? (
                 <Table>
@@ -169,10 +330,18 @@ export function DriverDetailPage() {
             </CardContent>
           </Card>
 
-          {query.data.verificationStatus === 'PENDING' && (
+          {query.data.user.status === 'PENDING_VERIFICATION' && (
             <div className="my-4 flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setAction('reject')}>Reject</Button>
-              <Button onClick={() => setAction('verify')}>Verify driver</Button>
+              <Button variant="outline" onClick={() => setAction('reject')}>Reject onboarding</Button>
+              <Button
+                disabled={
+                  query.data.onboardingStatus !== 'PENDING_REVIEW' ||
+                  !query.data.eligibility?.canApproveDriverOnboarding
+                }
+                onClick={() => setAction('verify')}
+              >
+                Approve driver onboarding
+              </Button>
             </div>
           )}
           {query.data.user.status === 'ACTIVE' && (

@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { AdminService } from './admin.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { OnboardingEligibilityService } from '../profiles/onboarding-eligibility.service.js';
 
 describe('AdminService', () => {
   const asyncMock = () =>
@@ -32,11 +33,20 @@ describe('AdminService', () => {
       findUnique: asyncMock(),
       update: asyncMock(),
     },
+    driverVerificationHistory: {
+      create: asyncMock(),
+    },
     adminAuditLog: {
       create: asyncMock(),
       findMany: asyncMock(),
       count: asyncMock(),
     },
+    $queryRaw: asyncMock(),
+  };
+
+  const eligibility = {
+    evaluateDriverByProfileId: asyncMock(),
+    evaluateVehicleById: asyncMock(),
   };
 
   const prisma = {
@@ -66,8 +76,15 @@ describe('AdminService', () => {
       throw new Error('Unsupported transaction operation');
     });
 
+    tx.$queryRaw.mockResolvedValue([]);
+    eligibility.evaluateDriverByProfileId.mockResolvedValue({
+      canApproveDriverOnboarding: true,
+      approvalBlockers: [],
+    });
+
     service = new AdminService(
       prisma as unknown as PrismaService,
+      eligibility as unknown as OnboardingEligibilityService,
     );
   });
 
@@ -232,10 +249,12 @@ describe('AdminService', () => {
   // --------------------------------------------------
 
   describe('verifyDriver', () => {
-    it('should verify a driver and save verification details', async () => {
+    it('should verify a submitted and eligible driver and save verification history', async () => {
       tx.driverProfile.findUnique.mockResolvedValue({
         id: driverProfileId,
         userId,
+        onboardingStatus: 'PENDING_REVIEW',
+        user: { status: 'PENDING_VERIFICATION' },
       });
       tx.user.updateMany.mockResolvedValue({ count: 1 });
 
@@ -244,6 +263,11 @@ describe('AdminService', () => {
       ).resolves.toEqual({
         message: 'Driver verified successfully',
       });
+
+      expect(eligibility.evaluateDriverByProfileId).toHaveBeenCalledWith(
+        driverProfileId,
+        tx,
+      );
 
       expect(tx.user.updateMany).toHaveBeenCalledWith({
         where: {
@@ -257,8 +281,19 @@ describe('AdminService', () => {
       expect(tx.driverProfile.update).toHaveBeenCalledWith({
         where: { id: driverProfileId },
         data: {
+          onboardingStatus: 'APPROVED',
+          rejectionReason: null,
           verifiedAt: expect.any(Date),
           verifiedByUserId: reviewerId,
+        },
+      });
+
+      expect(tx.driverVerificationHistory.create).toHaveBeenCalledWith({
+        data: {
+          driverProfileId,
+          actorUserId: reviewerId,
+          decision: 'APPROVED',
+          reason: null,
         },
       });
 
@@ -270,6 +305,38 @@ describe('AdminService', () => {
           targetEntityId: driverProfileId,
         }),
       });
+    });
+
+    it('should throw ConflictException when onboarding has not been submitted for review', async () => {
+      tx.driverProfile.findUnique.mockResolvedValue({
+        id: driverProfileId,
+        userId,
+        onboardingStatus: 'PENDING_SUBMISSION',
+        user: { status: 'PENDING_VERIFICATION' },
+      });
+
+      await expect(
+        service.verifyDriver(driverProfileId, reviewerId),
+      ).rejects.toThrow(ConflictException);
+      expect(tx.user.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('should throw ConflictException when onboarding eligibility checks fail', async () => {
+      tx.driverProfile.findUnique.mockResolvedValue({
+        id: driverProfileId,
+        userId,
+        onboardingStatus: 'PENDING_REVIEW',
+        user: { status: 'PENDING_VERIFICATION' },
+      });
+      eligibility.evaluateDriverByProfileId.mockResolvedValue({
+        canApproveDriverOnboarding: false,
+        approvalBlockers: ['Driving licence is pending admin approval'],
+      });
+
+      await expect(
+        service.verifyDriver(driverProfileId, reviewerId),
+      ).rejects.toThrow('Driving licence is pending admin approval');
+      expect(tx.user.updateMany).not.toHaveBeenCalled();
     });
 
     it('should throw NotFoundException for an unknown driver profile', async () => {
@@ -284,8 +351,9 @@ describe('AdminService', () => {
       tx.driverProfile.findUnique.mockResolvedValue({
         id: driverProfileId,
         userId,
+        onboardingStatus: 'PENDING_REVIEW',
+        user: { status: 'ACTIVE' },
       });
-      tx.user.updateMany.mockResolvedValue({ count: 0 });
 
       await expect(
         service.verifyDriver(driverProfileId, reviewerId),
@@ -301,7 +369,7 @@ describe('AdminService', () => {
   // --------------------------------------------------
 
   describe('rejectDriver', () => {
-    it('should reject a driver and create an audit log', async () => {
+    it('should reject a driver, store rejectionReason, and create verification history and audit log', async () => {
       tx.driverProfile.findUnique.mockResolvedValue({
         id: driverProfileId,
         userId,
@@ -323,7 +391,24 @@ describe('AdminService', () => {
         data: { status: 'REJECTED' },
       });
 
-      expect(tx.driverProfile.update).not.toHaveBeenCalled();
+      expect(tx.driverProfile.update).toHaveBeenCalledWith({
+        where: { id: driverProfileId },
+        data: {
+          onboardingStatus: 'REJECTED',
+          rejectionReason: 'Invalid license',
+          verifiedAt: null,
+          verifiedByUserId: null,
+        },
+      });
+
+      expect(tx.driverVerificationHistory.create).toHaveBeenCalledWith({
+        data: {
+          driverProfileId,
+          actorUserId: reviewerId,
+          decision: 'REJECTED',
+          reason: 'Invalid license',
+        },
+      });
 
       expect(tx.adminAuditLog.create).toHaveBeenCalledWith({
         data: expect.objectContaining({

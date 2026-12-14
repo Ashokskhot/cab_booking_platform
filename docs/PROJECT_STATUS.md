@@ -119,21 +119,13 @@ reporting. Its latest changes are not yet verified.
 Historical baseline checks run before the current Admin Operations Portal and
 API additions:
 
-- Unit tests: **101 passed** across 10 suites.
-- Integration tests: **45 passed, 1 failed** across 7 suites. The browser-auth
-  suite passed all 6 tests. One existing admin audit-log integration assertion
-  expects pagination metadata at a response path where the endpoint does not
-  currently provide it. Integration tests use the guarded `cab_booking_test`
-  database.
-- ESLint: **passed**.
-- Production build: **passed**.
-- Typecheck: **passed**.
-- Admin Web tests: **9 passed** across 3 suites; Admin Web lint and build
-  passed.
-- Prisma schema validation: **passed**. The additive operational-profile
-  migration was applied to `cab_booking_test`; migration status is up to date
-  there in the prior Milestone 1 verification. No migrations were run for the
-  browser-auth work.
+- Admin Web tests: **14 passed** across 4 suites; Admin Web lint, typecheck
+  and build passed.
+- API unit tests: **130 passed** across 13 suites.
+- API integration tests (`cab_booking_test`): **47 passed** across 7 suites.
+- API lint, typecheck and build: **passed**.
+- Prisma schema validation & migration status: **passed** (`6 migrations`, up to
+  date on `cab_booking` and `cab_booking_test`).
 
 No tests, lint, typecheck, build, browser automation, Prisma validation or
 migration were run for the current Admin Operations Portal changes. The

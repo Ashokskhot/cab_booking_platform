@@ -79,6 +79,7 @@ describe('Operational profile integration', () => {
     await prisma.vehicle.deleteMany();
     await prisma.refreshToken.deleteMany();
     await prisma.company.deleteMany();
+    await prisma.driverVerificationHistory.deleteMany();
     await prisma.driverProfile.deleteMany();
     await prisma.user.deleteMany();
   });

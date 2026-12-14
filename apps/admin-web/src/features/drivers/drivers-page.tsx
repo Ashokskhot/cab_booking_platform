@@ -27,6 +27,7 @@ export function DriversPage() {
   const verificationStatus = ['ALL', 'PENDING', 'APPROVED', 'REJECTED'].find(
     (value) => value === searchParams.get('verificationStatus'),
   ) ?? 'ALL';
+  const [onboardingStatus, setOnboardingStatus] = useState('ALL');
   const [search, setSearch] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const [action, setAction] = useState<DriverAction | null>(null);
@@ -35,13 +36,14 @@ export function DriversPage() {
   const queryClient = useQueryClient();
   const toast = useToast();
   const query = useQuery({
-    queryKey: ['drivers', page, accountStatus, verificationStatus, debouncedSearch],
+    queryKey: ['drivers', page, accountStatus, verificationStatus, onboardingStatus, debouncedSearch],
     queryFn: () =>
       adminService.listDrivers({
         page,
         limit: 20,
         accountStatus: accountStatus === 'ALL' ? undefined : accountStatus,
         verificationStatus: verificationStatus === 'ALL' ? undefined : verificationStatus,
+        onboardingStatus: onboardingStatus === 'ALL' ? undefined : onboardingStatus,
         search: debouncedSearch || undefined,
       }),
   });
@@ -107,8 +109,8 @@ export function DriversPage() {
         description="Review driver profiles, verification status, vehicles, and account access."
         actions={<Button onClick={() => setCreateOpen(true)}>Add Driver</Button>}
       />
-      <section className="overflow-hidden rounded-[18px] border border-[#e5eaf2] bg-white shadow-sm">
-        <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-100 bg-white p-3.5 sm:p-[18px]">
+      <section className="overflow-hidden rounded-md border border-border bg-card shadow-none">
+        <div className="flex flex-wrap items-center gap-2.5 border-b border-border bg-card p-3 sm:p-4">
           <SearchField
             value={search}
             onChange={(value) => { setSearch(value); setPage(1); }}
@@ -134,6 +136,16 @@ export function DriversPage() {
               <SelectItem value="REJECTED">Rejected</SelectItem>
             </SelectContent>
           </Select>
+          <Select value={onboardingStatus} onValueChange={(value) => { setOnboardingStatus(value); setPage(1); }}>
+            <SelectTrigger className="w-[calc(50%-0.3125rem)] sm:w-44"><SelectValue placeholder="Onboarding" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">All onboarding states</SelectItem>
+              <SelectItem value="PENDING_SUBMISSION">Pending submission</SelectItem>
+              <SelectItem value="PENDING_REVIEW">Pending review</SelectItem>
+              <SelectItem value="APPROVED">Approved</SelectItem>
+              <SelectItem value="REJECTED">Rejected</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         {query.isLoading ? (
           <Skeleton className="h-48 w-full rounded-none" />
@@ -154,7 +166,7 @@ export function DriversPage() {
                   <TableHead>Driver</TableHead>
                   <TableHead>Phone</TableHead>
                   <TableHead>Current vehicle</TableHead>
-                  <TableHead>Verification</TableHead>
+                  <TableHead>Onboarding</TableHead>
                   <TableHead>Account</TableHead>
                   <TableHead>Registered</TableHead>
                   <TableHead aria-label="Actions" />
@@ -165,27 +177,27 @@ export function DriversPage() {
                   <TableRow key={driver.id}>
                     <TableCell>
                       <div className="grid gap-1">
-                        <strong className="text-[11px] font-bold text-[#263958]">{driver.name}</strong>
-                        <span className="text-[10px] text-slate-500">{driver.user.email}</span>
+                        <strong className="text-[11px] font-bold text-foreground">{driver.name}</strong>
+                        <span className="text-[10px] text-muted-foreground">{driver.user.email}</span>
                       </div>
                     </TableCell>
                     <TableCell>{driver.phone}</TableCell>
                     <TableCell>
                       {driver.vehicles[0]?.registrationNumber || 'Not registered'}
                     </TableCell>
-                    <TableCell><StatusBadge status={driver.verificationStatus} /></TableCell>
+                    <TableCell><StatusBadge status={driver.onboardingStatus} /></TableCell>
                     <TableCell><StatusBadge status={driver.user.status} /></TableCell>
                     <TableCell>{new Date(driver.createdAt).toLocaleDateString()}</TableCell>
                     <TableCell className="text-right">
-                      <div className="flex min-w-[260px] flex-wrap items-center justify-end gap-1.5">
+                      <div className="flex min-w-65 flex-wrap items-center justify-end gap-1.5">
                         <Button variant="outline" size="sm" asChild>
                           <Link to={`/drivers/${driver.id}`}>View</Link>
                         </Button>
-                        {driver.verificationStatus === 'PENDING' && (
-                          <>
-                            <Button size="sm" onClick={() => requestAction(driver, 'verify')}>Verify</Button>
-                            <Button size="sm" variant="destructive" onClick={() => requestAction(driver, 'reject')}>Reject</Button>
-                          </>
+                        {driver.onboardingStatus === 'PENDING_REVIEW' && driver.user.status === 'PENDING_VERIFICATION' && (
+                          <Button size="sm" onClick={() => requestAction(driver, 'verify')}>Approve</Button>
+                        )}
+                        {driver.user.status === 'PENDING_VERIFICATION' && (
+                          <Button size="sm" variant="destructive" onClick={() => requestAction(driver, 'reject')}>Reject</Button>
                         )}
                         {driver.user.status === 'ACTIVE' && (
                           <Button size="sm" variant="outline" onClick={() => requestAction(driver, 'suspend')}>Suspend</Button>

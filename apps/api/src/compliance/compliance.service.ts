@@ -192,6 +192,18 @@ export class ComplianceService {
     };
   }
 
+  async readVehicleDocument(userId: string, documentId: string) {
+    const document = await this.findOwnedDocument(userId, documentId);
+    if (!document.vehicleId) {
+      throw new NotFoundException('Vehicle compliance document not found');
+    }
+
+    return {
+      contents: await this.storage.read(document.storageKey),
+      mimeType: document.mimeType,
+    };
+  }
+
   async readAdminDocument(documentId: string) {
     const document = await this.prisma.complianceDocument.findUnique({
       where: { id: documentId },

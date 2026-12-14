@@ -57,6 +57,11 @@ export type Company = Prisma.CompanyModel
  */
 export type DriverProfile = Prisma.DriverProfileModel
 /**
+ * Model DriverVerificationHistory
+ * 
+ */
+export type DriverVerificationHistory = Prisma.DriverVerificationHistoryModel
+/**
  * Model CompanyApproval
  * 
  */

@@ -54,6 +54,7 @@ export const ModelName = {
   User: 'User',
   Company: 'Company',
   DriverProfile: 'DriverProfile',
+  DriverVerificationHistory: 'DriverVerificationHistory',
   CompanyApproval: 'CompanyApproval',
   RefreshToken: 'RefreshToken',
   AdminAuditLog: 'AdminAuditLog',
@@ -130,6 +131,9 @@ export const DriverProfileScalarFieldEnum = {
   languages: 'languages',
   emergencyContactName: 'emergencyContactName',
   emergencyContactPhone: 'emergencyContactPhone',
+  onboardingStatus: 'onboardingStatus',
+  onboardingSubmittedAt: 'onboardingSubmittedAt',
+  rejectionReason: 'rejectionReason',
   verifiedAt: 'verifiedAt',
   verifiedByUserId: 'verifiedByUserId',
   createdAt: 'createdAt',
@@ -137,6 +141,18 @@ export const DriverProfileScalarFieldEnum = {
 } as const
 
 export type DriverProfileScalarFieldEnum = (typeof DriverProfileScalarFieldEnum)[keyof typeof DriverProfileScalarFieldEnum]
+
+
+export const DriverVerificationHistoryScalarFieldEnum = {
+  id: 'id',
+  driverProfileId: 'driverProfileId',
+  actorUserId: 'actorUserId',
+  decision: 'decision',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type DriverVerificationHistoryScalarFieldEnum = (typeof DriverVerificationHistoryScalarFieldEnum)[keyof typeof DriverVerificationHistoryScalarFieldEnum]
 
 
 export const CompanyApprovalScalarFieldEnum = {

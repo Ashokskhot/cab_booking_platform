@@ -22,9 +22,18 @@ const VEHICLE_SELECT = {
   status: true,
   verificationStatus: true,
   verifiedAt: true,
+  rejectionReason: true,
   replacesVehicleId: true,
   createdAt: true,
   updatedAt: true,
+  reviewHistory: {
+    select: {
+      decision: true,
+      reason: true,
+      reviewedAt: true,
+    },
+    orderBy: { reviewedAt: 'desc' as const },
+  },
   documents: {
     where: { status: { not: 'REPLACED' as const } },
     select: {

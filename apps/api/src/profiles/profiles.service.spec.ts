@@ -2,19 +2,39 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { OnboardingEligibilityService } from './onboarding-eligibility.service.js';
 import { ProfileService } from './profile.service.js';
 
 describe('ProfileService', () => {
   const asyncMock = () => jest.fn<(...args: unknown[]) => Promise<unknown>>();
+  const tx = {
+    $queryRaw: asyncMock(),
+    driverProfile: { findUnique: asyncMock(), update: asyncMock() },
+    user: { update: asyncMock() },
+    driverVerificationHistory: { create: asyncMock() },
+  };
   const prisma = {
     company: { findUnique: asyncMock(), update: asyncMock() },
     driverProfile: { findUnique: asyncMock(), update: asyncMock() },
+    $transaction: asyncMock(),
+  };
+  const eligibility = {
+    evaluateDriverByProfileId: asyncMock(),
+    evaluateVehicleById: asyncMock(),
   };
   let service: ProfileService;
 
   beforeEach(() => {
     jest.resetAllMocks();
-    service = new ProfileService(prisma as unknown as PrismaService);
+    tx.$queryRaw.mockResolvedValue([]);
+    prisma.$transaction.mockImplementation(async (operation: unknown) => {
+      if (typeof operation === 'function') return operation(tx);
+      throw new Error('Unsupported transaction');
+    });
+    service = new ProfileService(
+      prisma as unknown as PrismaService,
+      eligibility as unknown as OnboardingEligibilityService,
+    );
   });
 
   it('normalizes and updates an owner company profile', async () => {
@@ -193,5 +213,76 @@ describe('ProfileService', () => {
         languages: [],
       }),
     });
+  });
+
+  it('submits onboarding from REJECTED as RESUBMITTED and resets user status to PENDING_VERIFICATION', async () => {
+    tx.driverProfile.findUnique.mockResolvedValue({
+      id: 'driver-1',
+      userId: 'user-1',
+      onboardingStatus: 'REJECTED',
+      user: { status: 'REJECTED' },
+    });
+    eligibility.evaluateDriverByProfileId.mockResolvedValue({
+      canSubmitOnboarding: true,
+      submissionBlockers: [],
+    });
+    prisma.driverProfile.findUnique.mockResolvedValue({
+      id: 'driver-1',
+      onboardingStatus: 'PENDING_REVIEW',
+      onboardingSubmittedAt: new Date(),
+      rejectionReason: null,
+      verifiedAt: null,
+      user: { status: 'PENDING_VERIFICATION' },
+      verificationHistory: [
+        {
+          id: 'hist-2',
+          decision: 'RESUBMITTED',
+          reason: null,
+          createdAt: new Date(),
+          actor: { id: 'user-1', role: 'DRIVER' },
+        },
+      ],
+    });
+
+    const result = await service.submitDriverOnboarding('user-1');
+
+    expect(tx.driverProfile.update).toHaveBeenCalledWith({
+      where: { id: 'driver-1' },
+      data: expect.objectContaining({
+        onboardingStatus: 'PENDING_REVIEW',
+        rejectionReason: null,
+      }),
+    });
+    expect(tx.user.update).toHaveBeenCalledWith({
+      where: { id: 'user-1' },
+      data: { status: 'PENDING_VERIFICATION' },
+    });
+    expect(tx.driverVerificationHistory.create).toHaveBeenCalledWith({
+      data: {
+        driverProfileId: 'driver-1',
+        actorUserId: 'user-1',
+        decision: 'RESUBMITTED',
+        reason: null,
+      },
+    });
+    expect(result.onboardingStatus).toBe('PENDING_REVIEW');
+  });
+
+  it('rejects onboarding submission when prerequisites are incomplete', async () => {
+    tx.driverProfile.findUnique.mockResolvedValue({
+      id: 'driver-1',
+      userId: 'user-1',
+      onboardingStatus: 'PENDING_SUBMISSION',
+      user: { status: 'PENDING_VERIFICATION' },
+    });
+    eligibility.evaluateDriverByProfileId.mockResolvedValue({
+      canSubmitOnboarding: false,
+      submissionBlockers: ['Upload required document: Driving licence'],
+    });
+
+    await expect(service.submitDriverOnboarding('user-1')).rejects.toThrow(
+      'Upload required document: Driving licence',
+    );
+    expect(tx.driverProfile.update).not.toHaveBeenCalled();
   });
 });

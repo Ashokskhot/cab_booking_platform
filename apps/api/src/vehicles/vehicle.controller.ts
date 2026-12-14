@@ -13,6 +13,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { UserRole } from '../generated/prisma/enums.js';
+import { AllowOnboarding } from '../auth/decorators/allow-onboarding.decorator.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
@@ -24,6 +25,7 @@ import { VehicleService } from './vehicle.service.js';
 
 @ApiTags('Vehicles')
 @ApiBearerAuth('bearer')
+@AllowOnboarding()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.DRIVER)
 @Controller('drivers/me')

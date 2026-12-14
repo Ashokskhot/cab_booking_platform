@@ -71,7 +71,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       <div
-        className="fixed right-4 top-4 z-[100] flex w-[min(420px,calc(100vw-2rem))] flex-col gap-3 sm:right-6 sm:top-6"
+        className="fixed right-4 top-4 z-100 flex w-[min(400px,calc(100vw-2rem))] flex-col gap-2 sm:right-6 sm:top-6"
         aria-live="polite"
         aria-relevant="additions text"
       >
@@ -81,27 +81,27 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
           return (
             <div
-              className={`flex items-start gap-3 rounded-xl border bg-card p-4 text-card-foreground shadow-[var(--cb-shadow-md)] animate-in fade-in slide-in-from-top-2 duration-200 motion-reduce:animate-none ${styles.surface}`}
+              className={`flex items-start gap-3 rounded-md border bg-card p-3 text-card-foreground shadow-sm animate-in fade-in slide-in-from-top-2 duration-200 motion-reduce:animate-none ${styles.surface}`}
               key={item.id}
               role={item.kind === 'error' ? 'alert' : 'status'}
             >
               <span
-                className={`grid size-9 shrink-0 place-items-center rounded-xl ${styles.icon}`}
+                className={`grid size-8 shrink-0 place-items-center rounded-md ${styles.icon}`}
                 aria-hidden="true"
               >
                 <Icon size={18} />
               </span>
               <div className="grid min-w-0 flex-1 gap-1 pt-0.5">
-                <strong className="text-sm font-bold text-foreground">{item.title}</strong>
+                <strong className="text-[13px] font-semibold text-foreground">{item.title}</strong>
                 {item.description && (
-                  <span className="text-xs leading-relaxed text-muted-foreground">
+                  <span className="text-xs leading-5 text-muted-foreground">
                     {item.description}
                   </span>
                 )}
               </div>
               <button
                 type="button"
-                className="grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring/20"
                 onClick={() => dismiss(item.id)}
                 aria-label="Dismiss notification"
               >

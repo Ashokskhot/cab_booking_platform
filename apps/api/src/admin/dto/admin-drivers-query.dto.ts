@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
-import { UserStatus } from '../../generated/prisma/enums.js';
+import { DriverOnboardingStatus, UserStatus } from '../../generated/prisma/enums.js';
 import { PaginationQueryDto } from './pagination-query.dto.js';
 
 export class AdminDriversQueryDto extends PaginationQueryDto {
@@ -20,4 +20,9 @@ export class AdminDriversQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsIn(['PENDING', 'APPROVED', 'REJECTED'])
   verificationStatus?: 'PENDING' | 'APPROVED' | 'REJECTED';
+
+  @ApiPropertyOptional({ enum: DriverOnboardingStatus })
+  @IsOptional()
+  @IsEnum(DriverOnboardingStatus)
+  onboardingStatus?: DriverOnboardingStatus;
 }

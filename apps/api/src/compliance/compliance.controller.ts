@@ -23,6 +23,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import { UserRole } from '../generated/prisma/enums.js';
+import { AllowOnboarding } from '../auth/decorators/allow-onboarding.decorator.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
@@ -68,6 +69,7 @@ const FILE_UPLOAD_SCHEMA = {
 
 @ApiTags('Documents')
 @ApiBearerAuth('bearer')
+@AllowOnboarding()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(UserRole.DRIVER)
 @Controller('drivers/me')
@@ -155,7 +157,7 @@ export class ComplianceController {
     @Param('documentId', ParseUUIDPipe) documentId: string,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const result = await this.compliance.readDriverDocument(user.id, documentId);
+    const result = await this.compliance.readVehicleDocument(user.id, documentId);
     this.setPrivateContentHeaders(response);
     return new StreamableFile(result.contents, {
       type: result.mimeType,

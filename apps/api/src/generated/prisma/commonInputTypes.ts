@@ -182,6 +182,13 @@ export type IntNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
 }
 
+export type EnumDriverOnboardingStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.DriverOnboardingStatus | Prisma.EnumDriverOnboardingStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DriverOnboardingStatus[] | Prisma.ListEnumDriverOnboardingStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DriverOnboardingStatus[] | Prisma.ListEnumDriverOnboardingStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDriverOnboardingStatusFilter<$PrismaModel> | $Enums.DriverOnboardingStatus
+}
+
 export type DateTimeNullableFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -221,6 +228,16 @@ export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
 }
 
+export type EnumDriverOnboardingStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DriverOnboardingStatus | Prisma.EnumDriverOnboardingStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DriverOnboardingStatus[] | Prisma.ListEnumDriverOnboardingStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DriverOnboardingStatus[] | Prisma.ListEnumDriverOnboardingStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDriverOnboardingStatusWithAggregatesFilter<$PrismaModel> | $Enums.DriverOnboardingStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDriverOnboardingStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDriverOnboardingStatusFilter<$PrismaModel>
+}
+
 export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -248,6 +265,23 @@ export type UuidNullableWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedStringNullableFilter<$PrismaModel>
   _max?: Prisma.NestedStringNullableFilter<$PrismaModel>
+}
+
+export type EnumDriverVerificationDecisionFilter<$PrismaModel = never> = {
+  equals?: $Enums.DriverVerificationDecision | Prisma.EnumDriverVerificationDecisionFieldRefInput<$PrismaModel>
+  in?: $Enums.DriverVerificationDecision[] | Prisma.ListEnumDriverVerificationDecisionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DriverVerificationDecision[] | Prisma.ListEnumDriverVerificationDecisionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDriverVerificationDecisionFilter<$PrismaModel> | $Enums.DriverVerificationDecision
+}
+
+export type EnumDriverVerificationDecisionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DriverVerificationDecision | Prisma.EnumDriverVerificationDecisionFieldRefInput<$PrismaModel>
+  in?: $Enums.DriverVerificationDecision[] | Prisma.ListEnumDriverVerificationDecisionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DriverVerificationDecision[] | Prisma.ListEnumDriverVerificationDecisionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDriverVerificationDecisionWithAggregatesFilter<$PrismaModel> | $Enums.DriverVerificationDecision
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDriverVerificationDecisionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDriverVerificationDecisionFilter<$PrismaModel>
 }
 
 export type EnumCompanyApprovalDecisionFilter<$PrismaModel = never> = {
@@ -632,6 +666,13 @@ export type NestedIntNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
 }
 
+export type NestedEnumDriverOnboardingStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.DriverOnboardingStatus | Prisma.EnumDriverOnboardingStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DriverOnboardingStatus[] | Prisma.ListEnumDriverOnboardingStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DriverOnboardingStatus[] | Prisma.ListEnumDriverOnboardingStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDriverOnboardingStatusFilter<$PrismaModel> | $Enums.DriverOnboardingStatus
+}
+
 export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -681,6 +722,16 @@ export type NestedFloatNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
 }
 
+export type NestedEnumDriverOnboardingStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DriverOnboardingStatus | Prisma.EnumDriverOnboardingStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.DriverOnboardingStatus[] | Prisma.ListEnumDriverOnboardingStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DriverOnboardingStatus[] | Prisma.ListEnumDriverOnboardingStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDriverOnboardingStatusWithAggregatesFilter<$PrismaModel> | $Enums.DriverOnboardingStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDriverOnboardingStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDriverOnboardingStatusFilter<$PrismaModel>
+}
+
 export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -707,6 +758,23 @@ export type NestedUuidNullableWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedStringNullableFilter<$PrismaModel>
   _max?: Prisma.NestedStringNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumDriverVerificationDecisionFilter<$PrismaModel = never> = {
+  equals?: $Enums.DriverVerificationDecision | Prisma.EnumDriverVerificationDecisionFieldRefInput<$PrismaModel>
+  in?: $Enums.DriverVerificationDecision[] | Prisma.ListEnumDriverVerificationDecisionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DriverVerificationDecision[] | Prisma.ListEnumDriverVerificationDecisionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDriverVerificationDecisionFilter<$PrismaModel> | $Enums.DriverVerificationDecision
+}
+
+export type NestedEnumDriverVerificationDecisionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DriverVerificationDecision | Prisma.EnumDriverVerificationDecisionFieldRefInput<$PrismaModel>
+  in?: $Enums.DriverVerificationDecision[] | Prisma.ListEnumDriverVerificationDecisionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DriverVerificationDecision[] | Prisma.ListEnumDriverVerificationDecisionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDriverVerificationDecisionWithAggregatesFilter<$PrismaModel> | $Enums.DriverVerificationDecision
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDriverVerificationDecisionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDriverVerificationDecisionFilter<$PrismaModel>
 }
 
 export type NestedEnumCompanyApprovalDecisionFilter<$PrismaModel = never> = {

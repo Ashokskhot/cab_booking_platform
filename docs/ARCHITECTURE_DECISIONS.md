@@ -112,3 +112,14 @@
   - During implementation: update relevant docs as decisions are made.
   - After implementation: update PROJECT_STATUS, DEVELOPMENT_LOG, README, ROADMAP.
   - Tasks reported incomplete without documentation updates.
+
+## ADR-008: Scoped Driver Onboarding Authentication and Bottom-Up Approval Gating
+- **Context**: Newly registered and rejected drivers previously could not log in to complete their profiles, register a vehicle, or upload compliance documents, while `verifyDriver` activated drivers without verifying onboarding completeness.
+- **Decision**:
+  1. Separate **account authentication eligibility** (`User.status` blocking `SUSPENDED`, non-`ACTIVE` companies, and non-`ACTIVE` admins) from **driver onboarding lifecycle** (`DriverProfile.onboardingStatus`: `PENDING_SUBMISSION`, `PENDING_REVIEW`, `APPROVED`, `REJECTED` with immutable `DriverVerificationHistory`) and **dynamic dispatch eligibility** (`OnboardingEligibilityService`).
+  2. Allow `PENDING_VERIFICATION` and `REJECTED` drivers to authenticate only into explicitly opted-in `@AllowOnboarding()` routes via `JwtAuthGuard`, enforcing a default-deny `403 Forbidden` on all other protected routes.
+  3. Enforce strict bottom-up approval in backend transactions with row locks (`FOR UPDATE`): `ComplianceDocuments` (mandatory + unexpired) → `Vehicle` (`APPROVED`) → `DriverProfile` onboarding (`APPROVED`, `User.status = ACTIVE`).
+  4. Keep `User.status = ACTIVE` and `DriverProfile.onboardingStatus = APPROVED` on post-approval vehicle replacement/updates or document expiry, dynamically evaluating `dispatchEligible` as `false` until re-approved.
+- **Consequences**:
+  - Future operational/dispatch endpoints are protected by default without repeating onboarding status checks.
+  - Approval gates are enforced transactionally in `apps/api` and cannot be bypassed from clients.

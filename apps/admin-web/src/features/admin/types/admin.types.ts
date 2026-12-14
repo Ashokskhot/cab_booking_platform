@@ -5,6 +5,67 @@ export type UserStatus =
   | 'REJECTED'
   | 'SUSPENDED';
 
+export type DriverOnboardingStatus =
+  | 'PENDING_SUBMISSION'
+  | 'PENDING_REVIEW'
+  | 'APPROVED'
+  | 'REJECTED';
+
+export type DriverVerificationDecision =
+  | 'SUBMITTED'
+  | 'RESUBMITTED'
+  | 'APPROVED'
+  | 'REJECTED';
+
+export type DocumentEligibilityItem = {
+  documentType: string;
+  label: string;
+  required: boolean;
+  requiresExpiry: boolean;
+  documentId: string | null;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'EXPIRED' | 'REPLACED' | 'MISSING';
+  expiresAt?: string | null;
+  isExpired: boolean;
+  rejectionReason?: string | null;
+  satisfiedForSubmission: boolean;
+  satisfiedForApproval: boolean;
+};
+
+export type VehicleEligibilitySummary = {
+  id: string;
+  registrationNumber: string;
+  vehicleType: string;
+  verificationStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+  rejectionReason?: string | null;
+};
+
+export type VehicleEligibilityReport = {
+  vehicle: VehicleEligibilitySummary;
+  documents: DocumentEligibilityItem[];
+  canApproveVehicle: boolean;
+  vehicleApprovalBlockers: string[];
+};
+
+export type DriverEligibilityReport = {
+  driverProfileId: string;
+  userId: string;
+  accountStatus: UserStatus;
+  onboardingStatus: DriverOnboardingStatus;
+  profileComplete: boolean;
+  missingProfileFields: string[];
+  driverDocuments: DocumentEligibilityItem[];
+  currentVehicle: VehicleEligibilitySummary | null;
+  vehicleDocuments: DocumentEligibilityItem[];
+  canSubmitOnboarding: boolean;
+  submissionBlockers: string[];
+  canApproveVehicle: boolean;
+  vehicleApprovalBlockers: string[];
+  canApproveDriverOnboarding: boolean;
+  approvalBlockers: string[];
+  dispatchEligible: boolean;
+  dispatchBlockers: string[];
+};
+
 export type DriverVehicleSummary = {
   id: string;
   registrationNumber: string;
@@ -17,6 +78,7 @@ export type DriverVehicleSummary = {
 
 export type DriverVehicleDetail = DriverVehicleSummary & {
   createdAt: string;
+  rejectionReason?: string | null;
 };
 
 export type DriverSummary = {
@@ -26,6 +88,9 @@ export type DriverSummary = {
   city?: string | null;
   state?: string | null;
   country?: string | null;
+  onboardingStatus: DriverOnboardingStatus;
+  onboardingSubmittedAt?: string | null;
+  rejectionReason?: string | null;
   verifiedAt?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -34,20 +99,37 @@ export type DriverSummary = {
   vehicles: DriverVehicleSummary[];
 };
 
+export type DriverVerificationHistoryItem = {
+  id: string;
+  decision: DriverVerificationDecision;
+  reason?: string | null;
+  createdAt: string;
+  actor: { id: string; email: string; role: string };
+};
+
+export type DriverDocumentItem = {
+  id: string;
+  documentType: string;
+  status: string;
+  expiresAt?: string | null;
+  submittedAt: string;
+  rejectionReason?: string | null;
+  vehicleId?: string | null;
+};
+
 export type DriverDetail = Omit<DriverSummary, 'vehicles'> & {
+  profilePhotoRef?: string | null;
   address?: string | null;
   postalCode?: string | null;
   drivingExperienceYears?: number | null;
   languages: string[];
+  emergencyContactName?: string | null;
+  emergencyContactPhone?: string | null;
   vehicles: DriverVehicleDetail[];
-  documents: Array<{
-    id: string;
-    documentType: string;
-    status: string;
-    expiresAt?: string | null;
-    submittedAt: string;
-    vehicleId?: string | null;
-  }>;
+  documents: DriverDocumentItem[];
+  vehicleDocuments?: DriverDocumentItem[];
+  verificationHistory?: DriverVerificationHistoryItem[];
+  eligibility?: DriverEligibilityReport;
   activity: Array<{
     id: string;
     action: string;
@@ -94,11 +176,18 @@ export type VehicleSummary = {
     reviewedAt: string;
     reviewer: { id: string; email: string };
   }>;
+  eligibility?: VehicleEligibilityReport;
+};
+
+export type DocumentDriverSummary = {
+  id: string;
+  name: string;
+  user: { id: string; email: string; status?: UserStatus };
 };
 
 export type DocumentSummary = {
   id: string;
-  driverProfileId: string;
+  driverProfileId: string | null;
   vehicleId?: string | null;
   documentType: string;
   status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'EXPIRED' | 'REPLACED';
@@ -111,15 +200,12 @@ export type DocumentSummary = {
   replacesDocumentId?: string | null;
   createdAt: string;
   updatedAt: string;
-  driverProfile: {
-    id: string;
-    name: string;
-    user: { id: string; email: string; status: UserStatus };
-  };
+  driverProfile: DocumentDriverSummary | null;
   vehicle?: {
     id: string;
     registrationNumber: string;
     status: string;
+    driver?: DocumentDriverSummary | null;
   } | null;
   reviews?: Array<{
     decision: 'APPROVED' | 'REJECTED';

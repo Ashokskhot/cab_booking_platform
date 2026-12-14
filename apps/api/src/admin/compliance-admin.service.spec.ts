@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ComplianceService } from '../compliance/compliance.service.js';
+import type { OnboardingEligibilityService } from '../profiles/onboarding-eligibility.service.js';
 import { ComplianceAdminService } from './compliance-admin.service.js';
 
 describe('ComplianceAdminService', () => {
@@ -18,6 +19,7 @@ describe('ComplianceAdminService', () => {
     vehicleReviewHistory: { create: asyncMock() },
     complianceDocumentReview: { create: asyncMock() },
     adminAuditLog: { create: asyncMock() },
+    $queryRaw: asyncMock(),
   };
   const prisma = {
     vehicle: {
@@ -38,10 +40,23 @@ describe('ComplianceAdminService', () => {
       (...args: unknown[]) => Promise<{ contents: Buffer; mimeType: string }>
     >(),
   };
+  const eligibility = {
+    evaluateVehicleById: asyncMock(),
+    evaluateDriverByProfileId: asyncMock(),
+  };
   let service: ComplianceAdminService;
 
   beforeEach(() => {
     jest.resetAllMocks();
+    tx.$queryRaw.mockResolvedValue([]);
+    eligibility.evaluateVehicleById.mockResolvedValue({
+      canApproveVehicle: true,
+      vehicleApprovalBlockers: [],
+    });
+    eligibility.evaluateDriverByProfileId.mockResolvedValue({
+      canApproveDriverOnboarding: true,
+      approvalBlockers: [],
+    });
     prisma.$transaction.mockImplementation(async (operation: unknown) => {
       if (typeof operation === 'function') return operation(tx);
       if (Array.isArray(operation)) return Promise.all(operation);
@@ -50,12 +65,14 @@ describe('ComplianceAdminService', () => {
     service = new ComplianceAdminService(
       prisma as unknown as PrismaService,
       compliance as unknown as ComplianceService,
+      eligibility as unknown as OnboardingEligibilityService,
     );
   });
 
   it('approves a pending vehicle and persists reviewer, history and audit', async () => {
     tx.vehicle.findUnique.mockResolvedValue({
       id: 'vehicle-1',
+      driverProfileId: 'driver-1',
       driver: { userId: 'driver-user-1' },
     });
     tx.vehicle.updateMany.mockResolvedValue({ count: 1 });
@@ -176,12 +193,30 @@ describe('ComplianceAdminService', () => {
   it('rejects invalid vehicle state transitions', async () => {
     tx.vehicle.findUnique.mockResolvedValue({
       id: 'vehicle-1',
+      driverProfileId: 'driver-1',
       driver: { userId: 'driver-user-1' },
     });
     tx.vehicle.updateMany.mockResolvedValue({ count: 0 });
     await expect(
       service.approveVehicle('vehicle-1', 'admin-1'),
     ).rejects.toThrow(ConflictException);
+  });
+
+  it('blocks vehicle approval when mandatory vehicle documents are missing or unapproved', async () => {
+    tx.vehicle.findUnique.mockResolvedValue({
+      id: 'vehicle-1',
+      driverProfileId: 'driver-1',
+      driver: { userId: 'driver-user-1' },
+    });
+    eligibility.evaluateVehicleById.mockResolvedValue({
+      canApproveVehicle: false,
+      vehicleApprovalBlockers: ['Vehicle insurance has not been uploaded'],
+    });
+
+    await expect(
+      service.approveVehicle('vehicle-1', 'admin-1'),
+    ).rejects.toThrow('Vehicle insurance has not been uploaded');
+    expect(tx.vehicle.updateMany).not.toHaveBeenCalled();
   });
 
   it('approves a pending document and persists reviewer and audit', async () => {

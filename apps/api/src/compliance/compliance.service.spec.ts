@@ -245,4 +245,29 @@ describe('ComplianceService', () => {
       ),
     ).rejects.toThrow(NotFoundException);
   });
+
+  it('blocks reading a driver-profile document via the vehicle document content endpoint', async () => {
+    prisma.driverProfile.findUnique.mockResolvedValue({ id: 'driver-1' });
+    prisma.complianceDocument.findFirst.mockResolvedValue({
+      id: 'document-1',
+      driverProfileId: 'driver-1',
+      vehicleId: null,
+      documentType: 'IDENTITY_PROOF',
+      status: 'APPROVED',
+      storageKey: '11111111-1111-4111-8111-111111111111',
+      mimeType: 'application/pdf',
+      sizeBytes: 8,
+      expiresAt: null,
+      submittedAt: new Date(),
+      reviewedAt: new Date(),
+      rejectionReason: null,
+      replacesDocumentId: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    await expect(
+      service.readVehicleDocument('user-1', 'document-1'),
+    ).rejects.toThrow(NotFoundException);
+  });
 });

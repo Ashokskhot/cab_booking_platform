@@ -106,8 +106,8 @@ export function CompaniesPage() {
         description="Review registered travel companies, approval history, and account status."
         actions={<Button onClick={() => setCreateOpen(true)}>Add Company</Button>}
       />
-      <section className="overflow-hidden rounded-[18px] border border-[#e5eaf2] bg-white shadow-sm">
-        <div className="flex flex-wrap items-center gap-2.5 border-b border-slate-100 bg-white p-3.5 sm:p-[18px]">
+      <section className="overflow-hidden rounded-md border border-border bg-card shadow-none">
+        <div className="flex flex-wrap items-center gap-2.5 border-b border-border bg-card p-3 sm:p-4">
           <SearchField
             value={search}
             onChange={(value) => { setSearch(value); setPage(1); }}
@@ -165,8 +165,8 @@ export function CompaniesPage() {
                   <TableRow key={company.id}>
                     <TableCell>
                       <div className="grid gap-1">
-                        <strong className="text-[11px] font-bold text-[#263958]">{company.displayName || company.name}</strong>
-                        <span className="text-[10px] text-slate-500">{company.registrationNumber || 'Registration not provided'}</span>
+                        <strong className="text-[11px] font-bold text-foreground">{company.displayName || company.name}</strong>
+                        <span className="text-[10px] text-muted-foreground">{company.registrationNumber || 'Registration not provided'}</span>
                       </div>
                     </TableCell>
                     <TableCell>{company.contactPerson || 'Not provided'}</TableCell>

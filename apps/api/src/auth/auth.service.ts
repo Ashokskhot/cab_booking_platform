@@ -191,6 +191,7 @@ export class AuthService {
               create: {
                 name: dto.name.trim(),
                 phone: dto.phone.trim(),
+                onboardingStatus: 'PENDING_SUBMISSION',
               },
             },
           },
@@ -255,19 +256,27 @@ export class AuthService {
     if (!passwordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
+    if (user.status === 'SUSPENDED') {
+      throw new UnauthorizedException('Invalid credentials');
+    }
     if (
       adminWebOnly &&
       (user.role !== 'SUPER_ADMIN' || user.status !== 'ACTIVE')
     ) {
       throw new UnauthorizedException('Invalid credentials');
     }
-    if (user.status === 'REJECTED' || user.status === 'SUSPENDED') {
+    if (user.role === 'SUPER_ADMIN' && user.status !== 'ACTIVE') {
       throw new UnauthorizedException('Invalid credentials');
     }
-    if (user.role === 'TRAVEL_COMPANY' && user.status === 'PENDING_APPROVAL') {
+    if (user.role === 'TRAVEL_COMPANY' && user.status !== 'ACTIVE') {
       throw new UnauthorizedException('Invalid credentials');
     }
-    if (user.role === 'DRIVER' && user.status === 'PENDING_VERIFICATION') {
+    if (
+      user.role === 'DRIVER' &&
+      user.status !== 'ACTIVE' &&
+      user.status !== 'PENDING_VERIFICATION' &&
+      user.status !== 'REJECTED'
+    ) {
       throw new UnauthorizedException('Invalid credentials');
     }
     return user;
@@ -372,12 +381,13 @@ export class AuthService {
       }
 
       const accountUnavailable =
-        user.status === 'REJECTED' ||
         user.status === 'SUSPENDED' ||
-        (user.role === 'TRAVEL_COMPANY' &&
-          user.status === 'PENDING_APPROVAL') ||
+        (user.role === 'SUPER_ADMIN' && user.status !== 'ACTIVE') ||
+        (user.role === 'TRAVEL_COMPANY' && user.status !== 'ACTIVE') ||
         (user.role === 'DRIVER' &&
-          user.status === 'PENDING_VERIFICATION');
+          user.status !== 'ACTIVE' &&
+          user.status !== 'PENDING_VERIFICATION' &&
+          user.status !== 'REJECTED');
 
       if (accountUnavailable) {
         await tx.refreshToken.updateMany({

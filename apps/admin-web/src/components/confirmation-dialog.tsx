@@ -6,6 +6,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogBody,
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -44,18 +45,20 @@ export function ConfirmationDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        {requireReason && (
-          <div className="grid gap-2">
-            <label className="text-xs font-semibold text-foreground" htmlFor="confirmation-reason">{reasonLabel}</label>
-            <Input
-              id="confirmation-reason"
-              value={reason}
-              maxLength={1000}
-              onChange={(event) => setReason(event.target.value)}
-              placeholder="Enter a reason"
-            />
-          </div>
-        )}
+        <DialogBody>
+          {requireReason && (
+            <div className="grid gap-2">
+              <label className="text-xs font-semibold text-foreground" htmlFor="confirmation-reason">{reasonLabel}</label>
+              <Input
+                id="confirmation-reason"
+                value={reason}
+                maxLength={1000}
+                onChange={(event) => setReason(event.target.value)}
+                placeholder="Enter a reason"
+              />
+            </div>
+          )}
+        </DialogBody>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel

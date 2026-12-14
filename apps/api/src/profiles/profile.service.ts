@@ -4,13 +4,18 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { Prisma } from '../generated/prisma/client.js';
+import { DriverVerificationDecision } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { UpdateCompanyProfileDto } from './dto/update-company-profile.dto.js';
 import type { UpdateDriverProfileDto } from './dto/update-driver-profile.dto.js';
+import { OnboardingEligibilityService } from './onboarding-eligibility.service.js';
 
 @Injectable()
 export class ProfileService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly eligibility?: OnboardingEligibilityService,
+  ) {}
 
   async getCompanyProfile(userId: string) {
     const company = await this.prisma.company.findUnique({
@@ -123,6 +128,148 @@ export class ProfileService {
     return this.driverView(profile);
   }
 
+  async getDriverOnboarding(userId: string) {
+    const profile = await this.prisma.driverProfile.findUnique({
+      where: { userId },
+      select: {
+        id: true,
+        onboardingStatus: true,
+        onboardingSubmittedAt: true,
+        rejectionReason: true,
+        verifiedAt: true,
+        user: {
+          select: {
+            status: true,
+          },
+        },
+        verificationHistory: {
+          select: {
+            id: true,
+            decision: true,
+            reason: true,
+            createdAt: true,
+            actor: {
+              select: {
+                id: true,
+                role: true,
+              },
+            },
+          },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+
+    if (!profile) {
+      throw new NotFoundException('Driver profile not found');
+    }
+
+    const eligibility = await this.requireEligibility().evaluateDriverByProfileId(
+      profile.id,
+    );
+
+    return {
+      driverProfileId: profile.id,
+      accountStatus: profile.user.status,
+      onboardingStatus: profile.onboardingStatus,
+      onboardingSubmittedAt: profile.onboardingSubmittedAt,
+      rejectionReason: profile.rejectionReason,
+      verifiedAt: profile.verifiedAt,
+      verificationHistory: profile.verificationHistory,
+      eligibility,
+    };
+  }
+
+  async submitDriverOnboarding(userId: string) {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`
+        SELECT "id" FROM "driver_profiles"
+        WHERE "user_id" = ${userId}::uuid
+        FOR UPDATE
+      `;
+
+      const profile = await tx.driverProfile.findUnique({
+        where: { userId },
+        select: {
+          id: true,
+          userId: true,
+          onboardingStatus: true,
+          user: {
+            select: {
+              status: true,
+            },
+          },
+        },
+      });
+
+      if (!profile) {
+        throw new NotFoundException('Driver profile not found');
+      }
+
+      if (profile.user.status === 'SUSPENDED') {
+        throw new ConflictException('Suspended accounts cannot submit onboarding');
+      }
+
+      if (
+        profile.onboardingStatus !== 'PENDING_SUBMISSION' &&
+        profile.onboardingStatus !== 'REJECTED'
+      ) {
+        throw new ConflictException(
+          'Driver onboarding can only be submitted when pending submission or rejected',
+        );
+      }
+
+      const report = await this.requireEligibility().evaluateDriverByProfileId(
+        profile.id,
+        tx,
+      );
+
+      if (!report.canSubmitOnboarding) {
+        throw new ConflictException(report.submissionBlockers.join('; '));
+      }
+
+      const decision =
+        profile.onboardingStatus === 'REJECTED'
+          ? DriverVerificationDecision.RESUBMITTED
+          : DriverVerificationDecision.SUBMITTED;
+
+      await tx.driverProfile.update({
+        where: { id: profile.id },
+        data: {
+          onboardingStatus: 'PENDING_REVIEW',
+          onboardingSubmittedAt: new Date(),
+          rejectionReason: null,
+        },
+      });
+
+      if (profile.user.status === 'REJECTED') {
+        await tx.user.update({
+          where: { id: profile.userId },
+          data: { status: 'PENDING_VERIFICATION' },
+        });
+      }
+
+      await tx.driverVerificationHistory.create({
+        data: {
+          driverProfileId: profile.id,
+          actorUserId: userId,
+          decision,
+          reason: null,
+        },
+      });
+    });
+
+    return this.getDriverOnboarding(userId);
+  }
+
+  private requireEligibility(): OnboardingEligibilityService {
+    if (!this.eligibility) {
+      throw new Error('OnboardingEligibilityService is not configured');
+    }
+
+    return this.eligibility;
+  }
+
   private companyView(company: {
     id: string;
     name: string;
@@ -175,6 +322,9 @@ export class ProfileService {
     languages: string[];
     emergencyContactName: string | null;
     emergencyContactPhone: string | null;
+    onboardingStatus: string;
+    onboardingSubmittedAt: Date | null;
+    rejectionReason: string | null;
     verifiedAt: Date | null;
     createdAt: Date;
     updatedAt: Date;
@@ -193,6 +343,9 @@ export class ProfileService {
       languages: profile.languages,
       emergencyContactName: profile.emergencyContactName,
       emergencyContactPhone: profile.emergencyContactPhone,
+      onboardingStatus: profile.onboardingStatus,
+      onboardingSubmittedAt: profile.onboardingSubmittedAt,
+      rejectionReason: profile.rejectionReason,
       isVerified: profile.verifiedAt !== null,
       verifiedAt: profile.verifiedAt,
       createdAt: profile.createdAt,
