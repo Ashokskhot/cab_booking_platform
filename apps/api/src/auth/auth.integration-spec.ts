@@ -8,10 +8,18 @@ import {
 } from '@jest/globals';
 
 import { createHash, randomUUID } from 'node:crypto';
-import { UnauthorizedException } from '@nestjs/common';
+import {
+  UnauthorizedException,
+  ValidationPipe,
+  type INestApplication,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+import { Test } from '@nestjs/testing';
 
+import { AppModule } from '../app.module.js';
+import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter.js';
+import { ResponseInterceptor } from '../common/interceptors/response.interceptor.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthService } from './auth.service.js';
 
@@ -336,5 +344,248 @@ describe('AuthService Integration Tests', () => {
     });
 
     expect(activeFamilyB).toBe(1);
+  });
+});
+
+describe('AuthController POST /api/v1/auth/logout HTTP Integration', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let baseUrl: string;
+  const password = 'Http-Logout-Password-123!';
+
+  async function requestJson(
+    path: string,
+    options: {
+      method?: string;
+      body?: Record<string, unknown>;
+      accessToken?: string;
+    } = {},
+  ) {
+    const headers: Record<string, string> = {};
+    if (options.body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+    }
+    if (options.accessToken) {
+      headers.Authorization = `Bearer ${options.accessToken}`;
+    }
+
+    const response = await fetch(`${baseUrl}/api/v1${path}`, {
+      method: options.method ?? 'POST',
+      headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    });
+
+    return {
+      status: response.status,
+      body: (await response.json()) as {
+        success?: boolean;
+        data?: {
+          accessToken?: string;
+          refreshToken?: string;
+          message?: string;
+          user?: { id: string; email: string; role: string; status: string };
+        };
+      },
+    };
+  }
+
+  async function registerAndLoginDriver(
+    status: 'ACTIVE' | 'PENDING_VERIFICATION' | 'REJECTED' = 'ACTIVE',
+  ) {
+    const email = `driver-${randomUUID()}@logout-http.test`;
+    const register = await requestJson('/auth/register/driver', {
+      body: {
+        name: 'Logout Test Driver',
+        email,
+        password,
+        phone: '9999999999',
+      },
+    });
+    expect(register.status).toBe(201);
+
+    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+    if (status !== 'PENDING_VERIFICATION') {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { status },
+      });
+    }
+
+    const login = await requestJson('/auth/login', {
+      body: { email, password },
+    });
+    expect(login.status).toBe(201);
+
+    return {
+      userId: user.id,
+      email,
+      accessToken: login.body.data!.accessToken!,
+      refreshToken: login.body.data!.refreshToken!,
+    };
+  }
+
+  beforeAll(async () => {
+    if (!process.env.DATABASE_URL) {
+      throw new Error('DATABASE_URL is required');
+    }
+
+    const databaseName = new URL(process.env.DATABASE_URL)
+      .pathname
+      .replace(/^\//, '');
+    if (databaseName !== 'cab_booking_test') {
+      throw new Error(
+        `Unsafe integration test database: ${databaseName}`,
+      );
+    }
+
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+
+    app = moduleRef.createNestApplication();
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+        transformOptions: { enableImplicitConversion: true },
+      }),
+    );
+    app.useGlobalInterceptors(new ResponseInterceptor());
+    app.useGlobalFilters(new AllExceptionsFilter());
+    app.setGlobalPrefix('api/v1');
+
+    await app.listen(0, '127.0.0.1');
+    const address = app.getHttpServer().address();
+    if (!address || typeof address === 'string') {
+      throw new Error('Could not determine HTTP server address');
+    }
+    baseUrl = `http://127.0.0.1:${address.port}`;
+    prisma = moduleRef.get(PrismaService);
+  });
+
+  beforeEach(async () => {
+    await prisma.adminAuditLog.deleteMany();
+    await prisma.companyApproval.deleteMany();
+    await prisma.complianceDocumentReview.deleteMany();
+    await prisma.vehicleReviewHistory.deleteMany();
+    await prisma.complianceDocument.deleteMany();
+    await prisma.vehicle.deleteMany();
+    await prisma.refreshToken.deleteMany();
+    await prisma.company.deleteMany();
+    await prisma.driverVerificationHistory.deleteMany();
+    await prisma.driverProfile.deleteMany();
+    await prisma.user.deleteMany();
+  });
+
+  afterAll(async () => {
+    if (app) {
+      await app.close();
+    }
+  });
+
+  it('revokes only the authenticated user sessions and preserves other users active sessions', async () => {
+    const driverA = await registerAndLoginDriver('ACTIVE');
+    const driverB = await registerAndLoginDriver('ACTIVE');
+
+    const logoutA = await requestJson('/auth/logout', {
+      accessToken: driverA.accessToken,
+    });
+    expect(logoutA.status).toBe(201);
+    expect(logoutA.body.success).toBe(true);
+    expect(logoutA.body.data).toEqual({ message: 'Logged out successfully' });
+
+    const driverAActiveCount = await prisma.refreshToken.count({
+      where: { userId: driverA.userId, revokedAt: null },
+    });
+    const driverBActiveCount = await prisma.refreshToken.count({
+      where: { userId: driverB.userId, revokedAt: null },
+    });
+
+    expect(driverAActiveCount).toBe(0);
+    expect(driverBActiveCount).toBe(1);
+
+    const refreshA = await requestJson('/auth/refresh', {
+      body: { refreshToken: driverA.refreshToken },
+    });
+    expect(refreshA.status).toBe(401);
+
+    const refreshB = await requestJson('/auth/refresh', {
+      body: { refreshToken: driverB.refreshToken },
+    });
+    expect(refreshB.status).toBe(201);
+  });
+
+  it('revokes all active device sessions for the same driver on a single logout call', async () => {
+    const device1 = await registerAndLoginDriver('ACTIVE');
+    const device2Login = await requestJson('/auth/login', {
+      body: { email: device1.email, password },
+    });
+    expect(device2Login.status).toBe(201);
+
+    const activeBefore = await prisma.refreshToken.count({
+      where: { userId: device1.userId, revokedAt: null },
+    });
+    expect(activeBefore).toBe(2);
+
+    const logout = await requestJson('/auth/logout', {
+      accessToken: device1.accessToken,
+    });
+    expect(logout.status).toBe(201);
+
+    const activeAfter = await prisma.refreshToken.count({
+      where: { userId: device1.userId, revokedAt: null },
+    });
+    expect(activeAfter).toBe(0);
+
+    const device2Refresh = await requestJson('/auth/refresh', {
+      body: { refreshToken: device2Login.body.data!.refreshToken! },
+    });
+    expect(device2Refresh.status).toBe(401);
+  });
+
+  it('rejects unauthenticated logout calls without modifying existing refresh tokens', async () => {
+    const driver = await registerAndLoginDriver('ACTIVE');
+
+    const unauthenticatedLogout = await requestJson('/auth/logout');
+    expect(unauthenticatedLogout.status).toBe(401);
+
+    const invalidBearerLogout = await requestJson('/auth/logout', {
+      accessToken: 'invalid.jwt.token',
+    });
+    expect(invalidBearerLogout.status).toBe(401);
+
+    const activeAfter = await prisma.refreshToken.count({
+      where: { userId: driver.userId, revokedAt: null },
+    });
+    expect(activeAfter).toBe(1);
+  });
+
+  it('allows PENDING_VERIFICATION drivers to log out and revokes their sessions', async () => {
+    const pendingDriver = await registerAndLoginDriver('PENDING_VERIFICATION');
+
+    const logout = await requestJson('/auth/logout', {
+      accessToken: pendingDriver.accessToken,
+    });
+    expect(logout.status).toBe(201);
+
+    const activeAfter = await prisma.refreshToken.count({
+      where: { userId: pendingDriver.userId, revokedAt: null },
+    });
+    expect(activeAfter).toBe(0);
+  });
+
+  it('allows REJECTED drivers to log out and revokes their sessions', async () => {
+    const rejectedDriver = await registerAndLoginDriver('REJECTED');
+
+    const logout = await requestJson('/auth/logout', {
+      accessToken: rejectedDriver.accessToken,
+    });
+    expect(logout.status).toBe(201);
+
+    const activeAfter = await prisma.refreshToken.count({
+      where: { userId: rejectedDriver.userId, revokedAt: null },
+    });
+    expect(activeAfter).toBe(0);
   });
 });

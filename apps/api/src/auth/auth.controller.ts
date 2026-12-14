@@ -4,7 +4,6 @@ import {
   Body,
   Get,
   UseGuards,
-  Request,
   Req,
   Res,
   ForbiddenException,
@@ -118,9 +117,12 @@ export class AuthController {
   @ApiOperation({ summary: 'User logout' })
   @ApiResponse({ status: 200, description: 'Logout successful' })
   @ApiResponse({ status: 401, description: 'Unauthenticated' })
-  logout(@Request() req: { user?: { sub: string } }) {
-    const userId = req.user?.sub;
-    return this.authService.logout(userId as string);
+  logout(@CurrentUser() user: AuthenticatedUser | undefined) {
+    if (typeof user?.id !== 'string' || user.id.trim().length === 0) {
+      throw new UnauthorizedException('Unauthenticated');
+    }
+
+    return this.authService.logout(user.id);
   }
 
   @Post('web/logout')
