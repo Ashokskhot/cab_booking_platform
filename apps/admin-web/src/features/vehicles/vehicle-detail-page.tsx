@@ -142,10 +142,21 @@ export function VehicleDetailPage() {
               )}
             </CardContent>
           </Card>
+          {query.data.eligibility && !query.data.eligibility.canApproveVehicle && (
+            <StateMessage
+              title="Vehicle approval prerequisites remaining"
+              description={query.data.eligibility.vehicleApprovalBlockers.join(' • ')}
+            />
+          )}
           {query.data.status === 'CURRENT' && query.data.verificationStatus === 'PENDING' && (
             <div className="my-4 flex justify-end gap-2">
               <Button variant="outline" onClick={() => setAction('reject')}>Reject</Button>
-              <Button onClick={() => setAction('approve')}>Approve vehicle</Button>
+              <Button
+                disabled={query.data.eligibility ? !query.data.eligibility.canApproveVehicle : false}
+                onClick={() => setAction('approve')}
+              >
+                Approve vehicle
+              </Button>
             </div>
           )}
         </>

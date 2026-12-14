@@ -118,6 +118,20 @@ enum VehicleReviewDecision {
   REJECTED
 }
 
+enum DriverOnboardingStatus {
+  PENDING_SUBMISSION
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum DriverVerificationDecision {
+  SUBMITTED
+  RESUBMITTED
+  APPROVED
+  REJECTED
+}
+
 // ==== MODELS ====
 
 model User {
@@ -133,6 +147,7 @@ model User {
   company          Company?          @relation("UserCompany")
   driverProfile    DriverProfile?    @relation("UserDriver")
   driverProfilesVerified DriverProfile[] @relation("DriverProfileVerifiedBy")
+  driverVerificationHistory DriverVerificationHistory[] @relation("DriverVerificationActor")
   vehiclesVerified      Vehicle[]        @relation("VehiclesVerifiedBy")
   vehicleReviewHistory  VehicleReviewHistory[] @relation("VehicleReviewsBy")
   documentsReviewed     ComplianceDocument[]       @relation("ComplianceDocumentsReviewedBy")
@@ -187,6 +202,9 @@ model DriverProfile {
   languages   String[] @default([])
   emergencyContactName  String? @map("emergency_contact_name") @db.VarChar(150)
   emergencyContactPhone String? @map("emergency_contact_phone") @db.VarChar(20)
+  onboardingStatus      DriverOnboardingStatus @default(PENDING_SUBMISSION) @map("onboarding_status")
+  onboardingSubmittedAt DateTime?              @map("onboarding_submitted_at")
+  rejectionReason       String?                @map("rejection_reason") @db.Text
   verifiedAt     DateTime?   @map("verified_at")
   verifiedByUserId String?   @map("verified_by_user_id") @db.Uuid
   createdAt    DateTime   @default(now()) @map("created_at")
@@ -197,8 +215,26 @@ model DriverProfile {
   verifiedBy User?      @relation("DriverProfileVerifiedBy", fields: [verifiedByUserId], references: [id], onDelete: Restrict)
   vehicles   Vehicle[]
   documents  ComplianceDocument[] @relation("DriverComplianceDocuments")
+  verificationHistory DriverVerificationHistory[]
 
+  @@index([onboardingStatus])
   @@map("driver_profiles")
+}
+
+model DriverVerificationHistory {
+  id              String                     @id @default(uuid()) @db.Uuid
+  driverProfileId String                     @map("driver_profile_id") @db.Uuid
+  actorUserId     String                     @map("actor_user_id") @db.Uuid
+  decision        DriverVerificationDecision
+  reason          String?                    @db.Text
+  createdAt       DateTime                   @default(now()) @map("created_at")
+
+  driverProfile DriverProfile @relation(fields: [driverProfileId], references: [id], onDelete: Restrict)
+  actor         User          @relation("DriverVerificationActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([driverProfileId, createdAt])
+  @@index([actorUserId])
+  @@map("driver_verification_history")
 }
 
 model CompanyApproval {

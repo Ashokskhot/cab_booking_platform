@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -8,9 +9,11 @@ import { Prisma } from '../generated/prisma/client.js';
 import {
   AdminAuditAction,
   AdminAuditTargetEntity,
+  DriverVerificationDecision,
   UserStatus,
 } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { OnboardingEligibilityService } from '../profiles/onboarding-eligibility.service.js';
 import type { AdminCompaniesQueryDto } from './dto/admin-companies-query.dto.js';
 import type { AdminUsersQueryDto } from './dto/admin-users-query.dto.js';
 
@@ -37,7 +40,10 @@ const ADMIN_USER_SELECT = {
 
 @Injectable()
 export class AdminService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly eligibility: OnboardingEligibilityService,
+  ) {}
 
   async listCompanies(query: AdminCompaniesQueryDto) {
     const page = query.page ?? 1;
@@ -341,20 +347,51 @@ export class AdminService {
   }
 
   /**
-   * Verify a driver.
+   * Verify and approve a driver onboarding submission.
    */
   async verifyDriver(
     driverProfileId: string,
     reviewerId: string,
   ) {
     return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`
+        SELECT "id" FROM "driver_profiles"
+        WHERE "id" = ${driverProfileId}::uuid
+        FOR UPDATE
+      `;
+
       const driver = await tx.driverProfile.findUnique({
         where: { id: driverProfileId },
-        select: { id: true, userId: true },
+        select: {
+          id: true,
+          userId: true,
+          onboardingStatus: true,
+          user: { select: { status: true } },
+        },
       });
 
       if (!driver) {
         throw new NotFoundException('Driver profile not found');
+      }
+
+      if (driver.user.status !== 'PENDING_VERIFICATION') {
+        throw new ConflictException(
+          'Driver is not awaiting verification or its status has changed',
+        );
+      }
+
+      if (driver.onboardingStatus !== 'PENDING_REVIEW') {
+        throw new ConflictException(
+          'Driver onboarding must be submitted for review before approval',
+        );
+      }
+
+      const report = await this.eligibility.evaluateDriverByProfileId(
+        driverProfileId,
+        tx,
+      );
+      if (!report.canApproveDriverOnboarding) {
+        throw new ConflictException(report.approvalBlockers.join('; '));
       }
 
       const result = await tx.user.updateMany({
@@ -375,8 +412,19 @@ export class AdminService {
       await tx.driverProfile.update({
         where: { id: driverProfileId },
         data: {
+          onboardingStatus: 'APPROVED',
+          rejectionReason: null,
           verifiedAt: new Date(),
           verifiedByUserId: reviewerId,
+        },
+      });
+
+      await tx.driverVerificationHistory.create({
+        data: {
+          driverProfileId,
+          actorUserId: reviewerId,
+          decision: DriverVerificationDecision.APPROVED,
+          reason: null,
         },
       });
 
@@ -404,7 +452,18 @@ export class AdminService {
     reviewerId: string,
     remarks: string,
   ) {
+    const trimmedRemarks = remarks.trim();
+    if (!trimmedRemarks) {
+      throw new BadRequestException('Rejection remarks are required');
+    }
+
     return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`
+        SELECT "id" FROM "driver_profiles"
+        WHERE "id" = ${driverProfileId}::uuid
+        FOR UPDATE
+      `;
+
       const driver = await tx.driverProfile.findUnique({
         where: { id: driverProfileId },
         select: { id: true, userId: true },
@@ -429,6 +488,25 @@ export class AdminService {
         );
       }
 
+      await tx.driverProfile.update({
+        where: { id: driverProfileId },
+        data: {
+          onboardingStatus: 'REJECTED',
+          rejectionReason: trimmedRemarks,
+          verifiedAt: null,
+          verifiedByUserId: null,
+        },
+      });
+
+      await tx.driverVerificationHistory.create({
+        data: {
+          driverProfileId,
+          actorUserId: reviewerId,
+          decision: DriverVerificationDecision.REJECTED,
+          reason: trimmedRemarks,
+        },
+      });
+
       await tx.adminAuditLog.create({
         data: {
           actorUserId: reviewerId,
@@ -436,7 +514,7 @@ export class AdminService {
           targetEntity: 'DRIVER_PROFILE',
           targetEntityId: driverProfileId,
           action: 'DRIVER_REJECTED',
-          details: remarks.trim(),
+          details: trimmedRemarks,
         },
       });
 

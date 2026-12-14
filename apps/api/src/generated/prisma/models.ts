@@ -11,6 +11,7 @@
 export type * from './models/User.js'
 export type * from './models/Company.js'
 export type * from './models/DriverProfile.js'
+export type * from './models/DriverVerificationHistory.js'
 export type * from './models/CompanyApproval.js'
 export type * from './models/RefreshToken.js'
 export type * from './models/AdminAuditLog.js'

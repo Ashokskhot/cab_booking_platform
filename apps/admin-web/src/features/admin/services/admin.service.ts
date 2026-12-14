@@ -39,6 +39,7 @@ export const adminService = {
     limit: number;
     accountStatus?: string;
     verificationStatus?: string;
+    onboardingStatus?: string;
     search?: string;
   }) {
     const response = await apiClient.get<ApiResponse<Paginated<DriverSummary>>>(

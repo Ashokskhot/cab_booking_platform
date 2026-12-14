@@ -10,6 +10,7 @@ import { StatusBadge } from '@/components/status-badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { adminService } from '@/features/admin/services/admin.service';
+import { getDocumentOwnerLabel } from '@/features/compliance/document-owner';
 import { CompanyCreateDialog } from '@/features/companies/company-create-dialog';
 import { DriverCreateDialog } from '@/features/drivers/driver-create-dialog';
 import type { AuditLog, CompanySummary } from '@/features/admin/types/admin.types';
@@ -292,7 +293,7 @@ export function DashboardPage() {
                   <span className="grid size-9 place-items-center rounded-md bg-accent text-accent-foreground"><FileCheck2 size={16} /></span>
                   <div className="min-w-0">
                     <strong className="text-[11px] font-bold text-foreground group-hover:text-primary">{document.documentType.replaceAll('_', ' ')}</strong>
-                    <p className="mb-0 mt-1 truncate text-[10px] text-muted-foreground">{document.driverProfile.name}</p>
+                    <p className="mb-0 mt-1 truncate text-[10px] text-muted-foreground">{getDocumentOwnerLabel(document)}</p>
                   </div>
                   <time className="whitespace-nowrap text-[10px] text-muted-foreground max-sm:hidden">{new Date(document.submittedAt).toLocaleDateString()}</time>
                 </Link>

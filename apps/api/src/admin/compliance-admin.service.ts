@@ -15,6 +15,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ComplianceService } from '../compliance/compliance.service.js';
 import { effectiveDocumentStatus } from '../compliance/document-status.js';
+import { OnboardingEligibilityService } from '../profiles/onboarding-eligibility.service.js';
 import type { AdminDriversQueryDto } from './dto/admin-drivers-query.dto.js';
 import type { AdminVehiclesQueryDto } from './dto/admin-vehicles-query.dto.js';
 import type { AdminDocumentsQueryDto } from './dto/admin-documents-query.dto.js';
@@ -148,6 +149,7 @@ export class ComplianceAdminService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly compliance: ComplianceService,
+    private readonly eligibility: OnboardingEligibilityService,
   ) {}
 
   async getCompanyProfile(companyId: string) {
@@ -174,6 +176,9 @@ export class ComplianceAdminService {
 
     if (query.accountStatus) {
       filters.push({ user: { is: { status: query.accountStatus } } });
+    }
+    if (query.onboardingStatus) {
+      filters.push({ onboardingStatus: query.onboardingStatus });
     }
     if (query.verificationStatus === 'PENDING') {
       filters.push({
@@ -220,6 +225,9 @@ export class ComplianceAdminService {
           city: true,
           state: true,
           country: true,
+          onboardingStatus: true,
+          onboardingSubmittedAt: true,
+          rejectionReason: true,
           verifiedAt: true,
           createdAt: true,
           updatedAt: true,
@@ -260,6 +268,7 @@ export class ComplianceAdminService {
         id: true,
         name: true,
         phone: true,
+        profilePhotoRef: true,
         address: true,
         city: true,
         state: true,
@@ -267,6 +276,11 @@ export class ComplianceAdminService {
         postalCode: true,
         drivingExperienceYears: true,
         languages: true,
+        emergencyContactName: true,
+        emergencyContactPhone: true,
+        onboardingStatus: true,
+        onboardingSubmittedAt: true,
+        rejectionReason: true,
         verifiedAt: true,
         createdAt: true,
         updatedAt: true,
@@ -282,18 +296,31 @@ export class ComplianceAdminService {
             createdAt: true,
             verificationStatus: true,
             status: true,
+            rejectionReason: true,
           },
         },
         documents: {
+          where: { vehicleId: null },
           select: {
             id: true,
             documentType: true,
             status: true,
             expiresAt: true,
             submittedAt: true,
+            rejectionReason: true,
             vehicleId: true,
           },
           orderBy: { submittedAt: 'desc' },
+        },
+        verificationHistory: {
+          select: {
+            id: true,
+            decision: true,
+            reason: true,
+            createdAt: true,
+            actor: { select: { id: true, email: true, role: true } },
+          },
+          orderBy: { createdAt: 'desc' },
         },
       },
     });
@@ -302,21 +329,43 @@ export class ComplianceAdminService {
       throw new NotFoundException('Driver profile not found');
     }
 
-    const activity = await this.prisma.adminAuditLog.findMany({
-      where: {
-        targetEntity: 'DRIVER_PROFILE',
-        targetEntityId: driver.id,
-      },
-      select: {
-        id: true,
-        action: true,
-        details: true,
-        createdAt: true,
-        actor: { select: { id: true, email: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-    });
+    const currentVehicle = driver.vehicles.find(
+      (vehicle) => vehicle.status === 'CURRENT',
+    );
+    const vehicleDocuments = currentVehicle
+      ? await this.prisma.complianceDocument.findMany({
+          where: { vehicleId: currentVehicle.id },
+          select: {
+            id: true,
+            documentType: true,
+            status: true,
+            expiresAt: true,
+            submittedAt: true,
+            rejectionReason: true,
+            vehicleId: true,
+          },
+          orderBy: { submittedAt: 'desc' },
+        })
+      : [];
+
+    const [activity, eligibility] = await Promise.all([
+      this.prisma.adminAuditLog.findMany({
+        where: {
+          targetEntity: 'DRIVER_PROFILE',
+          targetEntityId: driver.id,
+        },
+        select: {
+          id: true,
+          action: true,
+          details: true,
+          createdAt: true,
+          actor: { select: { id: true, email: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 50,
+      }),
+      this.eligibility.evaluateDriverByProfileId(driver.id),
+    ]);
 
     return {
       ...driver,
@@ -328,6 +377,14 @@ export class ComplianceAdminService {
           document.expiresAt,
         ),
       })),
+      vehicleDocuments: vehicleDocuments.map((document) => ({
+        ...document,
+        status: effectiveDocumentStatus(
+          document.status,
+          document.expiresAt,
+        ),
+      })),
+      eligibility,
       activity,
     };
   }
@@ -394,7 +451,12 @@ export class ComplianceAdminService {
       throw new NotFoundException('Vehicle not found');
     }
 
-    return this.vehicleView(vehicle);
+    const eligibility = await this.eligibility.evaluateVehicleById(vehicle.id);
+
+    return {
+      ...this.vehicleView(vehicle),
+      eligibility,
+    };
   }
 
   async approveVehicle(vehicleId: string, reviewerId: string) {
@@ -516,14 +578,39 @@ export class ComplianceAdminService {
     reason?: string,
   ) {
     await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`
+        SELECT "id" FROM "vehicles"
+        WHERE "id" = ${vehicleId}::uuid
+        FOR UPDATE
+      `;
+
       const vehicle = await tx.vehicle.findUnique({
         where: { id: vehicleId },
         select: {
           id: true,
+          driverProfileId: true,
           driver: { select: { userId: true } },
         },
       });
       if (!vehicle) throw new NotFoundException('Vehicle not found');
+
+      await tx.$queryRaw`
+        SELECT "id" FROM "driver_profiles"
+        WHERE "id" = ${vehicle.driverProfileId}::uuid
+        FOR UPDATE
+      `;
+
+      if (approved) {
+        const eligibility = await this.eligibility.evaluateVehicleById(
+          vehicleId,
+          tx,
+        );
+        if (!eligibility.canApproveVehicle) {
+          throw new ConflictException(
+            eligibility.vehicleApprovalBlockers.join('; '),
+          );
+        }
+      }
 
       const now = new Date();
       const result = await tx.vehicle.updateMany({

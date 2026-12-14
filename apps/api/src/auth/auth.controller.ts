@@ -18,6 +18,7 @@ import { RegisterCompanyDto } from './dto/register-company.dto.js';
 import { RegisterDriverDto } from './dto/register-driver.dto.js';
 import { RefreshTokenDto } from './dto/refresh-token.dto.js';
 import { CurrentUser } from './decorators/current-user.decorator.js';
+import { AllowOnboarding } from './decorators/allow-onboarding.decorator.js';
 import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import type { AuthenticatedUser } from './types/authenticated-user.type.js';
@@ -112,6 +113,7 @@ export class AuthController {
   }
 
   @Post('logout')
+  @AllowOnboarding()
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'User logout' })
   @ApiResponse({ status: 200, description: 'Logout successful' })
@@ -144,6 +146,7 @@ export class AuthController {
   }
 
   @Get('me')
+  @AllowOnboarding()
   @UseGuards(JwtAuthGuard)
   @ApiOperation({ summary: 'Get current user profile' })
   @ApiResponse({ status: 200, description: 'User profile retrieved successfully' })

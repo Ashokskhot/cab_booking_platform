@@ -12,6 +12,7 @@ import { useToast } from '@/components/toast-hooks';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { adminService } from '@/features/admin/services/admin.service';
+import { getDocumentDriver } from '@/features/compliance/document-owner';
 import { apiErrorMessage } from '@/lib/api-error';
 
 export function ComplianceDetailPage() {
@@ -79,15 +80,38 @@ export function ComplianceDetailPage() {
           <Skeleton className="mb-4 h-64 w-full" />
         ) : query.isError ? (
           <StateMessage kind="error" title="Document could not be loaded" description="The compliance document request failed." onRetry={() => void query.refetch()} />
-        ) : query.data ? (
+        ) : query.data ? (() => {
+          const ownerDriver = getDocumentDriver(query.data);
+          return (
           <>
             <Card className="mb-4 py-0">
               <CardContent className="p-5 sm:p-7">
                 <div className="mb-5 flex flex-col justify-between gap-4 border-b border-border pb-5 sm:flex-row sm:items-start">
                   <div>
-                    <p className="mb-1 text-[10px] font-extrabold tracking-[0.12em] text-primary uppercase">Compliance document</p>
+                    <p className="mb-1 text-[10px] font-extrabold tracking-[0.12em] text-primary uppercase">
+                      {query.data.vehicle ? 'Vehicle compliance document' : 'Driver compliance document'}
+                    </p>
                     <h2 className="m-0 text-xl font-extrabold tracking-tight text-foreground">{query.data.documentType.replaceAll('_', ' ')}</h2>
-                    <p className="mb-0 mt-1 text-xs text-muted-foreground">{query.data.driverProfile.name} · {query.data.driverProfile.user.email}</p>
+                    <p className="mb-0 mt-1 text-xs text-muted-foreground">
+                      {ownerDriver ? (
+                        <>
+                          <Link className="font-semibold text-primary hover:underline" to={`/drivers/${ownerDriver.id}`}>
+                            {ownerDriver.name}
+                          </Link>
+                          {` · ${ownerDriver.user.email}`}
+                        </>
+                      ) : (
+                        'Unknown driver'
+                      )}
+                      {query.data.vehicle ? (
+                        <>
+                          {' · Vehicle: '}
+                          <Link className="font-semibold text-primary hover:underline" to={`/vehicles/${query.data.vehicle.id}`}>
+                            {query.data.vehicle.registrationNumber}
+                          </Link>
+                        </>
+                      ) : null}
+                    </p>
                   </div>
                   <StatusBadge status={query.data.status} />
                 </div>
@@ -143,7 +167,8 @@ export function ComplianceDetailPage() {
               </div>
             )}
           </>
-        ) : null}
+          );
+        })() : null}
         <ConfirmationDialog
           open={action !== null}
           title={action === 'approve' ? 'Approve document' : 'Reject document'}

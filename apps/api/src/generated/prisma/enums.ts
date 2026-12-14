@@ -152,3 +152,23 @@ export const VehicleReviewDecision = {
 } as const
 
 export type VehicleReviewDecision = (typeof VehicleReviewDecision)[keyof typeof VehicleReviewDecision]
+
+
+export const DriverOnboardingStatus = {
+  PENDING_SUBMISSION: 'PENDING_SUBMISSION',
+  PENDING_REVIEW: 'PENDING_REVIEW',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type DriverOnboardingStatus = (typeof DriverOnboardingStatus)[keyof typeof DriverOnboardingStatus]
+
+
+export const DriverVerificationDecision = {
+  SUBMITTED: 'SUBMITTED',
+  RESUBMITTED: 'RESUBMITTED',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type DriverVerificationDecision = (typeof DriverVerificationDecision)[keyof typeof DriverVerificationDecision]

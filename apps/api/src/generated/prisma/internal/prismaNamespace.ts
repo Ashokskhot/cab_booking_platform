@@ -400,6 +400,7 @@ export const ModelName = {
   User: 'User',
   Company: 'Company',
   DriverProfile: 'DriverProfile',
+  DriverVerificationHistory: 'DriverVerificationHistory',
   CompanyApproval: 'CompanyApproval',
   RefreshToken: 'RefreshToken',
   AdminAuditLog: 'AdminAuditLog',
@@ -422,7 +423,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "company" | "driverProfile" | "companyApproval" | "refreshToken" | "adminAuditLog" | "vehicle" | "vehicleReviewHistory" | "complianceDocument" | "complianceDocumentReview"
+    modelProps: "user" | "company" | "driverProfile" | "driverVerificationHistory" | "companyApproval" | "refreshToken" | "adminAuditLog" | "vehicle" | "vehicleReviewHistory" | "complianceDocument" | "complianceDocumentReview"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -645,6 +646,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.DriverProfileCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.DriverProfileCountAggregateOutputType> | number
+        }
+      }
+    }
+    DriverVerificationHistory: {
+      payload: Prisma.$DriverVerificationHistoryPayload<ExtArgs>
+      fields: Prisma.DriverVerificationHistoryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DriverVerificationHistoryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DriverVerificationHistoryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DriverVerificationHistoryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DriverVerificationHistoryPayload>
+        }
+        findFirst: {
+          args: Prisma.DriverVerificationHistoryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DriverVerificationHistoryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DriverVerificationHistoryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DriverVerificationHistoryPayload>
+        }
+        findMany: {
+          args: Prisma.DriverVerificationHistoryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DriverVerificationHistoryPayload>[]
+        }
+        create: {
+          args: Prisma.DriverVerificationHistoryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DriverVerificationHistoryPayload>
+        }
+        createMany: {
+          args: Prisma.DriverVerificationHistoryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DriverVerificationHistoryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DriverVerificationHistoryPayload>[]
+        }
+        delete: {
+          args: Prisma.DriverVerificationHistoryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DriverVerificationHistoryPayload>
+        }
+        update: {
+          args: Prisma.DriverVerificationHistoryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DriverVerificationHistoryPayload>
+        }
+        deleteMany: {
+          args: Prisma.DriverVerificationHistoryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DriverVerificationHistoryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DriverVerificationHistoryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DriverVerificationHistoryPayload>[]
+        }
+        upsert: {
+          args: Prisma.DriverVerificationHistoryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DriverVerificationHistoryPayload>
+        }
+        aggregate: {
+          args: Prisma.DriverVerificationHistoryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDriverVerificationHistory>
+        }
+        groupBy: {
+          args: Prisma.DriverVerificationHistoryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DriverVerificationHistoryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DriverVerificationHistoryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DriverVerificationHistoryCountAggregateOutputType> | number
         }
       }
     }
@@ -1256,6 +1331,9 @@ export const DriverProfileScalarFieldEnum = {
   languages: 'languages',
   emergencyContactName: 'emergencyContactName',
   emergencyContactPhone: 'emergencyContactPhone',
+  onboardingStatus: 'onboardingStatus',
+  onboardingSubmittedAt: 'onboardingSubmittedAt',
+  rejectionReason: 'rejectionReason',
   verifiedAt: 'verifiedAt',
   verifiedByUserId: 'verifiedByUserId',
   createdAt: 'createdAt',
@@ -1263,6 +1341,18 @@ export const DriverProfileScalarFieldEnum = {
 } as const
 
 export type DriverProfileScalarFieldEnum = (typeof DriverProfileScalarFieldEnum)[keyof typeof DriverProfileScalarFieldEnum]
+
+
+export const DriverVerificationHistoryScalarFieldEnum = {
+  id: 'id',
+  driverProfileId: 'driverProfileId',
+  actorUserId: 'actorUserId',
+  decision: 'decision',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type DriverVerificationHistoryScalarFieldEnum = (typeof DriverVerificationHistoryScalarFieldEnum)[keyof typeof DriverVerificationHistoryScalarFieldEnum]
 
 
 export const CompanyApprovalScalarFieldEnum = {
@@ -1471,6 +1561,34 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'Int[]'
  */
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DriverOnboardingStatus'
+ */
+export type EnumDriverOnboardingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DriverOnboardingStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'DriverOnboardingStatus[]'
+ */
+export type ListEnumDriverOnboardingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DriverOnboardingStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DriverVerificationDecision'
+ */
+export type EnumDriverVerificationDecisionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DriverVerificationDecision'>
+    
+
+
+/**
+ * Reference to a field of type 'DriverVerificationDecision[]'
+ */
+export type ListEnumDriverVerificationDecisionFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DriverVerificationDecision[]'>
     
 
 
@@ -1795,6 +1913,7 @@ export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   company?: Prisma.CompanyOmit
   driverProfile?: Prisma.DriverProfileOmit
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryOmit
   companyApproval?: Prisma.CompanyApprovalOmit
   refreshToken?: Prisma.RefreshTokenOmit
   adminAuditLog?: Prisma.AdminAuditLogOmit

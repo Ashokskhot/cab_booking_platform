@@ -198,6 +198,7 @@ describe('Admin API integration', () => {
     await prisma.vehicle.deleteMany();
     await prisma.refreshToken.deleteMany();
     await prisma.company.deleteMany();
+    await prisma.driverVerificationHistory.deleteMany();
     await prisma.driverProfile.deleteMany();
     await prisma.user.deleteMany();
   }
@@ -387,36 +388,237 @@ describe('Admin API integration', () => {
     });
   });
 
-  describe('Driver verification and rejection', () => {
-    it('verifies a driver and records verification details', async () => {
-      const { user, driverProfile } = await createDriver();
+  describe('Driver onboarding, rejection, resubmission, and verification', () => {
+    it('enforces onboarding auth, bottom-up gating, rejection history, resubmission, and post-approval dispatch eligibility', async () => {
+      const email = `onboard-driver-${crypto.randomUUID()}@integration.test`;
+      const reg = await request('/auth/register/driver', {
+        method: 'POST',
+        body: {
+          name: 'Onboard Driver',
+          email,
+          password: TEST_PASSWORD,
+          phone: '9876543210',
+        },
+      });
+      expect(reg.status).toBe(201);
 
-      const result = await request(
-        `/admin/drivers/${driverProfile.id}/verify`,
+      const profileRecord = await prisma.driverProfile.findFirstOrThrow({
+        where: { user: { email } },
+      });
+
+      // Pending driver can log in for onboarding.
+      const pendingToken = await login(email);
+
+      // Pending driver cannot access non-onboarding endpoints.
+      const forbidden = await request('/companies/me/profile', {
+        token: pendingToken,
+      });
+      expect(forbidden.status).toBe(403);
+
+      // Admin cannot approve an incomplete/unsubmitted driver.
+      const prematureApprove = await request(
+        `/admin/drivers/${profileRecord.id}/verify`,
+        { method: 'POST', token: adminToken },
+      );
+      expect(prematureApprove.status).toBe(409);
+
+      // Driver completes mandatory profile fields (0 experience years allowed).
+      const profileUpdate = await request('/drivers/me/profile', {
+        method: 'PATCH',
+        token: pendingToken,
+        body: {
+          address: '100 Main Road',
+          city: 'Pune',
+          state: 'Maharashtra',
+          country: 'India',
+          postalCode: '411001',
+          drivingExperienceYears: 0,
+          emergencyContactName: 'Emergency Contact',
+          emergencyContactPhone: '9876543211',
+        },
+      });
+      expect(profileUpdate.status).toBe(200);
+
+      // Driver registers a vehicle.
+      const vehicleReg = await request('/drivers/me/vehicle', {
+        method: 'POST',
+        token: pendingToken,
+        body: {
+          registrationNumber: 'MH12ONB01',
+          vehicleType: 'SEDAN',
+          manufacturer: 'Toyota',
+          model: 'Etios',
+          manufacturingYear: 2022,
+          seatingCapacity: 4,
+          fuelType: 'DIESEL',
+          color: 'White',
+        },
+      });
+      expect(vehicleReg.status).toBe(201);
+      const vehicleId = vehicleReg.body.data?.id as string;
+
+      // Upload mandatory driver & vehicle documents.
+      const pdf = Buffer.from('%PDF-1.7\nonboarding document');
+      const dlUpload = await requestUpload('/drivers/me/documents', pendingToken, 'DRIVING_LICENCE', pdf, 'application/pdf', '2029-12-31');
+      const idUpload = await requestUpload('/drivers/me/documents', pendingToken, 'IDENTITY_PROOF', pdf);
+      const rcUpload = await requestUpload('/drivers/me/vehicle/documents', pendingToken, 'VEHICLE_REGISTRATION', pdf);
+      const insUpload = await requestUpload('/drivers/me/vehicle/documents', pendingToken, 'VEHICLE_INSURANCE', pdf, 'application/pdf', '2029-12-31');
+      const pucUpload = await requestUpload('/drivers/me/vehicle/documents', pendingToken, 'VEHICLE_PUC', pdf, 'application/pdf', '2029-12-31');
+      const fitUpload = await requestUpload('/drivers/me/vehicle/documents', pendingToken, 'VEHICLE_FITNESS', pdf, 'application/pdf', '2029-12-31');
+      const perUpload = await requestUpload('/drivers/me/vehicle/documents', pendingToken, 'VEHICLE_PERMIT', pdf, 'application/pdf', '2029-12-31');
+
+      const docIds = [dlUpload, idUpload, rcUpload, insUpload, pucUpload, fitUpload, perUpload].map((res) => {
+        expect(res.status).toBe(201);
+        return res.body.data?.id as string;
+      });
+
+      // Driver submits onboarding for admin review.
+      const submit = await request('/drivers/me/onboarding/submit', {
+        method: 'POST',
+        token: pendingToken,
+      });
+      expect(submit.status).toBe(201);
+      expect(submit.body.data).toMatchObject({
+        onboardingStatus: 'PENDING_REVIEW',
+      });
+
+      // Admin rejects driver onboarding with remarks.
+      const rejected = await request(
+        `/admin/drivers/${profileRecord.id}/reject`,
         {
           method: 'POST',
           token: adminToken,
+          body: { remarks: 'Address details need street number' },
         },
       );
+      expect(rejected.status).toBe(201);
 
-      expect(result.status).toBe(201);
+      // Rejected driver can still log in, inspect rejection reason, fix, and resubmit.
+      const rejectedToken = await login(email);
+      const rejectedOnboarding = await request('/drivers/me/onboarding', {
+        token: rejectedToken,
+      });
+      expect(rejectedOnboarding.status).toBe(200);
+      expect(rejectedOnboarding.body.data).toMatchObject({
+        accountStatus: 'REJECTED',
+        onboardingStatus: 'REJECTED',
+        rejectionReason: 'Address details need street number',
+      });
+
+      await request('/drivers/me/profile', {
+        method: 'PATCH',
+        token: rejectedToken,
+        body: { address: 'Plot 100, Main Road' },
+      });
+
+      const resubmitted = await request('/drivers/me/onboarding/submit', {
+        method: 'POST',
+        token: rejectedToken,
+      });
+      expect(resubmitted.status).toBe(201);
+      expect(resubmitted.body.data).toMatchObject({
+        accountStatus: 'PENDING_VERIFICATION',
+        onboardingStatus: 'PENDING_REVIEW',
+      });
+
+      // Bottom-up gating: vehicle approval blocked before docs approved.
+      const blockedVehicleApprove = await request(`/admin/vehicles/${vehicleId}/approve`, {
+        method: 'POST',
+        token: adminToken,
+      });
+      expect(blockedVehicleApprove.status).toBe(409);
+
+      // Bottom-up gating: driver approval blocked before vehicle & docs approved.
+      const blockedDriverApprove = await request(`/admin/drivers/${profileRecord.id}/verify`, {
+        method: 'POST',
+        token: adminToken,
+      });
+      expect(blockedDriverApprove.status).toBe(409);
+
+      // Approve all mandatory documents first.
+      for (const docId of docIds) {
+        const approveDoc = await request(`/admin/documents/${docId}/approve`, {
+          method: 'POST',
+          token: adminToken,
+        });
+        expect(approveDoc.status).toBe(201);
+      }
+
+      // Approve vehicle next.
+      const vehicleApproved = await request(`/admin/vehicles/${vehicleId}/approve`, {
+        method: 'POST',
+        token: adminToken,
+      });
+      expect(vehicleApproved.status).toBe(201);
+
+      // Now approve driver onboarding.
+      const driverApproved = await request(`/admin/drivers/${profileRecord.id}/verify`, {
+        method: 'POST',
+        token: adminToken,
+      });
+      expect(driverApproved.status).toBe(201);
 
       const updatedUser = await prisma.user.findUniqueOrThrow({
-        where: { id: user.id },
+        where: { id: profileRecord.userId },
       });
       const updatedProfile = await prisma.driverProfile.findUniqueOrThrow({
-        where: { id: driverProfile.id },
+        where: { id: profileRecord.id },
       });
 
       expect(updatedUser.status).toBe('ACTIVE');
+      expect(updatedProfile.onboardingStatus).toBe('APPROVED');
       expect(updatedProfile.verifiedAt).toBeInstanceOf(Date);
       expect(updatedProfile.verifiedByUserId).toBe(adminUserId);
 
-      await expect(
-        prisma.adminAuditLog.count({
-          where: { action: 'DRIVER_VERIFIED', targetUserId: user.id },
-        }),
-      ).resolves.toBe(1);
+      // Historical rejection record is preserved alongside SUBMITTED, RESUBMITTED, APPROVED.
+      const history = await prisma.driverVerificationHistory.findMany({
+        where: { driverProfileId: profileRecord.id },
+        orderBy: { createdAt: 'asc' },
+      });
+      expect(history.map((item) => item.decision)).toEqual([
+        'SUBMITTED',
+        'REJECTED',
+        'RESUBMITTED',
+        'APPROVED',
+      ]);
+      expect(history[1]?.reason).toBe('Address details need street number');
+
+      // Active approved driver is dispatchEligible.
+      const activeToken = await login(email);
+      const approvedOnboarding = await request('/drivers/me/onboarding', {
+        token: activeToken,
+      });
+      expect(approvedOnboarding.status).toBe(200);
+      expect(approvedOnboarding.body.data).toMatchObject({
+        onboardingStatus: 'APPROVED',
+        eligibility: { dispatchEligible: true },
+      });
+
+      // Replacing vehicle keeps user ACTIVE & onboardingStatus APPROVED, but sets dispatchEligible to false.
+      const replaced = await request('/drivers/me/vehicle/replace', {
+        method: 'POST',
+        token: activeToken,
+        body: {
+          registrationNumber: 'MH12ONB02',
+          vehicleType: 'SUV',
+          manufacturer: 'Toyota',
+          model: 'Innova',
+          manufacturingYear: 2023,
+          seatingCapacity: 6,
+          fuelType: 'DIESEL',
+          color: 'Silver',
+        },
+      });
+      expect(replaced.status).toBe(201);
+
+      const afterReplace = await request('/drivers/me/onboarding', {
+        token: activeToken,
+      });
+      expect(afterReplace.body.data).toMatchObject({
+        accountStatus: 'ACTIVE',
+        onboardingStatus: 'APPROVED',
+        eligibility: { dispatchEligible: false },
+      });
     });
 
     it('rejects a driver without setting verification details', async () => {
@@ -442,6 +644,8 @@ describe('Admin API integration', () => {
       });
 
       expect(updatedUser.status).toBe('REJECTED');
+      expect(updatedProfile.onboardingStatus).toBe('REJECTED');
+      expect(updatedProfile.rejectionReason).toBe('Verification failed');
       expect(updatedProfile.verifiedAt).toBeNull();
       expect(updatedProfile.verifiedByUserId).toBeNull();
 
@@ -566,6 +770,55 @@ describe('Admin API integration', () => {
     it('lets Super Admin review a vehicle and persists its review and audit history', async () => {
       const { user, driverProfile } = await createDriver('ACTIVE');
       const vehicle = await createVehicle(driverProfile.id, 'ADMIN-1234');
+      const future = new Date(Date.now() + 86_400_000 * 180);
+      await prisma.complianceDocument.createMany({
+        data: [
+          {
+            vehicleId: vehicle.id,
+            documentType: 'VEHICLE_REGISTRATION',
+            status: 'APPROVED',
+            storageKey: crypto.randomUUID(),
+            mimeType: 'application/pdf',
+            sizeBytes: 100,
+          },
+          {
+            vehicleId: vehicle.id,
+            documentType: 'VEHICLE_INSURANCE',
+            status: 'APPROVED',
+            storageKey: crypto.randomUUID(),
+            mimeType: 'application/pdf',
+            sizeBytes: 100,
+            expiresAt: future,
+          },
+          {
+            vehicleId: vehicle.id,
+            documentType: 'VEHICLE_PUC',
+            status: 'APPROVED',
+            storageKey: crypto.randomUUID(),
+            mimeType: 'application/pdf',
+            sizeBytes: 100,
+            expiresAt: future,
+          },
+          {
+            vehicleId: vehicle.id,
+            documentType: 'VEHICLE_FITNESS',
+            status: 'APPROVED',
+            storageKey: crypto.randomUUID(),
+            mimeType: 'application/pdf',
+            sizeBytes: 100,
+            expiresAt: future,
+          },
+          {
+            vehicleId: vehicle.id,
+            documentType: 'VEHICLE_PERMIT',
+            status: 'APPROVED',
+            storageKey: crypto.randomUUID(),
+            mimeType: 'application/pdf',
+            sizeBytes: 100,
+            expiresAt: future,
+          },
+        ],
+      });
       const result = await request(`/admin/vehicles/${vehicle.id}/approve`, {
         method: 'POST',
         token: adminToken,

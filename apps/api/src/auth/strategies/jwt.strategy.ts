@@ -39,16 +39,25 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('User not found');
     }
 
-    if (user.status === 'REJECTED' || user.status === 'SUSPENDED') {
-      throw new UnauthorizedException('Account is suspended or rejected');
+    if (user.status === 'SUSPENDED') {
+      throw new UnauthorizedException('Account is suspended');
     }
 
-    if (user.role === 'TRAVEL_COMPANY' && user.status === 'PENDING_APPROVAL') {
+    if (user.role === 'SUPER_ADMIN' && user.status !== 'ACTIVE') {
+      throw new UnauthorizedException('Account is unavailable');
+    }
+
+    if (user.role === 'TRAVEL_COMPANY' && user.status !== 'ACTIVE') {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    if (user.role === 'DRIVER' && user.status === 'PENDING_VERIFICATION') {
-      throw new UnauthorizedException('Invalid credentials');
+    if (
+      user.role === 'DRIVER' &&
+      user.status !== 'ACTIVE' &&
+      user.status !== 'PENDING_VERIFICATION' &&
+      user.status !== 'REJECTED'
+    ) {
+      throw new UnauthorizedException('Account is unavailable');
     }
 
     return {

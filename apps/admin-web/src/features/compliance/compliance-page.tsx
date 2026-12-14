@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Skeleton } from '@/components/ui/skeleton';
 import { adminService } from '@/features/admin/services/admin.service';
+import { getDocumentDriver } from '@/features/compliance/document-owner';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 
 export function CompliancePage() {
@@ -136,7 +137,7 @@ export function CompliancePage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Document</TableHead>
-                  <TableHead>Driver</TableHead>
+                  <TableHead>Owner / Driver</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Submitted</TableHead>
                   <TableHead>Expires</TableHead>
@@ -144,30 +145,38 @@ export function CompliancePage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {query.data.items.map((document) => (
-                  <TableRow key={document.id}>
-                    <TableCell>
-                      <div className="flex items-center gap-2.5">
-                        <span className="grid size-[30px] shrink-0 place-items-center rounded-[10px] bg-accent text-accent-foreground"><FileCheck2 size={15} aria-hidden="true" /></span>
-                        <strong className="text-[11px] font-bold text-foreground">{document.documentType.replaceAll('_', ' ')}</strong>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="grid gap-1">
-                        <strong className="text-[11px] font-bold text-foreground">{document.driverProfile.name}</strong>
-                        <span className="text-[10px] text-muted-foreground">{document.driverProfile.user.email}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell><StatusBadge status={document.status} /></TableCell>
-                    <TableCell>{new Date(document.submittedAt).toLocaleDateString()}</TableCell>
-                    <TableCell>{document.expiresAt ? new Date(document.expiresAt).toLocaleDateString() : 'No expiry'}</TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="outline" size="sm" asChild>
-                        <Link to={`/compliance/${document.id}`}>Review</Link>
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {query.data.items.map((document) => {
+                  const driver = getDocumentDriver(document);
+                  return (
+                    <TableRow key={document.id}>
+                      <TableCell>
+                        <div className="flex items-center gap-2.5">
+                          <span className="grid size-[30px] shrink-0 place-items-center rounded-[10px] bg-accent text-accent-foreground"><FileCheck2 size={15} aria-hidden="true" /></span>
+                          <div className="grid gap-0.5">
+                            <strong className="text-[11px] font-bold text-foreground">{document.documentType.replaceAll('_', ' ')}</strong>
+                            <span className="text-[10px] text-muted-foreground">
+                              {document.vehicle ? `Vehicle: ${document.vehicle.registrationNumber}` : 'Driver profile'}
+                            </span>
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="grid gap-1">
+                          <strong className="text-[11px] font-bold text-foreground">{driver?.name ?? 'Unknown driver'}</strong>
+                          <span className="text-[10px] text-muted-foreground">{driver?.user.email ?? '—'}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell><StatusBadge status={document.status} /></TableCell>
+                      <TableCell>{new Date(document.submittedAt).toLocaleDateString()}</TableCell>
+                      <TableCell>{document.expiresAt ? new Date(document.expiresAt).toLocaleDateString() : 'No expiry'}</TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="outline" size="sm" asChild>
+                          <Link to={`/compliance/${document.id}`}>Review</Link>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
             <Pagination

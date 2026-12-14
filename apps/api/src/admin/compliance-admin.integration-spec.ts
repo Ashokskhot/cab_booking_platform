@@ -95,6 +95,7 @@ describe('Super Admin compliance integration', () => {
     await prisma.vehicle.deleteMany();
     await prisma.refreshToken.deleteMany();
     await prisma.company.deleteMany();
+    await prisma.driverVerificationHistory.deleteMany();
     await prisma.driverProfile.deleteMany();
     await prisma.user.deleteMany();
 
@@ -157,6 +158,19 @@ describe('Super Admin compliance integration', () => {
       rejectionReason: 'Registration document is unclear',
     });
     await expect(prisma.vehicleReviewHistory.count({ where: { vehicleId: vehicle.id, reviewerUserId: adminId } })).resolves.toBe(1);
+
+    const driverVehicle = await request('/drivers/me/vehicle', await login(driver.email));
+    expect(driverVehicle.status).toBe(200);
+    expect(driverVehicle.body.data).toMatchObject({
+      verificationStatus: 'REJECTED',
+      rejectionReason: 'Registration document is unclear',
+      reviewHistory: [
+        expect.objectContaining({
+          decision: 'REJECTED',
+          reason: 'Registration document is unclear',
+        }),
+      ],
+    });
   });
 
   it('rejects expired document approval and persists rejection reason', async () => {
@@ -185,6 +199,30 @@ describe('Super Admin compliance integration', () => {
     expect(rejected.status).toBe(201);
     expect(rejected.body.data).toMatchObject({ status: 'REJECTED', rejectionReason: 'License already expired' });
     await expect(prisma.complianceDocumentReview.count({ where: { documentId: document.id, reviewerUserId: adminId } })).resolves.toBe(1);
+  });
+
+  it('rejects vehicle approval when mandatory vehicle documents are missing or unapproved', async () => {
+    const driver = await createUser('DRIVER');
+    const profile = await prisma.driverProfile.create({
+      data: { userId: driver.id, name: 'Driver', phone: '9876543210' },
+    });
+    const vehicle = await prisma.vehicle.create({
+      data: {
+        driverProfileId: profile.id,
+        registrationNumber: 'ADMIN-GATE-1',
+        vehicleType: 'SEDAN',
+        manufacturer: 'Toyota',
+        model: 'Camry',
+        manufacturingYear: 2022,
+        seatingCapacity: 4,
+        fuelType: 'PETROL',
+        color: 'White',
+      },
+    });
+    const blocked = await request(`/admin/vehicles/${vehicle.id}/approve`, adminToken, {
+      method: 'POST',
+    });
+    expect(blocked.status).toBe(409);
   });
 
   it('rejects missing vehicle and missing document reviews', async () => {

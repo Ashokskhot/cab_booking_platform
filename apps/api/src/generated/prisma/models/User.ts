@@ -201,6 +201,7 @@ export type UserWhereInput = {
   company?: Prisma.XOR<Prisma.CompanyNullableScalarRelationFilter, Prisma.CompanyWhereInput> | null
   driverProfile?: Prisma.XOR<Prisma.DriverProfileNullableScalarRelationFilter, Prisma.DriverProfileWhereInput> | null
   driverProfilesVerified?: Prisma.DriverProfileListRelationFilter
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryListRelationFilter
   vehiclesVerified?: Prisma.VehicleListRelationFilter
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryListRelationFilter
   documentsReviewed?: Prisma.ComplianceDocumentListRelationFilter
@@ -222,6 +223,7 @@ export type UserOrderByWithRelationInput = {
   company?: Prisma.CompanyOrderByWithRelationInput
   driverProfile?: Prisma.DriverProfileOrderByWithRelationInput
   driverProfilesVerified?: Prisma.DriverProfileOrderByRelationAggregateInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryOrderByRelationAggregateInput
   vehiclesVerified?: Prisma.VehicleOrderByRelationAggregateInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryOrderByRelationAggregateInput
   documentsReviewed?: Prisma.ComplianceDocumentOrderByRelationAggregateInput
@@ -246,6 +248,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   company?: Prisma.XOR<Prisma.CompanyNullableScalarRelationFilter, Prisma.CompanyWhereInput> | null
   driverProfile?: Prisma.XOR<Prisma.DriverProfileNullableScalarRelationFilter, Prisma.DriverProfileWhereInput> | null
   driverProfilesVerified?: Prisma.DriverProfileListRelationFilter
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryListRelationFilter
   vehiclesVerified?: Prisma.VehicleListRelationFilter
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryListRelationFilter
   documentsReviewed?: Prisma.ComplianceDocumentListRelationFilter
@@ -293,6 +296,7 @@ export type UserCreateInput = {
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentCreateNestedManyWithoutReviewedByInput
@@ -314,6 +318,7 @@ export type UserUncheckedCreateInput = {
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileUncheckedCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleUncheckedCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedCreateNestedManyWithoutReviewedByInput
@@ -335,6 +340,7 @@ export type UserUpdateInput = {
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUpdateManyWithoutReviewedByNestedInput
@@ -356,6 +362,7 @@ export type UserUncheckedUpdateInput = {
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUncheckedUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUncheckedUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
@@ -496,6 +503,20 @@ export type UserUpdateOneWithoutDriverProfilesVerifiedNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDriverProfilesVerifiedInput, Prisma.UserUpdateWithoutDriverProfilesVerifiedInput>, Prisma.UserUncheckedUpdateWithoutDriverProfilesVerifiedInput>
 }
 
+export type UserCreateNestedOneWithoutDriverVerificationHistoryInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDriverVerificationHistoryInput, Prisma.UserUncheckedCreateWithoutDriverVerificationHistoryInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDriverVerificationHistoryInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDriverVerificationHistoryNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDriverVerificationHistoryInput, Prisma.UserUncheckedCreateWithoutDriverVerificationHistoryInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDriverVerificationHistoryInput
+  upsert?: Prisma.UserUpsertWithoutDriverVerificationHistoryInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDriverVerificationHistoryInput, Prisma.UserUpdateWithoutDriverVerificationHistoryInput>, Prisma.UserUncheckedUpdateWithoutDriverVerificationHistoryInput>
+}
+
 export type UserCreateNestedOneWithoutCompanyApprovalsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutCompanyApprovalsInput, Prisma.UserUncheckedCreateWithoutCompanyApprovalsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutCompanyApprovalsInput
@@ -622,6 +643,7 @@ export type UserCreateWithoutCompanyInput = {
   updatedAt?: Date | string
   driverProfile?: Prisma.DriverProfileCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentCreateNestedManyWithoutReviewedByInput
@@ -642,6 +664,7 @@ export type UserUncheckedCreateWithoutCompanyInput = {
   updatedAt?: Date | string
   driverProfile?: Prisma.DriverProfileUncheckedCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleUncheckedCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedCreateNestedManyWithoutReviewedByInput
@@ -678,6 +701,7 @@ export type UserUpdateWithoutCompanyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   driverProfile?: Prisma.DriverProfileUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUpdateManyWithoutReviewedByNestedInput
@@ -698,6 +722,7 @@ export type UserUncheckedUpdateWithoutCompanyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   driverProfile?: Prisma.DriverProfileUncheckedUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUncheckedUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
@@ -718,6 +743,7 @@ export type UserCreateWithoutDriverProfileInput = {
   updatedAt?: Date | string
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentCreateNestedManyWithoutReviewedByInput
@@ -738,6 +764,7 @@ export type UserUncheckedCreateWithoutDriverProfileInput = {
   updatedAt?: Date | string
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleUncheckedCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedCreateNestedManyWithoutReviewedByInput
@@ -763,6 +790,7 @@ export type UserCreateWithoutDriverProfilesVerifiedInput = {
   updatedAt?: Date | string
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileCreateNestedOneWithoutUserInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentCreateNestedManyWithoutReviewedByInput
@@ -783,6 +811,7 @@ export type UserUncheckedCreateWithoutDriverProfilesVerifiedInput = {
   updatedAt?: Date | string
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileUncheckedCreateNestedOneWithoutUserInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleUncheckedCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedCreateNestedManyWithoutReviewedByInput
@@ -819,6 +848,7 @@ export type UserUpdateWithoutDriverProfileInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUpdateManyWithoutReviewedByNestedInput
@@ -839,6 +869,7 @@ export type UserUncheckedUpdateWithoutDriverProfileInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUncheckedUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
@@ -870,6 +901,7 @@ export type UserUpdateWithoutDriverProfilesVerifiedInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUpdateOneWithoutUserNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUpdateManyWithoutReviewedByNestedInput
@@ -890,6 +922,107 @@ export type UserUncheckedUpdateWithoutDriverProfilesVerifiedInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUncheckedUpdateOneWithoutUserNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedUpdateManyWithoutActorNestedInput
+  vehiclesVerified?: Prisma.VehicleUncheckedUpdateManyWithoutVerifiedByNestedInput
+  vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedUpdateManyWithoutReviewerNestedInput
+  documentsReviewed?: Prisma.ComplianceDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
+  documentReviewHistory?: Prisma.ComplianceDocumentReviewUncheckedUpdateManyWithoutReviewerNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  companyApprovals?: Prisma.CompanyApprovalUncheckedUpdateManyWithoutReviewerNestedInput
+  actorAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  targetAuditLogs?: Prisma.AdminAuditLogUncheckedUpdateManyWithoutTargetNestedInput
+}
+
+export type UserCreateWithoutDriverVerificationHistoryInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  status?: $Enums.UserStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  company?: Prisma.CompanyCreateNestedOneWithoutUserInput
+  driverProfile?: Prisma.DriverProfileCreateNestedOneWithoutUserInput
+  driverProfilesVerified?: Prisma.DriverProfileCreateNestedManyWithoutVerifiedByInput
+  vehiclesVerified?: Prisma.VehicleCreateNestedManyWithoutVerifiedByInput
+  vehicleReviewHistory?: Prisma.VehicleReviewHistoryCreateNestedManyWithoutReviewerInput
+  documentsReviewed?: Prisma.ComplianceDocumentCreateNestedManyWithoutReviewedByInput
+  documentReviewHistory?: Prisma.ComplianceDocumentReviewCreateNestedManyWithoutReviewerInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  companyApprovals?: Prisma.CompanyApprovalCreateNestedManyWithoutReviewerInput
+  actorAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutActorInput
+  targetAuditLogs?: Prisma.AdminAuditLogCreateNestedManyWithoutTargetInput
+}
+
+export type UserUncheckedCreateWithoutDriverVerificationHistoryInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  role: $Enums.UserRole
+  status?: $Enums.UserStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
+  driverProfile?: Prisma.DriverProfileUncheckedCreateNestedOneWithoutUserInput
+  driverProfilesVerified?: Prisma.DriverProfileUncheckedCreateNestedManyWithoutVerifiedByInput
+  vehiclesVerified?: Prisma.VehicleUncheckedCreateNestedManyWithoutVerifiedByInput
+  vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedCreateNestedManyWithoutReviewerInput
+  documentsReviewed?: Prisma.ComplianceDocumentUncheckedCreateNestedManyWithoutReviewedByInput
+  documentReviewHistory?: Prisma.ComplianceDocumentReviewUncheckedCreateNestedManyWithoutReviewerInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  companyApprovals?: Prisma.CompanyApprovalUncheckedCreateNestedManyWithoutReviewerInput
+  actorAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+  targetAuditLogs?: Prisma.AdminAuditLogUncheckedCreateNestedManyWithoutTargetInput
+}
+
+export type UserCreateOrConnectWithoutDriverVerificationHistoryInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDriverVerificationHistoryInput, Prisma.UserUncheckedCreateWithoutDriverVerificationHistoryInput>
+}
+
+export type UserUpsertWithoutDriverVerificationHistoryInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDriverVerificationHistoryInput, Prisma.UserUncheckedUpdateWithoutDriverVerificationHistoryInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDriverVerificationHistoryInput, Prisma.UserUncheckedCreateWithoutDriverVerificationHistoryInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDriverVerificationHistoryInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDriverVerificationHistoryInput, Prisma.UserUncheckedUpdateWithoutDriverVerificationHistoryInput>
+}
+
+export type UserUpdateWithoutDriverVerificationHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
+  driverProfile?: Prisma.DriverProfileUpdateOneWithoutUserNestedInput
+  driverProfilesVerified?: Prisma.DriverProfileUpdateManyWithoutVerifiedByNestedInput
+  vehiclesVerified?: Prisma.VehicleUpdateManyWithoutVerifiedByNestedInput
+  vehicleReviewHistory?: Prisma.VehicleReviewHistoryUpdateManyWithoutReviewerNestedInput
+  documentsReviewed?: Prisma.ComplianceDocumentUpdateManyWithoutReviewedByNestedInput
+  documentReviewHistory?: Prisma.ComplianceDocumentReviewUpdateManyWithoutReviewerNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  companyApprovals?: Prisma.CompanyApprovalUpdateManyWithoutReviewerNestedInput
+  actorAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutActorNestedInput
+  targetAuditLogs?: Prisma.AdminAuditLogUpdateManyWithoutTargetNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDriverVerificationHistoryInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
+  driverProfile?: Prisma.DriverProfileUncheckedUpdateOneWithoutUserNestedInput
+  driverProfilesVerified?: Prisma.DriverProfileUncheckedUpdateManyWithoutVerifiedByNestedInput
   vehiclesVerified?: Prisma.VehicleUncheckedUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
@@ -911,6 +1044,7 @@ export type UserCreateWithoutCompanyApprovalsInput = {
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentCreateNestedManyWithoutReviewedByInput
@@ -931,6 +1065,7 @@ export type UserUncheckedCreateWithoutCompanyApprovalsInput = {
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileUncheckedCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleUncheckedCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedCreateNestedManyWithoutReviewedByInput
@@ -967,6 +1102,7 @@ export type UserUpdateWithoutCompanyApprovalsInput = {
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUpdateManyWithoutReviewedByNestedInput
@@ -987,6 +1123,7 @@ export type UserUncheckedUpdateWithoutCompanyApprovalsInput = {
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUncheckedUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUncheckedUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
@@ -1007,6 +1144,7 @@ export type UserCreateWithoutRefreshTokensInput = {
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentCreateNestedManyWithoutReviewedByInput
@@ -1027,6 +1165,7 @@ export type UserUncheckedCreateWithoutRefreshTokensInput = {
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileUncheckedCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleUncheckedCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedCreateNestedManyWithoutReviewedByInput
@@ -1063,6 +1202,7 @@ export type UserUpdateWithoutRefreshTokensInput = {
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUpdateManyWithoutReviewedByNestedInput
@@ -1083,6 +1223,7 @@ export type UserUncheckedUpdateWithoutRefreshTokensInput = {
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUncheckedUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUncheckedUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
@@ -1103,6 +1244,7 @@ export type UserCreateWithoutActorAuditLogsInput = {
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentCreateNestedManyWithoutReviewedByInput
@@ -1123,6 +1265,7 @@ export type UserUncheckedCreateWithoutActorAuditLogsInput = {
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileUncheckedCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleUncheckedCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedCreateNestedManyWithoutReviewedByInput
@@ -1148,6 +1291,7 @@ export type UserCreateWithoutTargetAuditLogsInput = {
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentCreateNestedManyWithoutReviewedByInput
@@ -1168,6 +1312,7 @@ export type UserUncheckedCreateWithoutTargetAuditLogsInput = {
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileUncheckedCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleUncheckedCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedCreateNestedManyWithoutReviewedByInput
@@ -1204,6 +1349,7 @@ export type UserUpdateWithoutActorAuditLogsInput = {
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUpdateManyWithoutReviewedByNestedInput
@@ -1224,6 +1370,7 @@ export type UserUncheckedUpdateWithoutActorAuditLogsInput = {
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUncheckedUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUncheckedUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
@@ -1255,6 +1402,7 @@ export type UserUpdateWithoutTargetAuditLogsInput = {
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUpdateManyWithoutReviewedByNestedInput
@@ -1275,6 +1423,7 @@ export type UserUncheckedUpdateWithoutTargetAuditLogsInput = {
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUncheckedUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUncheckedUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
@@ -1295,6 +1444,7 @@ export type UserCreateWithoutVehiclesVerifiedInput = {
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryCreateNestedManyWithoutActorInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentCreateNestedManyWithoutReviewedByInput
   documentReviewHistory?: Prisma.ComplianceDocumentReviewCreateNestedManyWithoutReviewerInput
@@ -1315,6 +1465,7 @@ export type UserUncheckedCreateWithoutVehiclesVerifiedInput = {
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileUncheckedCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedCreateNestedManyWithoutActorInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedCreateNestedManyWithoutReviewedByInput
   documentReviewHistory?: Prisma.ComplianceDocumentReviewUncheckedCreateNestedManyWithoutReviewerInput
@@ -1351,6 +1502,7 @@ export type UserUpdateWithoutVehiclesVerifiedInput = {
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUpdateManyWithoutActorNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUpdateManyWithoutReviewedByNestedInput
   documentReviewHistory?: Prisma.ComplianceDocumentReviewUpdateManyWithoutReviewerNestedInput
@@ -1371,6 +1523,7 @@ export type UserUncheckedUpdateWithoutVehiclesVerifiedInput = {
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUncheckedUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedUpdateManyWithoutActorNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
   documentReviewHistory?: Prisma.ComplianceDocumentReviewUncheckedUpdateManyWithoutReviewerNestedInput
@@ -1391,6 +1544,7 @@ export type UserCreateWithoutVehicleReviewHistoryInput = {
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleCreateNestedManyWithoutVerifiedByInput
   documentsReviewed?: Prisma.ComplianceDocumentCreateNestedManyWithoutReviewedByInput
   documentReviewHistory?: Prisma.ComplianceDocumentReviewCreateNestedManyWithoutReviewerInput
@@ -1411,6 +1565,7 @@ export type UserUncheckedCreateWithoutVehicleReviewHistoryInput = {
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileUncheckedCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleUncheckedCreateNestedManyWithoutVerifiedByInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedCreateNestedManyWithoutReviewedByInput
   documentReviewHistory?: Prisma.ComplianceDocumentReviewUncheckedCreateNestedManyWithoutReviewerInput
@@ -1447,6 +1602,7 @@ export type UserUpdateWithoutVehicleReviewHistoryInput = {
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUpdateManyWithoutVerifiedByNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUpdateManyWithoutReviewedByNestedInput
   documentReviewHistory?: Prisma.ComplianceDocumentReviewUpdateManyWithoutReviewerNestedInput
@@ -1467,6 +1623,7 @@ export type UserUncheckedUpdateWithoutVehicleReviewHistoryInput = {
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUncheckedUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUncheckedUpdateManyWithoutVerifiedByNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
   documentReviewHistory?: Prisma.ComplianceDocumentReviewUncheckedUpdateManyWithoutReviewerNestedInput
@@ -1487,6 +1644,7 @@ export type UserCreateWithoutDocumentsReviewedInput = {
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryCreateNestedManyWithoutReviewerInput
   documentReviewHistory?: Prisma.ComplianceDocumentReviewCreateNestedManyWithoutReviewerInput
@@ -1507,6 +1665,7 @@ export type UserUncheckedCreateWithoutDocumentsReviewedInput = {
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileUncheckedCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleUncheckedCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedCreateNestedManyWithoutReviewerInput
   documentReviewHistory?: Prisma.ComplianceDocumentReviewUncheckedCreateNestedManyWithoutReviewerInput
@@ -1543,6 +1702,7 @@ export type UserUpdateWithoutDocumentsReviewedInput = {
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUpdateManyWithoutReviewerNestedInput
   documentReviewHistory?: Prisma.ComplianceDocumentReviewUpdateManyWithoutReviewerNestedInput
@@ -1563,6 +1723,7 @@ export type UserUncheckedUpdateWithoutDocumentsReviewedInput = {
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUncheckedUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUncheckedUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedUpdateManyWithoutReviewerNestedInput
   documentReviewHistory?: Prisma.ComplianceDocumentReviewUncheckedUpdateManyWithoutReviewerNestedInput
@@ -1583,6 +1744,7 @@ export type UserCreateWithoutDocumentReviewHistoryInput = {
   company?: Prisma.CompanyCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentCreateNestedManyWithoutReviewedByInput
@@ -1603,6 +1765,7 @@ export type UserUncheckedCreateWithoutDocumentReviewHistoryInput = {
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutUserInput
   driverProfile?: Prisma.DriverProfileUncheckedCreateNestedOneWithoutUserInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedCreateNestedManyWithoutVerifiedByInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedCreateNestedManyWithoutActorInput
   vehiclesVerified?: Prisma.VehicleUncheckedCreateNestedManyWithoutVerifiedByInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedCreateNestedManyWithoutReviewerInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedCreateNestedManyWithoutReviewedByInput
@@ -1639,6 +1802,7 @@ export type UserUpdateWithoutDocumentReviewHistoryInput = {
   company?: Prisma.CompanyUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUpdateManyWithoutReviewedByNestedInput
@@ -1659,6 +1823,7 @@ export type UserUncheckedUpdateWithoutDocumentReviewHistoryInput = {
   company?: Prisma.CompanyUncheckedUpdateOneWithoutUserNestedInput
   driverProfile?: Prisma.DriverProfileUncheckedUpdateOneWithoutUserNestedInput
   driverProfilesVerified?: Prisma.DriverProfileUncheckedUpdateManyWithoutVerifiedByNestedInput
+  driverVerificationHistory?: Prisma.DriverVerificationHistoryUncheckedUpdateManyWithoutActorNestedInput
   vehiclesVerified?: Prisma.VehicleUncheckedUpdateManyWithoutVerifiedByNestedInput
   vehicleReviewHistory?: Prisma.VehicleReviewHistoryUncheckedUpdateManyWithoutReviewerNestedInput
   documentsReviewed?: Prisma.ComplianceDocumentUncheckedUpdateManyWithoutReviewedByNestedInput
@@ -1675,6 +1840,7 @@ export type UserUncheckedUpdateWithoutDocumentReviewHistoryInput = {
 
 export type UserCountOutputType = {
   driverProfilesVerified: number
+  driverVerificationHistory: number
   vehiclesVerified: number
   vehicleReviewHistory: number
   documentsReviewed: number
@@ -1687,6 +1853,7 @@ export type UserCountOutputType = {
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   driverProfilesVerified?: boolean | UserCountOutputTypeCountDriverProfilesVerifiedArgs
+  driverVerificationHistory?: boolean | UserCountOutputTypeCountDriverVerificationHistoryArgs
   vehiclesVerified?: boolean | UserCountOutputTypeCountVehiclesVerifiedArgs
   vehicleReviewHistory?: boolean | UserCountOutputTypeCountVehicleReviewHistoryArgs
   documentsReviewed?: boolean | UserCountOutputTypeCountDocumentsReviewedArgs
@@ -1712,6 +1879,13 @@ export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
  */
 export type UserCountOutputTypeCountDriverProfilesVerifiedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.DriverProfileWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDriverVerificationHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DriverVerificationHistoryWhereInput
 }
 
 /**
@@ -1782,6 +1956,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   company?: boolean | Prisma.User$companyArgs<ExtArgs>
   driverProfile?: boolean | Prisma.User$driverProfileArgs<ExtArgs>
   driverProfilesVerified?: boolean | Prisma.User$driverProfilesVerifiedArgs<ExtArgs>
+  driverVerificationHistory?: boolean | Prisma.User$driverVerificationHistoryArgs<ExtArgs>
   vehiclesVerified?: boolean | Prisma.User$vehiclesVerifiedArgs<ExtArgs>
   vehicleReviewHistory?: boolean | Prisma.User$vehicleReviewHistoryArgs<ExtArgs>
   documentsReviewed?: boolean | Prisma.User$documentsReviewedArgs<ExtArgs>
@@ -1828,6 +2003,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   company?: boolean | Prisma.User$companyArgs<ExtArgs>
   driverProfile?: boolean | Prisma.User$driverProfileArgs<ExtArgs>
   driverProfilesVerified?: boolean | Prisma.User$driverProfilesVerifiedArgs<ExtArgs>
+  driverVerificationHistory?: boolean | Prisma.User$driverVerificationHistoryArgs<ExtArgs>
   vehiclesVerified?: boolean | Prisma.User$vehiclesVerifiedArgs<ExtArgs>
   vehicleReviewHistory?: boolean | Prisma.User$vehicleReviewHistoryArgs<ExtArgs>
   documentsReviewed?: boolean | Prisma.User$documentsReviewedArgs<ExtArgs>
@@ -1847,6 +2023,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     company: Prisma.$CompanyPayload<ExtArgs> | null
     driverProfile: Prisma.$DriverProfilePayload<ExtArgs> | null
     driverProfilesVerified: Prisma.$DriverProfilePayload<ExtArgs>[]
+    driverVerificationHistory: Prisma.$DriverVerificationHistoryPayload<ExtArgs>[]
     vehiclesVerified: Prisma.$VehiclePayload<ExtArgs>[]
     vehicleReviewHistory: Prisma.$VehicleReviewHistoryPayload<ExtArgs>[]
     documentsReviewed: Prisma.$ComplianceDocumentPayload<ExtArgs>[]
@@ -2261,6 +2438,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   company<T extends Prisma.User$companyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$companyArgs<ExtArgs>>): Prisma.Prisma__CompanyClient<runtime.Types.Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   driverProfile<T extends Prisma.User$driverProfileArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$driverProfileArgs<ExtArgs>>): Prisma.Prisma__DriverProfileClient<runtime.Types.Result.GetResult<Prisma.$DriverProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   driverProfilesVerified<T extends Prisma.User$driverProfilesVerifiedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$driverProfilesVerifiedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DriverProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  driverVerificationHistory<T extends Prisma.User$driverVerificationHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$driverVerificationHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DriverVerificationHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   vehiclesVerified<T extends Prisma.User$vehiclesVerifiedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$vehiclesVerifiedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VehiclePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   vehicleReviewHistory<T extends Prisma.User$vehicleReviewHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$vehicleReviewHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$VehicleReviewHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   documentsReviewed<T extends Prisma.User$documentsReviewedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$documentsReviewedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ComplianceDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2757,6 +2935,30 @@ export type User$driverProfilesVerifiedArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.DriverProfileScalarFieldEnum | Prisma.DriverProfileScalarFieldEnum[]
+}
+
+/**
+ * User.driverVerificationHistory
+ */
+export type User$driverVerificationHistoryArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DriverVerificationHistory
+   */
+  select?: Prisma.DriverVerificationHistorySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DriverVerificationHistory
+   */
+  omit?: Prisma.DriverVerificationHistoryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DriverVerificationHistoryInclude<ExtArgs> | null
+  where?: Prisma.DriverVerificationHistoryWhereInput
+  orderBy?: Prisma.DriverVerificationHistoryOrderByWithRelationInput | Prisma.DriverVerificationHistoryOrderByWithRelationInput[]
+  cursor?: Prisma.DriverVerificationHistoryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DriverVerificationHistoryScalarFieldEnum | Prisma.DriverVerificationHistoryScalarFieldEnum[]
 }
 
 /**

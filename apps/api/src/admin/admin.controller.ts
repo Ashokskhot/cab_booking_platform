@@ -15,7 +15,7 @@ import { RejectDriverDto } from './dto/reject-driver.dto.js';
 import { SuspendUserDto } from './dto/suspend-user.dto.js';
 import { ReactivateUserDto } from './dto/reactivate-user.dto.js';
 import { AuditLogQueryDto } from './dto/audit-log-query.dto.js';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiParam } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBody, ApiParam, ApiBearerAuth } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -28,6 +28,7 @@ import { AdminCreateDriverDto } from './dto/admin-create-driver.dto.js';
 import { AdminUsersQueryDto } from './dto/admin-users-query.dto.js';
 
 @ApiTags('Admin')
+@ApiBearerAuth('bearer')
 @Controller('admin')
 export class AdminController {
   constructor(

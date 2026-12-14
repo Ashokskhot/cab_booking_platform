@@ -83,11 +83,11 @@ and api-client packages remain placeholders.
 
 The Prisma schema currently contains:
 
-- `User`, `Company`, `DriverProfile`, `CompanyApproval`, `RefreshToken`,
-  `AdminAuditLog`, `Vehicle`, `VehicleReviewHistory`, `ComplianceDocument` and
-  `ComplianceDocumentReview`.
+- `User`, `Company`, `DriverProfile`, `DriverVerificationHistory`,
+  `CompanyApproval`, `RefreshToken`, `AdminAuditLog`, `Vehicle`,
+  `VehicleReviewHistory`, `ComplianceDocument` and `ComplianceDocumentReview`.
 - `UserRole`: `SUPER_ADMIN`, `TRAVEL_COMPANY`, `DRIVER`.
-- Account-status, admin-audit, vehicle and compliance-review enums.
+- Account-status, driver-onboarding, admin-audit, vehicle and compliance-review enums.
 
 Company and driver profiles include operational fields managed through
 role-scoped APIs. Drivers can manage one current vehicle plus its replacement
@@ -105,9 +105,11 @@ remain unimplemented.
 
 The API supports company/driver registration, login, refresh, logout and the
 current-user endpoint. `JwtAuthGuard` validates authenticated requests and
-`RolesGuard` restricts Super Admin management routes. Account status is
-validated so pending/rejected/suspended accounts cannot use protected
-operations as active users.
+enforces default-deny `ACTIVE` account status unless an endpoint explicitly
+opts into `@AllowOnboarding()` (for `PENDING_VERIFICATION` or `REJECTED` drivers
+completing or resubmitting onboarding), while `RolesGuard` restricts
+role-scoped routes. `SUSPENDED` accounts, non-`ACTIVE` companies, and
+non-`ACTIVE` admins remain blocked at authentication.
 
 The Super Admin API supports company approve/reject, basic driver
 verify/reject, user suspend/reactivate, paginated audit-log retrieval,
