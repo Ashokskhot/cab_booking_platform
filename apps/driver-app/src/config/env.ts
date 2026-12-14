@@ -47,6 +47,34 @@ export function getApiUrlConfigStatus(
   };
 }
 
+/**
+ * Returns the validated API base URL for network requests.
+ * Throws if EXPO_PUBLIC_API_URL is unset or not an HTTP(S) URL.
+ */
+export function getApiBaseUrl(
+  rawUrl: string | undefined = process.env.EXPO_PUBLIC_API_URL,
+): string {
+  const status = getApiUrlConfigStatus(rawUrl);
+  if (!status.isConfigured || !status.apiUrl) {
+    throw new Error(
+      'API base URL is not configured. Set EXPO_PUBLIC_API_URL in your environment.',
+    );
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(status.apiUrl);
+  } catch {
+    throw new Error('EXPO_PUBLIC_API_URL must be a valid URL.');
+  }
+
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error('EXPO_PUBLIC_API_URL must use http:// or https://.');
+  }
+
+  return status.apiUrl;
+}
+
 export const appInfo = {
   name: 'Cab Booking Driver',
   slug: 'cab-booking-driver',

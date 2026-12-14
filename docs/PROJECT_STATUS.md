@@ -155,6 +155,13 @@ expired/missing/invalid-state cases.
 - Verified `npx expo install --check`, TypeScript, ESLint, Jest (`7 suites, 20 tests`), and Android `expo export` (`1,222` modules); physical-device verification of Milestone 3 showcase remains for developer confirmation.
 - **Next recommended milestone:** Milestone 4 — Driver Authentication & Secure Token Management (`POST /api/v1/auth/register/driver`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/me` with `expo-secure-store`).
 
+### Phase 2 — Driver App Milestone 4 (Driver Authentication & Session Management)
+
+- Added Driver App API/auth types (`src/types/api.ts`, `src/types/auth.ts`), validated `EXPO_PUBLIC_API_URL` helper (`getApiBaseUrl()`), atomic `expo-secure-store` token storage (`src/services/auth/tokenStorage.ts`), `fetch`-based `apiClient` (`src/services/api/apiClient.ts`) with `AbortController` timeouts, session-epoch protection, and single-flight refresh-token rotation, plus `authApi` (`src/services/auth/authApi.ts`).
+- Implemented `AuthProvider`/`useAuth` (`src/features/auth/AuthContext.tsx`) with startup session hydration (`GET /auth/me` + refresh fallback), non-`DRIVER` rejection, DTO-aligned validation (`src/features/auth/validation.ts`), `AuthGate` route protection (`app/_layout.tsx`, `app/(auth)/*`, `app/(protected)/*`), `LoginScreen`, `RegisterScreen`, and minimal `SessionHomeScreen`.
+- Verified `npx expo install --check`, TypeScript (`tsc --noEmit`), ESLint (`eslint .`), Jest (`14 suites, 44 tests`), and Android `expo export` (`1,237` modules). On-device Expo Go testing and subsequent driver profile/vehicle/document/onboarding modules remain for future milestones.
+- **Next recommended milestone:** Milestone 5 — Driver Operational Profile & Onboarding Status (`GET/PATCH /drivers/me/profile`, `GET/POST /drivers/me/onboarding`).
+
 ## Future Version — Out of MVP
 
 B2C consumer ride-hailing is explicitly excluded from the current MVP. No
