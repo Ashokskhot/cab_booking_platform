@@ -139,6 +139,29 @@ registration/replacement and history, document validation/replacement/private
 access, Super Admin review history, audit logging, role authorization and
 expired/missing/invalid-state cases.
 
+### Phase 2 — Driver App Milestone 2 (Expo Foundation & Configuration)
+
+- Scaffolded `@cab-booking/driver-app` in `apps/driver-app` on Expo SDK 58 (`expo@~58.1.3`, `react-native@0.88.2`, `react@19.3.0`, `expo-router@~58.1.0`).
+- Configured Android app metadata (`Cab Booking Driver`, `com.cabbooking.driver`), placeholder icon/splash PNG assets, Metro pnpm monorepo resolution (`metro.config.js`), strict TypeScript (`tsconfig.json`), ESLint flat config (`eslint.config.js`), `jest-expo` tests, and `EXPO_PUBLIC_API_URL` environment config.
+- Added a typed React Native theme adapter (`apps/driver-app/src/theme/index.ts`) consuming `@cab-booking/design-tokens` without modifying the shared package, plus a native safe-area foundation screen (`FoundationWelcome`).
+- Driver authentication, profile, vehicle, document upload, onboarding, and dashboard workflows remain pending subsequent Phase 2 milestones.
+- Developer verified Milestone 2 startup on a physical Android device using Expo Go 58.0.7, and completed a dependency compatibility audit aligning `test-renderer` to `1.3.0`.
+
+### Phase 2 — Driver App Milestone 3 (Native Design System & Reusable UI Components)
+
+- Added `apps/driver-app/src/theme/variants.ts` with non-circular local typography, button, card, semantic surface/badge, and 48 dp touch-target tokens derived from `src/theme/index.ts` and validated for WCAG AA contrast (`packages/design-tokens` unchanged).
+- Implemented 10 reusable native components under `apps/driver-app/src/components/`: `AppText`, `AppButton`, `AppInput`, generic `FormField`, `AppCard`, `AppHeader`, `StatusBadge` (`ui/`), plus `LoadingState`, `ErrorState`, and `EmptyState` (`feedback/`), exported via `src/components/index.ts`.
+- Added temporary `DesignSystemShowcase` on `app/index.tsx` (retaining `FoundationWelcome.tsx` and its test) to visually exercise typography, brand colors, buttons, inputs, cards, badges, and feedback states on Android.
+- Verified `npx expo install --check`, TypeScript, ESLint, Jest (`7 suites, 20 tests`), and Android `expo export` (`1,222` modules); physical-device verification of Milestone 3 showcase remains for developer confirmation.
+- **Next recommended milestone:** Milestone 4 — Driver Authentication & Secure Token Management (`POST /api/v1/auth/register/driver`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/me` with `expo-secure-store`).
+
+### Phase 2 — Driver App Milestone 4 (Driver Authentication & Session Management)
+
+- Added Driver App API/auth types (`src/types/api.ts`, `src/types/auth.ts`), validated `EXPO_PUBLIC_API_URL` helper (`getApiBaseUrl()`), atomic `expo-secure-store` token storage (`src/services/auth/tokenStorage.ts`), `fetch`-based `apiClient` (`src/services/api/apiClient.ts`) with `AbortController` timeouts, session-epoch protection, and single-flight refresh-token rotation, plus `authApi` (`src/services/auth/authApi.ts`).
+- Implemented `AuthProvider`/`useAuth` (`src/features/auth/AuthContext.tsx`) with startup session hydration (`GET /auth/me` + refresh fallback), non-`DRIVER` rejection, DTO-aligned validation (`src/features/auth/validation.ts`), `AuthGate` route protection (`app/_layout.tsx`, `app/(auth)/*`, `app/(protected)/*`), `LoginScreen`, `RegisterScreen`, and minimal `SessionHomeScreen`.
+- Verified `npx expo install --check`, TypeScript (`tsc --noEmit`), ESLint (`eslint .`), Jest (`14 suites, 44 tests`), and Android `expo export` (`1,237` modules). On-device Expo Go testing and subsequent driver profile/vehicle/document/onboarding modules remain for future milestones.
+- **Next recommended milestone:** Milestone 5 — Driver Operational Profile & Onboarding Status (`GET/PATCH /drivers/me/profile`, `GET/POST /drivers/me/onboarding`).
+
 ## Future Version — Out of MVP
 
 B2C consumer ride-hailing is explicitly excluded from the current MVP. No

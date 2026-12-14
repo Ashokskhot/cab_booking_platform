@@ -705,8 +705,9 @@ describe('AuthService', () => {
         count: 2,
       });
 
-      await authService.logout('company-user-id');
+      const result = await authService.logout('company-user-id');
 
+      expect(result).toEqual({ message: 'Logged out successfully' });
       expect(prismaMock.refreshToken.updateMany).toHaveBeenCalledWith({
         where: {
           userId: 'company-user-id',
@@ -716,7 +717,18 @@ describe('AuthService', () => {
           revokedAt: expect.any(Date),
         },
       });
+    });
 
+    it('should throw UnauthorizedException and skip updateMany when userId is missing or blank', async () => {
+      await expect(
+        authService.logout(undefined as unknown as string),
+      ).rejects.toThrow(UnauthorizedException);
+      await expect(authService.logout('')).rejects.toThrow(UnauthorizedException);
+      await expect(authService.logout('   ')).rejects.toThrow(
+        UnauthorizedException,
+      );
+
+      expect(prismaMock.refreshToken.updateMany).not.toHaveBeenCalled();
     });
   });
 

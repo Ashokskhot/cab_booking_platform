@@ -93,8 +93,7 @@ workflows have not been implemented. Basic driver account verification from
 Phase 3 remains distinct from document and vehicle reviews.
 
 **Depends on:** Phase 2 identity and Phase 3 governance APIs.
-**Remaining before completion:** Expo profile/vehicle/document workflows and
-production private document storage.
+**Remaining before completion:** Driver App Expo feature modules (Milestones 2–4 foundation, UI kit, and authentication complete; profile, vehicle, documents, and onboarding remaining), Travel Company Expo workflows, and production private document storage.
 **Test coverage:** Backend unit and integration coverage is present for
 profile ownership, vehicle lifecycle/replacement, compliance upload and private
 access, and Super Admin vehicle/document reviews. This does not complete the

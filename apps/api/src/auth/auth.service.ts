@@ -503,11 +503,17 @@ export class AuthService {
     };
   }
 
-  async logout(userId: string) {
+  async logout(userId: string): Promise<{ message: string }> {
+    if (typeof userId !== 'string' || userId.trim().length === 0) {
+      throw new UnauthorizedException('Authenticated user ID is required');
+    }
+
     await this.prisma.refreshToken.updateMany({
       where: { userId, revokedAt: null },
       data: { revokedAt: new Date() },
     });
+
+    return { message: 'Logged out successfully' };
   }
 
   async logoutWebSession(refreshToken?: string): Promise<void> {
