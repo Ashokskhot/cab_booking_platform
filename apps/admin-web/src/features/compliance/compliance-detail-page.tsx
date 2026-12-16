@@ -72,7 +72,7 @@ function DocumentBlobMedia({
       <iframe
         ref={frameRef}
         title={`${label} preview`}
-        className="h-[520px] w-full rounded-md border border-border bg-muted/20"
+        className="h-130 w-full rounded-md border border-border bg-muted/20"
       />
     );
   }
@@ -81,7 +81,7 @@ function DocumentBlobMedia({
     <img
       ref={imageRef}
       alt={`${label} preview`}
-      className="max-h-[520px] w-full rounded-md border border-border bg-muted/20 object-contain"
+      className="max-h-130 w-full rounded-md border border-border bg-muted/20 object-contain"
     />
   );
 }

@@ -49,7 +49,7 @@ function DashboardMetric({
   unavailable?: boolean;
   loading: boolean;
 }) {
-  if (loading) return <Skeleton className="min-h-[84px] rounded-[18px]" />;
+  if (loading) return <Skeleton className="min-h-21 rounded-[18px]" />;
 
   return (
     <Link
@@ -256,7 +256,7 @@ export function DashboardPage() {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="min-h-[300px] rounded-md border border-border bg-card p-5 shadow-none">
+        <section className="min-h-75 rounded-md border border-border bg-card p-5 shadow-none">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
               <h2 className="m-0 text-sm font-extrabold tracking-tight text-foreground">Recent audit activity</h2>
@@ -271,7 +271,7 @@ export function DashboardPage() {
           ) : audit.data?.items.length ? (
             <div className="grid">
               {audit.data.items.map((item) => (
-                <Link className="group grid min-h-[68px] grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-2 py-3 text-inherit no-underline outline-none transition-colors last:border-b-0 hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-sm:grid-cols-[36px_minmax(0,1fr)]" to={auditDetailsPath(item)} key={item.id}>
+                <Link className="group grid min-h-17 grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-2 py-3 text-inherit no-underline outline-none transition-colors last:border-b-0 hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-sm:grid-cols-[36px_minmax(0,1fr)]" to={auditDetailsPath(item)} key={item.id}>
                   <span className="grid size-9 place-items-center rounded-md bg-accent text-accent-foreground"><ShieldCheck size={16} /></span>
                   <div className="min-w-0">
                     <strong className="text-[11px] font-bold text-foreground group-hover:text-primary">{item.action.replaceAll('_', ' ')}</strong>
@@ -286,7 +286,7 @@ export function DashboardPage() {
           )}
         </section>
 
-        <section className="min-h-[300px] rounded-md border border-border bg-card p-5 shadow-none">
+        <section className="min-h-75 rounded-md border border-border bg-card p-5 shadow-none">
           <div className="mb-4 flex items-center justify-between gap-3">
             <div>
               <h2 className="m-0 text-sm font-extrabold tracking-tight text-foreground">Pending compliance</h2>
@@ -301,7 +301,7 @@ export function DashboardPage() {
           ) : pendingDocuments.data?.items.length ? (
             <div className="grid">
               {pendingDocuments.data.items.map((document) => (
-                <Link className="group grid min-h-[68px] grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-2 py-3 text-inherit no-underline outline-none transition-colors last:border-b-0 hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-sm:grid-cols-[36px_minmax(0,1fr)]" to={`/compliance/${document.id}`} key={document.id}>
+                <Link className="group grid min-h-17 grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border px-2 py-3 text-inherit no-underline outline-none transition-colors last:border-b-0 hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring max-sm:grid-cols-[36px_minmax(0,1fr)]" to={`/compliance/${document.id}`} key={document.id}>
                   <span className="grid size-9 place-items-center rounded-md bg-accent text-accent-foreground"><FileCheck2 size={16} /></span>
                   <div className="min-w-0">
                     <strong className="text-[11px] font-bold text-foreground group-hover:text-primary">{document.documentType.replaceAll('_', ' ')}</strong>
@@ -331,14 +331,14 @@ export function DashboardPage() {
             <div className="grid grid-cols-1 gap-x-6 md:grid-cols-2">
               <h3 className="col-span-full mb-1 mt-4 text-[9px] font-bold tracking-[0.13em] text-muted-foreground uppercase first:mt-0">Companies</h3>
               {companies.data?.items.length ? companies.data.items.map((company) => (
-                <Link className="group flex min-h-[58px] min-w-0 items-center justify-between gap-3 rounded-md border-t border-border px-2.5 py-2 text-inherit no-underline outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" to={`/companies/${company.id}`} key={company.id}>
+                <Link className="group flex min-h-14.5 min-w-0 items-center justify-between gap-3 rounded-md border-t border-border px-2.5 py-2 text-inherit no-underline outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" to={`/companies/${company.id}`} key={company.id}>
                   <span className="grid min-w-0 gap-0.5"><strong className="truncate text-[11px] font-bold text-foreground">{registrationName(company)}</strong><small className="truncate text-[10px] text-muted-foreground">{company.user.email}</small></span>
                   <StatusBadge status={company.approvalStatus} />
                 </Link>
               )) : <p className="col-span-full text-xs text-muted-foreground">No company registrations.</p>}
               <h3 className="col-span-full mb-1 mt-4 text-[9px] font-bold tracking-[0.13em] text-muted-foreground uppercase">Drivers</h3>
               {drivers.data?.items.length ? drivers.data.items.map((driver) => (
-                <Link className="group flex min-h-[58px] min-w-0 items-center justify-between gap-3 rounded-md border-t border-border px-2.5 py-2 text-inherit no-underline outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" to={`/drivers/${driver.id}`} key={driver.id}>
+                <Link className="group flex min-h-14.5 min-w-0 items-center justify-between gap-3 rounded-md border-t border-border px-2.5 py-2 text-inherit no-underline outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" to={`/drivers/${driver.id}`} key={driver.id}>
                   <span className="grid min-w-0 gap-0.5"><strong className="truncate text-[11px] font-bold text-foreground">{driver.name}</strong><small className="truncate text-[10px] text-muted-foreground">{driver.user.email}</small></span>
                   <StatusBadge status={driver.verificationStatus} />
                 </Link>
