@@ -231,4 +231,31 @@ describe('Super Admin compliance integration', () => {
     const missingDocument = await request(`/admin/documents/${crypto.randomUUID()}/approve`, adminToken, { method: 'POST' });
     expect(missingDocument.status).toBe(404);
   });
+
+  it('serves private document content with mime-appropriate filename extension', async () => {
+    const driver = await createUser('DRIVER');
+    const profile = await prisma.driverProfile.create({
+      data: { userId: driver.id, name: 'Driver', phone: '9876543210' },
+    });
+    const storageKey = crypto.randomUUID();
+    stored.set(storageKey, Buffer.from('%PDF-1.7\nsample'));
+    const doc = await prisma.complianceDocument.create({
+      data: {
+        driverProfileId: profile.id,
+        documentType: 'IDENTITY_PROOF',
+        status: 'PENDING',
+        storageKey,
+        mimeType: 'application/pdf',
+        sizeBytes: 15,
+      },
+    });
+
+    const contentRes = await fetch(`${baseUrl}${prefix}/admin/documents/${doc.id}/content`, {
+      headers: { Authorization: `Bearer ${adminToken}` },
+    });
+    expect(contentRes.status).toBe(200);
+    expect(contentRes.headers.get('content-disposition')).toBe(
+      `attachment; filename="compliance-document-${doc.id}.pdf"`,
+    );
+  });
 });

@@ -220,6 +220,7 @@ describe('Admin API integration', () => {
 
   let adminToken: string;
   let adminUserId: string;
+  const storedDocuments = new Map<string, Buffer>();
 
   beforeAll(async () => {
     if (!process.env.DATABASE_URL) {
@@ -234,7 +235,6 @@ describe('Admin API integration', () => {
       );
     }
 
-    const storedDocuments = new Map<string, Buffer>();
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
     })
@@ -285,6 +285,7 @@ describe('Admin API integration', () => {
   });
 
   beforeEach(async () => {
+    storedDocuments.clear();
     // Delete audit records before users because audit relations use Restrict.
     await clearTestData();
 
@@ -621,8 +622,43 @@ describe('Admin API integration', () => {
       });
     });
 
-    it('rejects a driver without setting verification details', async () => {
+    it('rejects a submitted driver without setting verification details and blocks premature rejection', async () => {
       const { user, driverProfile } = await createDriver();
+
+      const prematureReject = await request(
+        `/admin/drivers/${driverProfile.id}/reject`,
+        {
+          method: 'POST',
+          token: adminToken,
+          body: { remarks: 'Too early' },
+        },
+      );
+      expect(prematureReject.status).toBe(409);
+
+      const untouchedUser = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+      });
+      const untouchedProfile = await prisma.driverProfile.findUniqueOrThrow({
+        where: { id: driverProfile.id },
+      });
+      expect(untouchedUser.status).toBe('PENDING_VERIFICATION');
+      expect(untouchedProfile.onboardingStatus).toBe('PENDING_SUBMISSION');
+      expect(untouchedProfile.rejectionReason).toBeNull();
+      await expect(
+        prisma.driverVerificationHistory.count({
+          where: { driverProfileId: driverProfile.id },
+        }),
+      ).resolves.toBe(0);
+      await expect(
+        prisma.adminAuditLog.count({
+          where: { targetUserId: user.id },
+        }),
+      ).resolves.toBe(0);
+
+      await prisma.driverProfile.update({
+        where: { id: driverProfile.id },
+        data: { onboardingStatus: 'PENDING_REVIEW' },
+      });
 
       const result = await request(
         `/admin/drivers/${driverProfile.id}/reject`,
@@ -650,10 +686,306 @@ describe('Admin API integration', () => {
       expect(updatedProfile.verifiedByUserId).toBeNull();
 
       await expect(
+        prisma.driverVerificationHistory.count({
+          where: { driverProfileId: driverProfile.id, decision: 'REJECTED' },
+        }),
+      ).resolves.toBe(1);
+      await expect(
         prisma.adminAuditLog.count({
           where: { action: 'DRIVER_REJECTED', targetUserId: user.id },
         }),
       ).resolves.toBe(1);
+    });
+
+    it('locks all onboarding mutations during PENDING_REVIEW while preserving read-only access and post-approval updates', async () => {
+      const email = `lock-driver-${crypto.randomUUID()}@integration.test`;
+      await request('/auth/register/driver', {
+        method: 'POST',
+        body: {
+          name: 'Locked Driver',
+          email,
+          password: TEST_PASSWORD,
+          phone: '9876543210',
+        },
+      });
+      const token = await login(email);
+      const profile = await prisma.driverProfile.findFirstOrThrow({
+        where: { user: { email } },
+      });
+
+      await request('/drivers/me/profile', {
+        method: 'PATCH',
+        token,
+        body: {
+          address: '100 Main Road',
+          city: 'Pune',
+          state: 'Maharashtra',
+          country: 'India',
+          postalCode: '411001',
+          drivingExperienceYears: 2,
+          emergencyContactName: 'Emergency Contact',
+          emergencyContactPhone: '9876543211',
+        },
+      });
+      const vehicleRes = await request('/drivers/me/vehicle', {
+        method: 'POST',
+        token,
+        body: {
+          registrationNumber: 'MH12LOCK1',
+          vehicleType: 'SEDAN',
+          manufacturer: 'Toyota',
+          model: 'Etios',
+          manufacturingYear: 2022,
+          seatingCapacity: 4,
+          fuelType: 'DIESEL',
+          color: 'White',
+        },
+      });
+      expect(vehicleRes.status).toBe(201);
+      const vehicleId = vehicleRes.body.data?.id as string;
+
+      const pdf = Buffer.from('%PDF-1.7\nlock test doc');
+      const docUploads = await Promise.all([
+        requestUpload('/drivers/me/documents', token, 'DRIVING_LICENCE', pdf, 'application/pdf', '2029-12-31'),
+        requestUpload('/drivers/me/documents', token, 'IDENTITY_PROOF', pdf),
+        requestUpload('/drivers/me/vehicle/documents', token, 'VEHICLE_REGISTRATION', pdf),
+        requestUpload('/drivers/me/vehicle/documents', token, 'VEHICLE_INSURANCE', pdf, 'application/pdf', '2029-12-31'),
+        requestUpload('/drivers/me/vehicle/documents', token, 'VEHICLE_PUC', pdf, 'application/pdf', '2029-12-31'),
+        requestUpload('/drivers/me/vehicle/documents', token, 'VEHICLE_FITNESS', pdf, 'application/pdf', '2029-12-31'),
+        requestUpload('/drivers/me/vehicle/documents', token, 'VEHICLE_PERMIT', pdf, 'application/pdf', '2029-12-31'),
+      ]);
+      const docIds = docUploads.map((res) => {
+        expect(res.status).toBe(201);
+        return res.body.data?.id as string;
+      });
+      const initialDocCount = docIds.length;
+
+      const submit = await request('/drivers/me/onboarding/submit', {
+        method: 'POST',
+        token,
+      });
+      expect(submit.status).toBe(201);
+
+      // All 6 mutation endpoints are blocked during PENDING_REVIEW.
+      const blockedProfile = await request('/drivers/me/profile', {
+        method: 'PATCH',
+        token,
+        body: { city: 'Mumbai' },
+      });
+      const blockedVehicleCreate = await request('/drivers/me/vehicle', {
+        method: 'POST',
+        token,
+        body: {
+          registrationNumber: 'MH12LOCK2',
+          vehicleType: 'SUV',
+          manufacturer: 'Tata',
+          model: 'Safari',
+          manufacturingYear: 2023,
+          seatingCapacity: 6,
+          fuelType: 'DIESEL',
+          color: 'Black',
+        },
+      });
+      const blockedVehicleUpdate = await request('/drivers/me/vehicle', {
+        method: 'PATCH',
+        token,
+        body: { color: 'Red' },
+      });
+      const blockedVehicleReplace = await request('/drivers/me/vehicle/replace', {
+        method: 'POST',
+        token,
+        body: {
+          registrationNumber: 'MH12LOCK2',
+          vehicleType: 'SUV',
+          manufacturer: 'Tata',
+          model: 'Safari',
+          manufacturingYear: 2023,
+          seatingCapacity: 6,
+          fuelType: 'DIESEL',
+          color: 'Black',
+        },
+      });
+      const blockedDriverDoc = await requestUpload(
+        '/drivers/me/documents',
+        token,
+        'IDENTITY_PROOF',
+        pdf,
+      );
+      const blockedVehicleDoc = await requestUpload(
+        '/drivers/me/vehicle/documents',
+        token,
+        'VEHICLE_REGISTRATION',
+        pdf,
+      );
+
+      for (const res of [
+        blockedProfile,
+        blockedVehicleCreate,
+        blockedVehicleUpdate,
+        blockedVehicleReplace,
+        blockedDriverDoc,
+        blockedVehicleDoc,
+      ]) {
+        expect(res.status).toBe(409);
+      }
+
+      // Read-only endpoints still succeed and database/storage state is unchanged.
+      expect((await request('/drivers/me/profile', { token })).status).toBe(200);
+      expect((await request('/drivers/me/onboarding', { token })).status).toBe(200);
+      expect((await request('/drivers/me/vehicle', { token })).status).toBe(200);
+      expect((await request('/drivers/me/vehicles/history', { token })).status).toBe(200);
+      expect((await request('/drivers/me/documents', { token })).status).toBe(200);
+      expect((await request('/drivers/me/vehicle/documents', { token })).status).toBe(200);
+
+      const unchangedProfile = await prisma.driverProfile.findUniqueOrThrow({
+        where: { id: profile.id },
+      });
+      const unchangedVehicle = await prisma.vehicle.findUniqueOrThrow({
+        where: { id: vehicleId },
+      });
+      expect(unchangedProfile.city).toBe('Pune');
+      expect(unchangedVehicle.color).toBe('White');
+      expect(unchangedVehicle.registrationNumber).toBe('MH12LOCK1');
+      await expect(prisma.complianceDocument.count()).resolves.toBe(initialDocCount);
+      expect(storedDocuments.size).toBe(initialDocCount);
+
+      // Admin approves bottom-up; post-approval profile update and vehicle/document replacement still work.
+      for (const docId of docIds) {
+        expect((await request(`/admin/documents/${docId}/approve`, { method: 'POST', token: adminToken })).status).toBe(201);
+      }
+      expect((await request(`/admin/vehicles/${vehicleId}/approve`, { method: 'POST', token: adminToken })).status).toBe(201);
+      expect((await request(`/admin/drivers/${profile.id}/verify`, { method: 'POST', token: adminToken })).status).toBe(201);
+
+      const activeToken = await login(email);
+      const approvedProfileEdit = await request('/drivers/me/profile', {
+        method: 'PATCH',
+        token: activeToken,
+        body: { city: 'Nagpur' },
+      });
+      expect(approvedProfileEdit.status).toBe(200);
+      const approvedDocUpload = await requestUpload(
+        '/drivers/me/documents',
+        activeToken,
+        'IDENTITY_PROOF',
+        pdf,
+      );
+      expect(approvedDocUpload.status).toBe(201);
+    });
+
+    it('serializes concurrent submission against profile, vehicle, and document mutations without state or storage leaks', async () => {
+      const email = `race-driver-${crypto.randomUUID()}@integration.test`;
+      await request('/auth/register/driver', {
+        method: 'POST',
+        body: {
+          name: 'Race Driver',
+          email,
+          password: TEST_PASSWORD,
+          phone: '9876543210',
+        },
+      });
+      const token = await login(email);
+      const profile = await prisma.driverProfile.findFirstOrThrow({
+        where: { user: { email } },
+      });
+
+      await request('/drivers/me/profile', {
+        method: 'PATCH',
+        token,
+        body: {
+          address: 'Initial Address',
+          city: 'Pune',
+          state: 'Maharashtra',
+          country: 'India',
+          postalCode: '411001',
+          drivingExperienceYears: 1,
+          emergencyContactName: 'Emergency Contact',
+          emergencyContactPhone: '9876543211',
+        },
+      });
+      await request('/drivers/me/vehicle', {
+        method: 'POST',
+        token,
+        body: {
+          registrationNumber: 'MH12RACE1',
+          vehicleType: 'SEDAN',
+          manufacturer: 'Toyota',
+          model: 'Etios',
+          manufacturingYear: 2022,
+          seatingCapacity: 4,
+          fuelType: 'DIESEL',
+          color: 'White',
+        },
+      });
+
+      const pdf = Buffer.from('%PDF-1.7\nrace test doc');
+      await Promise.all([
+        requestUpload('/drivers/me/documents', token, 'DRIVING_LICENCE', pdf, 'application/pdf', '2029-12-31'),
+        requestUpload('/drivers/me/documents', token, 'IDENTITY_PROOF', pdf),
+        requestUpload('/drivers/me/vehicle/documents', token, 'VEHICLE_REGISTRATION', pdf),
+        requestUpload('/drivers/me/vehicle/documents', token, 'VEHICLE_INSURANCE', pdf, 'application/pdf', '2029-12-31'),
+        requestUpload('/drivers/me/vehicle/documents', token, 'VEHICLE_PUC', pdf, 'application/pdf', '2029-12-31'),
+        requestUpload('/drivers/me/vehicle/documents', token, 'VEHICLE_FITNESS', pdf, 'application/pdf', '2029-12-31'),
+        requestUpload('/drivers/me/vehicle/documents', token, 'VEHICLE_PERMIT', pdf, 'application/pdf', '2029-12-31'),
+      ]);
+
+      // Race submission simultaneously against profile patch, vehicle patch, and driver/vehicle doc uploads.
+      const [submitRes, profileRace, vehicleRace, driverDocRace, vehicleDocRace] =
+        await Promise.all([
+          request('/drivers/me/onboarding/submit', { method: 'POST', token }),
+          request('/drivers/me/profile', {
+            method: 'PATCH',
+            token,
+            body: { city: 'Delhi' },
+          }),
+          request('/drivers/me/vehicle', {
+            method: 'PATCH',
+            token,
+            body: { color: 'Silver' },
+          }),
+          requestUpload('/drivers/me/documents', token, 'ADDRESS_PROOF', pdf),
+          requestUpload('/drivers/me/vehicle/documents', token, 'VEHICLE_REGISTRATION', pdf),
+        ]);
+
+      expect(submitRes.status).toBe(201);
+
+      const finalProfile = await prisma.driverProfile.findUniqueOrThrow({
+        where: { id: profile.id },
+      });
+      const finalVehicle = await prisma.vehicle.findFirstOrThrow({
+        where: { driverProfileId: profile.id, status: 'CURRENT' },
+      });
+      const committedDocCount = await prisma.complianceDocument.count();
+
+      expect(finalProfile.onboardingStatus).toBe('PENDING_REVIEW');
+
+      // Profile, vehicle, and document outcomes match exact HTTP results with zero orphaned storage objects.
+      if (profileRace.status === 200) {
+        expect(finalProfile.city).toBe('Delhi');
+      } else {
+        expect(profileRace.status).toBe(409);
+        expect(finalProfile.city).toBe('Pune');
+      }
+
+      if (vehicleRace.status === 200) {
+        expect(finalVehicle.color).toBe('Silver');
+      } else {
+        expect(vehicleRace.status).toBe(409);
+        expect(finalVehicle.color).toBe('White');
+      }
+
+      const extraCommittedDocs =
+        (driverDocRace.status === 201 ? 1 : 0) +
+        (vehicleDocRace.status === 201 ? 1 : 0);
+      if (driverDocRace.status !== 201) expect(driverDocRace.status).toBe(409);
+      if (vehicleDocRace.status !== 201) expect(vehicleDocRace.status).toBe(409);
+
+      expect(committedDocCount).toBe(7 + extraCommittedDocs);
+      expect(storedDocuments.size).toBe(committedDocCount);
+
+      // Post-submission mutations are strictly 409.
+      expect(
+        (await request('/drivers/me/profile', { method: 'PATCH', token, body: { city: 'Goa' } })).status,
+      ).toBe(409);
     });
   });
 

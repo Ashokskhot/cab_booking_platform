@@ -1,5 +1,13 @@
 export { AppButton, type AppButtonProps, type IconName } from './ui/AppButton';
 export { AppCard, type AppCardProps } from './ui/AppCard';
+export {
+  AppDatePicker,
+  formatDateToIso,
+  formatIsoToDisplayDate,
+  getTomorrowLocalDate,
+  parseIsoDateToLocalDate,
+  type AppDatePickerProps,
+} from './ui/AppDatePicker';
 export { AppHeader, type AppHeaderProps } from './ui/AppHeader';
 export { AppInput, type AppInputProps } from './ui/AppInput';
 export { AppText, type AppTextProps } from './ui/AppText';

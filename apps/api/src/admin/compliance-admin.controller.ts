@@ -30,6 +30,19 @@ import { AdminDocumentsQueryDto } from './dto/admin-documents-query.dto.js';
 import { RejectComplianceDto } from './dto/reject-compliance.dto.js';
 import { ComplianceAdminService } from './compliance-admin.service.js';
 
+function documentExtensionForMime(mimeType: string): string {
+  switch (mimeType) {
+    case 'application/pdf':
+      return '.pdf';
+    case 'image/jpeg':
+      return '.jpg';
+    case 'image/png':
+      return '.png';
+    default:
+      return '';
+  }
+}
+
 @ApiTags('Admin Compliance')
 @ApiBearerAuth('bearer')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -137,11 +150,12 @@ export class ComplianceAdminController {
     @Res({ passthrough: true }) response: Response,
   ) {
     const result = await this.admin.readDocumentContent(documentId);
+    const ext = documentExtensionForMime(result.mimeType);
     response.setHeader('Cache-Control', 'private, no-store');
     response.setHeader('X-Content-Type-Options', 'nosniff');
     return new StreamableFile(result.contents, {
       type: result.mimeType,
-      disposition: 'attachment; filename="compliance-document"',
+      disposition: `attachment; filename="compliance-document-${documentId}${ext}"`,
     });
   }
 

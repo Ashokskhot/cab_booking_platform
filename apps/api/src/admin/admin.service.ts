@@ -466,11 +466,28 @@ export class AdminService {
 
       const driver = await tx.driverProfile.findUnique({
         where: { id: driverProfileId },
-        select: { id: true, userId: true },
+        select: {
+          id: true,
+          userId: true,
+          onboardingStatus: true,
+          user: { select: { status: true } },
+        },
       });
 
       if (!driver) {
         throw new NotFoundException('Driver profile not found');
+      }
+
+      if (driver.user.status !== 'PENDING_VERIFICATION') {
+        throw new ConflictException(
+          'Driver is not awaiting verification or its status has changed',
+        );
+      }
+
+      if (driver.onboardingStatus !== 'PENDING_REVIEW') {
+        throw new ConflictException(
+          'Driver onboarding must be submitted for review before rejection',
+        );
       }
 
       const result = await tx.user.updateMany({

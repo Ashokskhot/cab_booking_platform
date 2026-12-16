@@ -27,7 +27,17 @@
           "backgroundColor": "#10254A"
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-document-picker",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow $(PRODUCT_NAME) to access your photo library to upload compliance documents.",
+          "cameraPermission": "Allow $(PRODUCT_NAME) to use your camera to capture compliance documents.",
+          "microphonePermission": false
+        }
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true

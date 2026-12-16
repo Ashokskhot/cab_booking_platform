@@ -83,6 +83,8 @@ const ADMIN_VEHICLE_SELECT = {
       sizeBytes: true,
       expiresAt: true,
       submittedAt: true,
+      rejectionReason: true,
+      replacesDocumentId: true,
     },
     orderBy: { submittedAt: 'desc' as const },
   },
@@ -110,6 +112,22 @@ const ADMIN_DOCUMENT_SELECT = {
   reviewedAt: true,
   rejectionReason: true,
   replacesDocumentId: true,
+  replaces: {
+    select: {
+      id: true,
+      status: true,
+      rejectionReason: true,
+      submittedAt: true,
+      reviewedAt: true,
+    },
+  },
+  replacedBy: {
+    select: {
+      id: true,
+      status: true,
+      submittedAt: true,
+    },
+  },
   createdAt: true,
   updatedAt: true,
   driverProfile: {
@@ -297,6 +315,7 @@ export class ComplianceAdminService {
             verificationStatus: true,
             status: true,
             rejectionReason: true,
+            replacesVehicleId: true,
           },
         },
         documents: {
@@ -308,6 +327,7 @@ export class ComplianceAdminService {
             expiresAt: true,
             submittedAt: true,
             rejectionReason: true,
+            replacesDocumentId: true,
             vehicleId: true,
           },
           orderBy: { submittedAt: 'desc' },
@@ -342,6 +362,7 @@ export class ComplianceAdminService {
             expiresAt: true,
             submittedAt: true,
             rejectionReason: true,
+            replacesDocumentId: true,
             vehicleId: true,
           },
           orderBy: { submittedAt: 'desc' },

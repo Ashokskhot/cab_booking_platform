@@ -90,8 +90,11 @@ describe('ProfileService', () => {
   });
 
   it('normalizes and updates an owner driver profile', async () => {
-    prisma.driverProfile.findUnique.mockResolvedValue({ id: 'driver-1' });
-    prisma.driverProfile.update.mockResolvedValue({
+    tx.driverProfile.findUnique.mockResolvedValue({
+      id: 'driver-1',
+      onboardingStatus: 'PENDING_SUBMISSION',
+    });
+    tx.driverProfile.update.mockResolvedValue({
       id: 'driver-1',
       name: 'Alex Driver',
       phone: '9876543210',
@@ -105,6 +108,9 @@ describe('ProfileService', () => {
       languages: ['English', 'Hindi'],
       emergencyContactName: null,
       emergencyContactPhone: null,
+      onboardingStatus: 'PENDING_SUBMISSION',
+      onboardingSubmittedAt: null,
+      rejectionReason: null,
       verifiedAt: null,
       createdAt: new Date('2026-01-01'),
       updatedAt: new Date('2026-01-02'),
@@ -120,7 +126,7 @@ describe('ProfileService', () => {
       languages: [' English ', 'Hindi', ''],
     });
 
-    expect(prisma.driverProfile.update).toHaveBeenCalledWith({
+    expect(tx.driverProfile.update).toHaveBeenCalledWith({
       where: { userId: 'user-1' },
       data: expect.objectContaining({
         name: 'Alex Driver',
@@ -141,7 +147,7 @@ describe('ProfileService', () => {
   });
 
   it('throws NotFoundException for a missing driver profile', async () => {
-    prisma.driverProfile.findUnique.mockResolvedValue(null);
+    tx.driverProfile.findUnique.mockResolvedValue(null);
     await expect(
       service.updateDriverProfile('missing-user', { city: 'Pune' }),
     ).rejects.toThrow(NotFoundException);
@@ -179,8 +185,11 @@ describe('ProfileService', () => {
   });
 
   it('maps blank optional values to null', async () => {
-    prisma.driverProfile.findUnique.mockResolvedValue({ id: 'driver-1' });
-    prisma.driverProfile.update.mockResolvedValue({
+    tx.driverProfile.findUnique.mockResolvedValue({
+      id: 'driver-1',
+      onboardingStatus: 'REJECTED',
+    });
+    tx.driverProfile.update.mockResolvedValue({
       id: 'driver-1',
       name: 'Alex',
       phone: '9876543210',
@@ -194,6 +203,9 @@ describe('ProfileService', () => {
       languages: [],
       emergencyContactName: null,
       emergencyContactPhone: null,
+      onboardingStatus: 'REJECTED',
+      onboardingSubmittedAt: null,
+      rejectionReason: 'Fix address',
       verifiedAt: null,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -205,7 +217,7 @@ describe('ProfileService', () => {
       languages: [],
     });
 
-    expect(prisma.driverProfile.update).toHaveBeenCalledWith({
+    expect(tx.driverProfile.update).toHaveBeenCalledWith({
       where: { userId: 'user-1' },
       data: expect.objectContaining({
         address: null,
@@ -213,6 +225,54 @@ describe('ProfileService', () => {
         languages: [],
       }),
     });
+  });
+
+  it('blocks driver profile updates when onboarding is PENDING_REVIEW and leaves data untouched', async () => {
+    tx.driverProfile.findUnique.mockResolvedValue({
+      id: 'driver-1',
+      onboardingStatus: 'PENDING_REVIEW',
+    });
+
+    await expect(
+      service.updateDriverProfile('user-1', { city: 'Mumbai' }),
+    ).rejects.toThrow(ConflictException);
+
+    expect(tx.driverProfile.update).not.toHaveBeenCalled();
+  });
+
+  it('allows driver profile updates when onboarding is APPROVED', async () => {
+    tx.driverProfile.findUnique.mockResolvedValue({
+      id: 'driver-1',
+      onboardingStatus: 'APPROVED',
+    });
+    tx.driverProfile.update.mockResolvedValue({
+      id: 'driver-1',
+      name: 'Alex',
+      phone: '9876543210',
+      profilePhotoRef: null,
+      address: 'New Address',
+      city: 'Pune',
+      state: null,
+      country: null,
+      postalCode: null,
+      drivingExperienceYears: null,
+      languages: [],
+      emergencyContactName: null,
+      emergencyContactPhone: null,
+      onboardingStatus: 'APPROVED',
+      onboardingSubmittedAt: new Date(),
+      rejectionReason: null,
+      verifiedAt: new Date(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const updated = await service.updateDriverProfile('user-1', {
+      address: 'New Address',
+    });
+
+    expect(updated.address).toBe('New Address');
+    expect(tx.driverProfile.update).toHaveBeenCalledTimes(1);
   });
 
   it('submits onboarding from REJECTED as RESUBMITTED and resets user status to PENDING_VERIFICATION', async () => {

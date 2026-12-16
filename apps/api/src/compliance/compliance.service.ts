@@ -91,7 +91,7 @@ export class ComplianceService {
 
     const profile = await this.prisma.driverProfile.findUnique({
       where: { userId },
-      select: { id: true },
+      select: { id: true, onboardingStatus: true },
     });
 
     if (!profile) {
@@ -99,6 +99,8 @@ export class ComplianceService {
     }
 
     return this.storeDocument(
+      profile.id,
+      profile.onboardingStatus,
       { driverProfileId: profile.id, vehicleId: null },
       dto,
       file,
@@ -119,7 +121,11 @@ export class ComplianceService {
         status: 'CURRENT',
         driver: { is: { userId } },
       },
-      select: { id: true },
+      select: {
+        id: true,
+        driverProfileId: true,
+        driver: { select: { onboardingStatus: true } },
+      },
     });
 
     if (!vehicle) {
@@ -127,6 +133,8 @@ export class ComplianceService {
     }
 
     return this.storeDocument(
+      vehicle.driverProfileId,
+      vehicle.driver.onboardingStatus,
       { driverProfileId: null, vehicleId: vehicle.id },
       dto,
       file,
@@ -221,21 +229,72 @@ export class ComplianceService {
   }
 
   private async storeDocument(
+    driverProfileId: string,
+    initialOnboardingStatus: string | undefined,
     owner: DocumentOwner,
     dto: UploadComplianceDocumentDto,
     file: UploadedDocumentFile,
   ) {
     const mimeType = this.validateFile(file);
     const expiresAt = this.parseExpiry(dto);
+    const ownerWhere = owner.driverProfileId
+      ? { driverProfileId: owner.driverProfileId, vehicleId: null }
+      : { vehicleId: owner.vehicleId, driverProfileId: null };
+
+    if (initialOnboardingStatus === 'PENDING_REVIEW') {
+      const existingDocument = await this.prisma.complianceDocument.findFirst({
+        where: {
+          ...ownerWhere,
+          documentType: dto.documentType,
+          status: { not: 'REPLACED' },
+        },
+        orderBy: { submittedAt: 'desc' },
+        select: { status: true },
+      });
+
+      if (!existingDocument || existingDocument.status !== 'REJECTED') {
+        throw new ConflictException(
+          'Submitted onboarding information cannot be modified while under review',
+        );
+      }
+    }
+
     const storageKey = randomUUID();
 
+    // Persist bytes outside the database transaction so I/O never holds row locks.
     await this.storage.save(storageKey, file.buffer);
     try {
       const document = await this.prisma.$transaction(async (tx) => {
-        await this.lockDocumentOwner(tx, owner);
-        const ownerWhere = owner.driverProfileId
-          ? { driverProfileId: owner.driverProfileId, vehicleId: null }
-          : { vehicleId: owner.vehicleId, driverProfileId: null };
+        await tx.$queryRaw`
+          SELECT "id" FROM "driver_profiles"
+          WHERE "id" = ${driverProfileId}::uuid
+          FOR UPDATE
+        `;
+
+        const profile = await tx.driverProfile.findUnique({
+          where: { id: driverProfileId },
+          select: { id: true, onboardingStatus: true },
+        });
+
+        if (!profile) {
+          throw new NotFoundException('Driver profile not found');
+        }
+
+        if (owner.vehicleId) {
+          const currentVehicle = await tx.vehicle.findFirst({
+            where: {
+              id: owner.vehicleId,
+              driverProfileId,
+              status: 'CURRENT',
+            },
+            select: { id: true },
+          });
+
+          if (!currentVehicle) {
+            throw new NotFoundException('Current vehicle not found');
+          }
+        }
+
         const previous = await tx.complianceDocument.findFirst({
           where: {
             ...ownerWhere,
@@ -243,8 +302,17 @@ export class ComplianceService {
             status: { not: 'REPLACED' },
           },
           orderBy: { submittedAt: 'desc' },
-          select: { id: true },
+          select: { id: true, status: true },
         });
+
+        // While under review, allow replacement strictly for an existing REJECTED document.
+        if (profile.onboardingStatus === 'PENDING_REVIEW') {
+          if (!previous || previous.status !== 'REJECTED') {
+            throw new ConflictException(
+              'Submitted onboarding information cannot be modified while under review',
+            );
+          }
+        }
 
         if (previous) {
           await tx.complianceDocument.updateMany({
@@ -333,25 +401,6 @@ export class ComplianceService {
     return expiresAt;
   }
 
-  private async lockDocumentOwner(
-    tx: Prisma.TransactionClient,
-    owner: DocumentOwner,
-  ) {
-    if (owner.driverProfileId) {
-      await tx.$queryRaw`
-        SELECT "id" FROM "driver_profiles"
-        WHERE "id" = ${owner.driverProfileId}::uuid
-        FOR UPDATE
-      `;
-      return;
-    }
-
-    await tx.$queryRaw`
-      SELECT "id" FROM "vehicles"
-      WHERE "id" = ${owner.vehicleId}::uuid
-      FOR UPDATE
-    `;
-  }
 
   private async findOwnedDocument(userId: string, documentId: string) {
     const profile = await this.prisma.driverProfile.findUnique({
