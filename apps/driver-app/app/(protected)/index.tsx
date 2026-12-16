@@ -1,5 +1,5 @@
-import { SessionHomeScreen } from '@/features/auth/screens/SessionHomeScreen';
+import { OnboardingDashboardScreen } from '@/features/onboarding/screens/OnboardingDashboardScreen';
 
 export default function ProtectedIndexRoute() {
-  return <SessionHomeScreen />;
+  return <OnboardingDashboardScreen />;
 }

@@ -76,7 +76,8 @@ export function DashboardPage() {
     companies,
     pendingCompanies,
     drivers,
-    pendingDrivers,
+    pendingDriversReview,
+    pendingDriversSubmission,
     vehicles,
     pendingVehicles,
     documents,
@@ -87,7 +88,8 @@ export function DashboardPage() {
       { queryKey: ['dashboard', 'companies'], queryFn: () => adminService.listCompanies({ page: 1, limit: 5 }) },
       { queryKey: ['dashboard', 'companies-pending'], queryFn: () => adminService.listCompanies({ page: 1, limit: 1, approvalStatus: 'PENDING' }) },
       { queryKey: ['dashboard', 'drivers'], queryFn: () => adminService.listDrivers({ page: 1, limit: 5 }) },
-      { queryKey: ['dashboard', 'drivers-pending'], queryFn: () => adminService.listDrivers({ page: 1, limit: 1, verificationStatus: 'PENDING' }) },
+      { queryKey: ['dashboard', 'drivers-pending-review'], queryFn: () => adminService.listDrivers({ page: 1, limit: 1, onboardingStatus: 'PENDING_REVIEW' }) },
+      { queryKey: ['dashboard', 'drivers-pending-submission'], queryFn: () => adminService.listDrivers({ page: 1, limit: 1, onboardingStatus: 'PENDING_SUBMISSION' }) },
       { queryKey: ['dashboard', 'vehicles'], queryFn: () => adminService.listVehicles({ page: 1, limit: 1 }) },
       { queryKey: ['dashboard', 'vehicles-pending'], queryFn: () => adminService.listVehicles({ page: 1, limit: 1, status: 'CURRENT', verificationStatus: 'PENDING' }) },
       { queryKey: ['dashboard', 'documents'], queryFn: () => adminService.listDocuments({ page: 1, limit: 1 }) },
@@ -97,7 +99,7 @@ export function DashboardPage() {
   });
 
   const allQueries = [
-    companies, pendingCompanies, drivers, pendingDrivers, vehicles,
+    companies, pendingCompanies, drivers, pendingDriversReview, pendingDriversSubmission, vehicles,
     pendingVehicles, documents, pendingDocuments, audit,
   ];
   const failed = allQueries.some((query) => query.isError);
@@ -199,7 +201,7 @@ export function DashboardPage() {
           </div>
           <p className="m-0 text-[11px] text-muted-foreground">Items waiting for a Super Admin decision</p>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           <DashboardMetric
             to="/companies?approvalStatus=PENDING"
             label="Pending approvals"
@@ -211,14 +213,24 @@ export function DashboardPage() {
             detail="Company approvals"
           />
           <DashboardMetric
-            to="/drivers?verificationStatus=PENDING"
-            label="Pending verification"
-            value={pendingDrivers.data?.meta.total ?? '—'}
-            unavailable={pendingDrivers.isError}
-            loading={pendingDrivers.isLoading}
+            to="/drivers?onboardingStatus=PENDING_REVIEW"
+            label="Drivers awaiting review"
+            value={pendingDriversReview.data?.meta.total ?? '—'}
+            unavailable={pendingDriversReview.isError}
+            loading={pendingDriversReview.isLoading}
             icon={ShieldCheck}
             tone="amber"
-            detail="Driver profiles"
+            detail="Submitted for review"
+          />
+          <DashboardMetric
+            to="/drivers?onboardingStatus=PENDING_SUBMISSION"
+            label="Unsubmitted drivers"
+            value={pendingDriversSubmission.data?.meta.total ?? '—'}
+            unavailable={pendingDriversSubmission.isError}
+            loading={pendingDriversSubmission.isLoading}
+            icon={Users}
+            tone="teal"
+            detail="Completing onboarding"
           />
           <DashboardMetric
             to="/vehicles?status=CURRENT&verificationStatus=PENDING"

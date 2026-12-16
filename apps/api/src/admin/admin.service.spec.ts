@@ -373,6 +373,8 @@ describe('AdminService', () => {
       tx.driverProfile.findUnique.mockResolvedValue({
         id: driverProfileId,
         userId,
+        onboardingStatus: 'PENDING_REVIEW',
+        user: { status: 'PENDING_VERIFICATION' },
       });
       tx.user.updateMany.mockResolvedValue({ count: 1 });
 
@@ -418,16 +420,48 @@ describe('AdminService', () => {
       });
     });
 
+    it('should reject without mutating state when onboarding is not PENDING_REVIEW', async () => {
+      for (const onboardingStatus of [
+        'PENDING_SUBMISSION',
+        'REJECTED',
+        'APPROVED',
+      ] as const) {
+        jest.clearAllMocks();
+        tx.$queryRaw.mockResolvedValue([]);
+        tx.driverProfile.findUnique.mockResolvedValue({
+          id: driverProfileId,
+          userId,
+          onboardingStatus,
+          user: { status: 'PENDING_VERIFICATION' },
+        });
+
+        await expect(
+          service.rejectDriver(driverProfileId, reviewerId, 'Reason'),
+        ).rejects.toThrow(ConflictException);
+
+        expect(tx.user.updateMany).not.toHaveBeenCalled();
+        expect(tx.driverProfile.update).not.toHaveBeenCalled();
+        expect(tx.driverVerificationHistory.create).not.toHaveBeenCalled();
+        expect(tx.adminAuditLog.create).not.toHaveBeenCalled();
+      }
+    });
+
     it('should throw ConflictException when driver status has changed', async () => {
       tx.driverProfile.findUnique.mockResolvedValue({
         id: driverProfileId,
         userId,
+        onboardingStatus: 'PENDING_REVIEW',
+        user: { status: 'PENDING_VERIFICATION' },
       });
       tx.user.updateMany.mockResolvedValue({ count: 0 });
 
       await expect(
         service.rejectDriver(driverProfileId, reviewerId, 'Reason'),
       ).rejects.toThrow(ConflictException);
+
+      expect(tx.driverProfile.update).not.toHaveBeenCalled();
+      expect(tx.driverVerificationHistory.create).not.toHaveBeenCalled();
+      expect(tx.adminAuditLog.create).not.toHaveBeenCalled();
     });
   });
 

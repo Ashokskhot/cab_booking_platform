@@ -21,14 +21,14 @@ function getStatusTone(status?: string): StatusTone {
   return 'neutral';
 }
 
-export function StatusBadge({ status }: { status?: string }) {
-  const label = status ? status.replaceAll('_', ' ') : 'UNKNOWN';
+export function StatusBadge({ status, label }: { status?: string; label?: string }) {
+  const displayLabel = label ?? (status ? status.replaceAll('_', ' ') : 'UNKNOWN');
   return (
     <Badge
       variant="outline"
       className={`inline-flex h-5 items-center rounded-sm border px-2 text-[10px] font-semibold tracking-tight ${statusStyles[getStatusTone(status)]}`}
     >
-      {label}
+      {displayLabel}
     </Badge>
   );
 }

@@ -89,15 +89,6 @@ export class ProfileService {
   }
 
   async updateDriverProfile(userId: string, dto: UpdateDriverProfileDto) {
-    const existing = await this.prisma.driverProfile.findUnique({
-      where: { userId },
-      select: { id: true },
-    });
-
-    if (!existing) {
-      throw new NotFoundException('Driver profile not found');
-    }
-
     const data: Prisma.DriverProfileUpdateInput = {};
     if (dto.fullName !== undefined) data.name = dto.fullName.trim();
     if (dto.phone !== undefined) data.phone = dto.phone.trim();
@@ -120,9 +111,32 @@ export class ProfileService {
       data.emergencyContactPhone = this.trimOrNull(dto.emergencyContactPhone);
     }
 
-    const profile = await this.prisma.driverProfile.update({
-      where: { userId },
-      data,
+    const profile = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`
+        SELECT "id" FROM "driver_profiles"
+        WHERE "user_id" = ${userId}::uuid
+        FOR UPDATE
+      `;
+
+      const existing = await tx.driverProfile.findUnique({
+        where: { userId },
+        select: { id: true, onboardingStatus: true },
+      });
+
+      if (!existing) {
+        throw new NotFoundException('Driver profile not found');
+      }
+
+      if (existing.onboardingStatus === 'PENDING_REVIEW') {
+        throw new ConflictException(
+          'Submitted onboarding information cannot be modified while under review',
+        );
+      }
+
+      return tx.driverProfile.update({
+        where: { userId },
+        data,
+      });
     });
 
     return this.driverView(profile);

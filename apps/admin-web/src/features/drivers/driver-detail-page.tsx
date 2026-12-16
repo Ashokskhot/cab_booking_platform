@@ -12,9 +12,87 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { adminService } from '@/features/admin/services/admin.service';
+import type { DriverDocumentItem } from '@/features/admin/types/admin.types';
 import { apiErrorMessage } from '@/lib/api-error';
 
 type DriverAction = 'verify' | 'reject' | 'suspend' | 'reactivate';
+
+function DriverDocumentHistoryCard({
+  title,
+  description,
+  emptyTitle,
+  emptyDescription,
+  documents,
+}: {
+  title: string;
+  description: string;
+  emptyTitle: string;
+  emptyDescription: string;
+  documents: DriverDocumentItem[];
+}) {
+  return (
+    <Card className="mb-4 py-0">
+      <CardContent className="p-5 sm:p-7">
+        <div className="mb-4">
+          <div>
+            <h2 className="m-0 text-sm font-extrabold tracking-tight text-foreground">{title}</h2>
+            <p className="mb-0 mt-1 text-[11px] text-muted-foreground">{description}</p>
+          </div>
+        </div>
+        {documents.length ? (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Document type</TableHead>
+                <TableHead>Review status</TableHead>
+                <TableHead>Submitted</TableHead>
+                <TableHead>Expires</TableHead>
+                <TableHead>Rejection reason</TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {documents.map((document) => (
+                <TableRow
+                  key={document.id}
+                  className={document.status === 'REPLACED' ? 'opacity-75' : undefined}
+                >
+                  <TableCell>
+                    <div className="grid gap-0.5">
+                      <span>{document.documentType.replaceAll('_', ' ')}</span>
+                      {document.replacesDocumentId && (
+                        <Link
+                          className="text-[10px] font-medium text-primary hover:underline"
+                          to={`/compliance/${document.replacesDocumentId}`}
+                        >
+                          Replaces previous submission
+                        </Link>
+                      )}
+                      {document.status === 'REPLACED' && (
+                        <span className="text-[10px] text-muted-foreground">Superseded by newer version</span>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell><StatusBadge status={document.status} /></TableCell>
+                  <TableCell>{new Date(document.submittedAt).toLocaleDateString()}</TableCell>
+                  <TableCell>{document.expiresAt ? new Date(document.expiresAt).toLocaleDateString() : 'No expiry'}</TableCell>
+                  <TableCell>{document.rejectionReason || '—'}</TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="outline" size="sm" asChild>
+                      <Link to={`/compliance/${document.id}`}>Review</Link>
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        ) : (
+          <StateMessage title={emptyTitle} description={emptyDescription} />
+        )}
+      </CardContent>
+    </Card>
+  );
+}
 
 export function DriverDetailPage() {
   const { driverId } = useParams();
@@ -74,13 +152,23 @@ export function DriverDetailPage() {
                   <h2 className="m-0 text-xl font-extrabold tracking-tight text-foreground">{query.data.name}</h2>
                   <p className="mb-0 mt-1 text-xs text-muted-foreground">{query.data.user.email}</p>
                 </div>
-                <div className="flex flex-wrap justify-start gap-1.5 sm:justify-end">
-                  <StatusBadge status={query.data.onboardingStatus} />
-                  <StatusBadge status={query.data.user.status} />
+                <div className="flex flex-wrap justify-start gap-2 sm:justify-end">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="text-[10px] font-semibold text-muted-foreground">Onboarding</span>
+                    <StatusBadge status={query.data.onboardingStatus} />
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="text-[10px] font-semibold text-muted-foreground">Account</span>
+                    <StatusBadge status={query.data.user.status} />
+                  </span>
                   {query.data.eligibility && (
-                    <StatusBadge
-                      status={query.data.eligibility.dispatchEligible ? 'APPROVED' : 'PENDING'}
-                    />
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="text-[10px] font-semibold text-muted-foreground">Dispatch</span>
+                      <StatusBadge
+                        status={query.data.eligibility.dispatchEligible ? 'APPROVED' : 'PENDING'}
+                        label={query.data.eligibility.dispatchEligible ? 'Eligible' : 'Not eligible'}
+                      />
+                    </span>
                   )}
                 </div>
               </div>
@@ -144,13 +232,24 @@ export function DriverDetailPage() {
                   <div className="rounded-md border border-border bg-muted/40 p-3.5">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">Dispatch eligibility</span>
-                      <StatusBadge status={query.data.eligibility.dispatchEligible ? 'APPROVED' : 'REJECTED'} />
+                      <StatusBadge
+                        status={query.data.eligibility.dispatchEligible ? 'APPROVED' : 'PENDING'}
+                        label={query.data.eligibility.dispatchEligible ? 'Eligible' : 'Not eligible'}
+                      />
                     </div>
-                    <p className="mb-0 mt-2 text-xs text-muted-foreground">
-                      {query.data.eligibility.dispatchEligible
-                        ? 'Driver meets all active onboarding, vehicle, and document requirements.'
-                        : query.data.eligibility.dispatchBlockers[0] || 'Requirements incomplete.'}
-                    </p>
+                    {query.data.eligibility.dispatchEligible ? (
+                      <p className="mb-0 mt-2 text-xs text-muted-foreground">
+                        Driver meets all active onboarding, vehicle, and document requirements.
+                      </p>
+                    ) : query.data.eligibility.dispatchBlockers.length ? (
+                      <ul className="mb-0 mt-2 list-disc space-y-1 pl-4 text-xs text-muted-foreground">
+                        {query.data.eligibility.dispatchBlockers.map((blocker) => (
+                          <li key={blocker}>{blocker}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="mb-0 mt-2 text-xs text-muted-foreground">Requirements incomplete.</p>
+                    )}
                   </div>
                 </div>
                 {query.data.eligibility.approvalBlockers.length > 0 && (
@@ -234,55 +333,21 @@ export function DriverDetailPage() {
             </CardContent>
           </Card>
 
-          <Card className="mb-4 py-0">
-            <CardContent className="p-5 sm:p-7">
-              <div className="mb-4">
-                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-foreground">Driver documents</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Private driver document content is accessed through the secure review flow.</p></div>
-              </div>
-              {query.data.documents.length ? (
-                <Table>
-                  <TableHeader><TableRow><TableHead>Document type</TableHead><TableHead>Review status</TableHead><TableHead>Submitted</TableHead><TableHead>Expires</TableHead><TableHead>Rejection reason</TableHead><TableHead /></TableRow></TableHeader>
-                  <TableBody>{query.data.documents.map((document) => (
-                    <TableRow key={document.id}>
-                      <TableCell>{document.documentType.replaceAll('_', ' ')}</TableCell>
-                      <TableCell><StatusBadge status={document.status} /></TableCell>
-                      <TableCell>{new Date(document.submittedAt).toLocaleDateString()}</TableCell>
-                      <TableCell>{document.expiresAt ? new Date(document.expiresAt).toLocaleDateString() : 'No expiry'}</TableCell>
-                      <TableCell>{document.rejectionReason || '—'}</TableCell>
-                      <TableCell className="text-right"><Button variant="outline" size="sm" asChild><Link to={`/compliance/${document.id}`}>Review</Link></Button></TableCell>
-                    </TableRow>
-                  ))}</TableBody>
-                </Table>
-              ) : (
-                <StateMessage title="No driver documents" description="This driver has not submitted any driver compliance documents." />
-              )}
-            </CardContent>
-          </Card>
+          <DriverDocumentHistoryCard
+            title="Driver documents"
+            description="Private driver document content is accessed through the secure review flow."
+            emptyTitle="No driver documents"
+            emptyDescription="This driver has not submitted any driver compliance documents."
+            documents={query.data.documents}
+          />
 
-          <Card className="mb-4 py-0">
-            <CardContent className="p-5 sm:p-7">
-              <div className="mb-4">
-                <div><h2 className="m-0 text-sm font-extrabold tracking-tight text-foreground">Current vehicle documents</h2><p className="mb-0 mt-1 text-[11px] text-muted-foreground">Compliance documents attached to the driver's current vehicle.</p></div>
-              </div>
-              {query.data.vehicleDocuments?.length ? (
-                <Table>
-                  <TableHeader><TableRow><TableHead>Document type</TableHead><TableHead>Review status</TableHead><TableHead>Submitted</TableHead><TableHead>Expires</TableHead><TableHead>Rejection reason</TableHead><TableHead /></TableRow></TableHeader>
-                  <TableBody>{query.data.vehicleDocuments.map((document) => (
-                    <TableRow key={document.id}>
-                      <TableCell>{document.documentType.replaceAll('_', ' ')}</TableCell>
-                      <TableCell><StatusBadge status={document.status} /></TableCell>
-                      <TableCell>{new Date(document.submittedAt).toLocaleDateString()}</TableCell>
-                      <TableCell>{document.expiresAt ? new Date(document.expiresAt).toLocaleDateString() : 'No expiry'}</TableCell>
-                      <TableCell>{document.rejectionReason || '—'}</TableCell>
-                      <TableCell className="text-right"><Button variant="outline" size="sm" asChild><Link to={`/compliance/${document.id}`}>Review</Link></Button></TableCell>
-                    </TableRow>
-                  ))}</TableBody>
-                </Table>
-              ) : (
-                <StateMessage title="No vehicle documents" description="No compliance documents are attached to the current vehicle." />
-              )}
-            </CardContent>
-          </Card>
+          <DriverDocumentHistoryCard
+            title="Current vehicle documents"
+            description="Compliance documents attached to the driver's current vehicle."
+            emptyTitle="No vehicle documents"
+            emptyDescription="No compliance documents are attached to the current vehicle."
+            documents={query.data.vehicleDocuments ?? []}
+          />
 
           <Card className="mb-4 py-0">
             <CardContent className="p-5 sm:p-7">
@@ -330,20 +395,18 @@ export function DriverDetailPage() {
             </CardContent>
           </Card>
 
-          {query.data.user.status === 'PENDING_VERIFICATION' && (
-            <div className="my-4 flex justify-end gap-2">
-              <Button variant="outline" onClick={() => setAction('reject')}>Reject onboarding</Button>
-              <Button
-                disabled={
-                  query.data.onboardingStatus !== 'PENDING_REVIEW' ||
-                  !query.data.eligibility?.canApproveDriverOnboarding
-                }
-                onClick={() => setAction('verify')}
-              >
-                Approve driver onboarding
-              </Button>
-            </div>
-          )}
+          {query.data.user.status === 'PENDING_VERIFICATION' &&
+            query.data.onboardingStatus === 'PENDING_REVIEW' && (
+              <div className="my-4 flex justify-end gap-2">
+                <Button variant="outline" onClick={() => setAction('reject')}>Reject onboarding</Button>
+                <Button
+                  disabled={!query.data.eligibility?.canApproveDriverOnboarding}
+                  onClick={() => setAction('verify')}
+                >
+                  Approve driver onboarding
+                </Button>
+              </div>
+            )}
           {query.data.user.status === 'ACTIVE' && (
             <div className="my-4 flex justify-end gap-2">
               <Button variant="destructive" onClick={() => setAction('suspend')}>Suspend account</Button>

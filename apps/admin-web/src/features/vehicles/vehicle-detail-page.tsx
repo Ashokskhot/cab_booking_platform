@@ -32,6 +32,7 @@ export function VehicleDetailPage() {
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['vehicle', vehicleId] });
       await queryClient.invalidateQueries({ queryKey: ['vehicles'] });
+      await queryClient.invalidateQueries({ queryKey: ['driver'] });
       await queryClient.invalidateQueries({ queryKey: ['documents'] });
       await queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       await queryClient.invalidateQueries({ queryKey: ['audit'] });
@@ -77,21 +78,35 @@ export function VehicleDetailPage() {
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {[
-                  ['Type', query.data.vehicleType],
-                  ['Manufacturer', query.data.manufacturer],
-                  ['Model', query.data.model],
-                  ['Manufacturing year', query.data.manufacturingYear?.toString()],
-                  ['Seating capacity', query.data.seatingCapacity?.toString()],
-                  ['Fuel type', query.data.fuelType],
-                  ['Color', query.data.color],
-                  ['Registered', new Date(query.data.createdAt).toLocaleString()],
-                  ['Rejection reason', query.data.rejectionReason],
-                  ['Replaces vehicle', query.data.replacesVehicleId],
-                  ['Replacement vehicle', query.data.replacedBy?.registrationNumber],
-                ].map(([label, value]) => (
+                  { label: 'Type', content: query.data.vehicleType },
+                  { label: 'Manufacturer', content: query.data.manufacturer || 'Not provided' },
+                  { label: 'Model', content: query.data.model || 'Not provided' },
+                  { label: 'Manufacturing year', content: query.data.manufacturingYear?.toString() || 'Not provided' },
+                  { label: 'Seating capacity', content: query.data.seatingCapacity?.toString() || 'Not provided' },
+                  { label: 'Fuel type', content: query.data.fuelType || 'Not provided' },
+                  { label: 'Color', content: query.data.color || 'Not provided' },
+                  { label: 'Registered', content: new Date(query.data.createdAt).toLocaleString() },
+                  { label: 'Rejection reason', content: query.data.rejectionReason || 'None' },
+                  {
+                    label: 'Replaces vehicle',
+                    content: query.data.replacesVehicleId ? (
+                      <Link className="font-semibold text-primary hover:underline" to={`/vehicles/${query.data.replacesVehicleId}`}>
+                        View previous vehicle
+                      </Link>
+                    ) : 'Not a replacement',
+                  },
+                  {
+                    label: 'Replacement vehicle',
+                    content: query.data.replacedBy ? (
+                      <Link className="font-semibold text-primary hover:underline" to={`/vehicles/${query.data.replacedBy.id}`}>
+                        {query.data.replacedBy.registrationNumber} ({query.data.replacedBy.verificationStatus})
+                      </Link>
+                    ) : 'Current version',
+                  },
+                ].map(({ label, content }) => (
                   <div className="grid min-w-0 gap-1.5 rounded-md border border-border bg-muted/50 p-3.5" key={label}>
                     <span className="text-[9px] font-bold tracking-wider text-muted-foreground uppercase">{label}</span>
-                    <strong className="wrap-break-word text-xs font-semibold leading-relaxed text-foreground">{value || 'Not provided'}</strong>
+                    <strong className="wrap-break-word text-xs font-semibold leading-relaxed text-foreground">{content}</strong>
                   </div>
                 ))}
               </div>
@@ -104,13 +119,21 @@ export function VehicleDetailPage() {
               </div>
               {query.data.documents?.length ? (
                 <Table>
-                  <TableHeader><TableRow><TableHead>Document type</TableHead><TableHead>Status</TableHead><TableHead>Submitted</TableHead><TableHead>Expires</TableHead><TableHead /></TableRow></TableHeader>
+                  <TableHeader><TableRow><TableHead>Document type</TableHead><TableHead>Status</TableHead><TableHead>Submitted</TableHead><TableHead>Expires</TableHead><TableHead>Rejection reason</TableHead><TableHead /></TableRow></TableHeader>
                   <TableBody>{query.data.documents.map((document) => (
                     <TableRow key={document.id}>
-                      <TableCell>{document.documentType.replaceAll('_', ' ')}</TableCell>
+                      <TableCell>
+                        <div className="grid gap-0.5">
+                          <span>{document.documentType.replaceAll('_', ' ')}</span>
+                          {document.replacesDocumentId && (
+                            <span className="text-[10px] text-muted-foreground">Replacement submission</span>
+                          )}
+                        </div>
+                      </TableCell>
                       <TableCell><StatusBadge status={document.status} /></TableCell>
                       <TableCell>{new Date(document.submittedAt).toLocaleDateString()}</TableCell>
                       <TableCell>{document.expiresAt ? new Date(document.expiresAt).toLocaleDateString() : 'No expiry'}</TableCell>
+                      <TableCell>{document.rejectionReason || '—'}</TableCell>
                       <TableCell className="text-right"><Button variant="outline" size="sm" asChild><Link to={`/compliance/${document.id}`}>Review</Link></Button></TableCell>
                     </TableRow>
                   ))}</TableBody>

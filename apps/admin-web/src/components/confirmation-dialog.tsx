@@ -24,6 +24,55 @@ type ConfirmationDialogProps = {
   onConfirm: (reason?: string) => void;
 };
 
+function ConfirmationDialogBody({
+  title,
+  description,
+  confirmLabel,
+  destructive,
+  requireReason,
+  reasonLabel,
+  pending,
+  onOpenChange,
+  onConfirm,
+}: Omit<ConfirmationDialogProps, 'open'>) {
+  const [reason, setReason] = useState('');
+
+  return (
+    <DialogContent>
+      <DialogHeader>
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription>{description}</DialogDescription>
+      </DialogHeader>
+      <DialogBody>
+        {requireReason && (
+          <div className="grid gap-2">
+            <label className="text-xs font-semibold text-foreground" htmlFor="confirmation-reason">{reasonLabel}</label>
+            <Input
+              id="confirmation-reason"
+              value={reason}
+              maxLength={1000}
+              onChange={(event) => setReason(event.target.value)}
+              placeholder="Enter a reason"
+            />
+          </div>
+        )}
+      </DialogBody>
+      <DialogFooter>
+        <Button variant="outline" onClick={() => onOpenChange(false)}>
+          Cancel
+        </Button>
+        <Button
+          variant={destructive ? 'destructive' : 'default'}
+          disabled={pending || (requireReason && reason.trim().length === 0)}
+          onClick={() => onConfirm(requireReason ? reason.trim() : undefined)}
+        >
+          {pending ? 'Please wait…' : confirmLabel}
+        </Button>
+      </DialogFooter>
+    </DialogContent>
+  );
+}
+
 export function ConfirmationDialog({
   open,
   title,
@@ -36,42 +85,21 @@ export function ConfirmationDialog({
   onOpenChange,
   onConfirm,
 }: ConfirmationDialogProps) {
-  const [reason, setReason] = useState('');
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        <DialogBody>
-          {requireReason && (
-            <div className="grid gap-2">
-              <label className="text-xs font-semibold text-foreground" htmlFor="confirmation-reason">{reasonLabel}</label>
-              <Input
-                id="confirmation-reason"
-                value={reason}
-                maxLength={1000}
-                onChange={(event) => setReason(event.target.value)}
-                placeholder="Enter a reason"
-              />
-            </div>
-          )}
-        </DialogBody>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-          <Button
-            variant={destructive ? 'destructive' : 'default'}
-            disabled={pending || (requireReason && reason.trim().length === 0)}
-            onClick={() => onConfirm(requireReason ? reason.trim() : undefined)}
-          >
-            {pending ? 'Please wait…' : confirmLabel}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
+      {open ? (
+        <ConfirmationDialogBody
+          title={title}
+          description={description}
+          confirmLabel={confirmLabel}
+          destructive={destructive}
+          requireReason={requireReason}
+          reasonLabel={reasonLabel}
+          pending={pending}
+          onOpenChange={onOpenChange}
+          onConfirm={onConfirm}
+        />
+      ) : null}
     </Dialog>
   );
 }

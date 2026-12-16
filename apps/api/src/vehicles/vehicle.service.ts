@@ -56,11 +56,9 @@ export class VehicleService {
   constructor(private readonly prisma: PrismaService) {}
 
   async register(userId: string, dto: CreateVehicleDto) {
-    const driverProfileId = await this.driverProfileId(userId);
-
     try {
       const vehicle = await this.prisma.$transaction(async (tx) => {
-        await this.lockDriver(tx, driverProfileId);
+        const driverProfileId = await this.lockMutableDriver(tx, userId);
         const current = await tx.vehicle.findFirst({
           where: { driverProfileId, status: 'CURRENT' },
           select: { id: true },
@@ -110,27 +108,29 @@ export class VehicleService {
   }
 
   async updateCurrent(userId: string, dto: UpdateVehicleDto) {
-    const driverProfileId = await this.driverProfileId(userId);
-    const current = await this.prisma.vehicle.findFirst({
-      where: { driverProfileId, status: 'CURRENT' },
-      select: { id: true },
-    });
-
-    if (!current) {
-      throw new NotFoundException('Current vehicle not found');
-    }
-
     try {
-      const vehicle = await this.prisma.vehicle.update({
-        where: { id: current.id },
-        data: {
-          ...this.updateData(dto),
-          verificationStatus: 'PENDING',
-          verifiedAt: null,
-          verifiedByUserId: null,
-          rejectionReason: null,
-        },
-        select: VEHICLE_SELECT,
+      const vehicle = await this.prisma.$transaction(async (tx) => {
+        const driverProfileId = await this.lockMutableDriver(tx, userId);
+        const current = await tx.vehicle.findFirst({
+          where: { driverProfileId, status: 'CURRENT' },
+          select: { id: true },
+        });
+
+        if (!current) {
+          throw new NotFoundException('Current vehicle not found');
+        }
+
+        return tx.vehicle.update({
+          where: { id: current.id },
+          data: {
+            ...this.updateData(dto),
+            verificationStatus: 'PENDING',
+            verifiedAt: null,
+            verifiedByUserId: null,
+            rejectionReason: null,
+          },
+          select: VEHICLE_SELECT,
+        });
       });
 
       return this.vehicleView(vehicle);
@@ -140,11 +140,9 @@ export class VehicleService {
   }
 
   async replace(userId: string, dto: CreateVehicleDto) {
-    const driverProfileId = await this.driverProfileId(userId);
-
     try {
       const vehicle = await this.prisma.$transaction(async (tx) => {
-        await this.lockDriver(tx, driverProfileId);
+        const driverProfileId = await this.lockMutableDriver(tx, userId);
         const current = await tx.vehicle.findFirst({
           where: { driverProfileId, status: 'CURRENT' },
           select: { id: true, registrationNumber: true },
@@ -194,15 +192,32 @@ export class VehicleService {
     return profile.id;
   }
 
-  private async lockDriver(
+  private async lockMutableDriver(
     tx: Prisma.TransactionClient,
-    driverProfileId: string,
-  ): Promise<void> {
+    userId: string,
+  ): Promise<string> {
     await tx.$queryRaw`
       SELECT "id" FROM "driver_profiles"
-      WHERE "id" = ${driverProfileId}::uuid
+      WHERE "user_id" = ${userId}::uuid
       FOR UPDATE
     `;
+
+    const profile = await tx.driverProfile.findUnique({
+      where: { userId },
+      select: { id: true, onboardingStatus: true },
+    });
+
+    if (!profile) {
+      throw new NotFoundException('Driver profile not found');
+    }
+
+    if (profile.onboardingStatus === 'PENDING_REVIEW') {
+      throw new ConflictException(
+        'Submitted onboarding information cannot be modified while under review',
+      );
+    }
+
+    return profile.id;
   }
 
   private vehicleData(dto: CreateVehicleDto, driverProfileId: string) {

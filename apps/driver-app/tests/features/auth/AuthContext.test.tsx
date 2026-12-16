@@ -1,3 +1,4 @@
+import { AxiosError, AxiosHeaders, type AxiosAdapter, type InternalAxiosRequestConfig } from 'axios';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Button, Text } from 'react-native';
 
@@ -21,12 +22,39 @@ function createMemoryStorage(initial: AuthTokenPair | null = null): TokenStorage
   };
 }
 
-function jsonResponse(status: number, body: unknown): Response {
-  return {
-    ok: status >= 200 && status < 300,
-    status,
-    text: async () => JSON.stringify(body),
-  } as unknown as Response;
+function makeAdapter(
+  handler: (
+    url: string,
+    config: InternalAxiosRequestConfig,
+  ) => Promise<{ status: number; body: unknown }> | { status: number; body: unknown },
+): jest.MockedFunction<AxiosAdapter> {
+  return jest.fn(async (config: InternalAxiosRequestConfig) => {
+    const fullUrl = `${config.baseURL ?? ''}${config.url ?? ''}`;
+    const result = await handler(fullUrl, config);
+    if (result.status >= 200 && result.status < 300) {
+      return {
+        data: result.body,
+        status: result.status,
+        statusText: 'OK',
+        headers: new AxiosHeaders(),
+        config,
+      };
+    }
+
+    throw new AxiosError(
+      `Request failed with status code ${result.status}`,
+      AxiosError.ERR_BAD_REQUEST,
+      config,
+      {},
+      {
+        data: result.body,
+        status: result.status,
+        statusText: 'Error',
+        headers: new AxiosHeaders(),
+        config,
+      },
+    );
+  });
 }
 
 function Harness({
@@ -74,9 +102,9 @@ function Harness({
 describe('AuthContext', () => {
   it('hydrates to unauthenticated immediately when no credentials are stored', async () => {
     const storage = createMemoryStorage(null);
-    const fetchMock = jest.fn();
+    const adapter = jest.fn();
     const client = createApiClient({
-      fetchImpl: fetchMock as unknown as typeof fetch,
+      adapter,
       storage,
       getBaseUrl: () => 'http://10.162.118.228:3000/api/v1',
     });
@@ -90,7 +118,7 @@ describe('AuthContext', () => {
     await waitFor(() => {
       expect(screen.getByTestId('auth-status').props.children).toBe('unauthenticated');
     });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(adapter).not.toHaveBeenCalled();
   });
 
   it('hydrates valid stored driver session including PENDING_VERIFICATION status', async () => {
@@ -98,8 +126,9 @@ describe('AuthContext', () => {
       accessToken: 'valid-acc',
       refreshToken: 'valid-ref',
     });
-    const fetchMock = jest.fn(async () =>
-      jsonResponse(200, {
+    const adapter = makeAdapter(() => ({
+      status: 200,
+      body: {
         success: true,
         message: 'OK',
         data: {
@@ -109,10 +138,10 @@ describe('AuthContext', () => {
           status: 'PENDING_VERIFICATION',
         },
         meta: null,
-      }),
-    );
+      },
+    }));
     const client = createApiClient({
-      fetchImpl: fetchMock as unknown as typeof fetch,
+      adapter,
       storage,
       getBaseUrl: () => 'http://10.162.118.228:3000/api/v1',
     });
@@ -136,51 +165,60 @@ describe('AuthContext', () => {
       accessToken: 'expired-acc',
       refreshToken: 'valid-ref',
     });
-    const fetchMock = jest.fn(async (url: string, init?: RequestInit) => {
+    const adapter = makeAdapter((url, config) => {
       if (url.endsWith('/auth/refresh')) {
-        return jsonResponse(201, {
+        return {
+          status: 201,
+          body: {
+            success: true,
+            message: 'OK',
+            data: {
+              accessToken: 'fresh-acc',
+              refreshToken: 'fresh-ref',
+              expiresIn: '15m',
+              user: {
+                id: 'd1',
+                email: 'driver@example.com',
+                role: 'DRIVER',
+                status: 'REJECTED',
+              },
+            },
+            meta: null,
+          },
+        };
+      }
+
+      const auth = config.headers.get('Authorization');
+      if (auth === 'Bearer expired-acc') {
+        return {
+          status: 401,
+          body: {
+            success: false,
+            message: 'Unauthorized',
+            error: { code: 'UNAUTHORIZED', details: null },
+            meta: null,
+          },
+        };
+      }
+
+      return {
+        status: 200,
+        body: {
           success: true,
           message: 'OK',
           data: {
-            accessToken: 'fresh-acc',
-            refreshToken: 'fresh-ref',
-            expiresIn: '15m',
-            user: {
-              id: 'd1',
-              email: 'driver@example.com',
-              role: 'DRIVER',
-              status: 'REJECTED',
-            },
+            id: 'd1',
+            email: 'driver@example.com',
+            role: 'DRIVER',
+            status: 'REJECTED',
           },
           meta: null,
-        });
-      }
-
-      const auth = (init?.headers as Record<string, string>)?.Authorization;
-      if (auth === 'Bearer expired-acc') {
-        return jsonResponse(401, {
-          success: false,
-          message: 'Unauthorized',
-          error: { code: 'UNAUTHORIZED', details: null },
-          meta: null,
-        });
-      }
-
-      return jsonResponse(200, {
-        success: true,
-        message: 'OK',
-        data: {
-          id: 'd1',
-          email: 'driver@example.com',
-          role: 'DRIVER',
-          status: 'REJECTED',
         },
-        meta: null,
-      });
+      };
     });
 
     const client = createApiClient({
-      fetchImpl: fetchMock as unknown as typeof fetch,
+      adapter,
       storage,
       getBaseUrl: () => 'http://10.162.118.228:3000/api/v1',
     });
@@ -209,8 +247,9 @@ describe('AuthContext', () => {
       accessToken: 'company-acc',
       refreshToken: 'company-ref',
     });
-    const fetchMock = jest.fn(async () =>
-      jsonResponse(200, {
+    const adapter = makeAdapter(() => ({
+      status: 200,
+      body: {
         success: true,
         message: 'OK',
         data: {
@@ -220,11 +259,11 @@ describe('AuthContext', () => {
           status: 'ACTIVE',
         },
         meta: null,
-      }),
-    );
+      },
+    }));
 
     const client = createApiClient({
-      fetchImpl: fetchMock as unknown as typeof fetch,
+      adapter,
       storage,
       getBaseUrl: () => 'http://10.162.118.228:3000/api/v1',
     });
@@ -245,16 +284,17 @@ describe('AuthContext', () => {
       accessToken: 'expired-acc',
       refreshToken: 'invalid-ref',
     });
-    const badFetch = jest.fn(async () =>
-      jsonResponse(401, {
+    const badAdapter = makeAdapter(() => ({
+      status: 401,
+      body: {
         success: false,
         message: 'Invalid refresh token',
         error: { code: 'UNAUTHORIZED', details: null },
         meta: null,
-      }),
-    );
+      },
+    }));
     const badClient = createApiClient({
-      fetchImpl: badFetch as unknown as typeof fetch,
+      adapter: badAdapter,
       storage: badStorage,
       getBaseUrl: () => 'http://10.162.118.228:3000/api/v1',
     });
@@ -275,45 +315,54 @@ describe('AuthContext', () => {
     const storage = createMemoryStorage(null);
     let loginRole: 'DRIVER' | 'SUPER_ADMIN' = 'SUPER_ADMIN';
 
-    const fetchMock = jest.fn(async (url: string) => {
+    const adapter = makeAdapter((url) => {
       if (url.endsWith('/auth/register/driver')) {
-        return jsonResponse(201, {
-          success: true,
-          message: 'Operation completed successfully',
-          data: { message: 'Registration successful. Driver verification pending.' },
-          meta: null,
-        });
+        return {
+          status: 201,
+          body: {
+            success: true,
+            message: 'Operation completed successfully',
+            data: { message: 'Registration successful. Driver verification pending.' },
+            meta: null,
+          },
+        };
       }
 
       if (url.endsWith('/auth/login')) {
-        return jsonResponse(201, {
-          success: true,
-          message: 'Operation completed successfully',
-          data: {
-            accessToken: 'acc-1',
-            refreshToken: 'ref-1',
-            expiresIn: '15m',
-            user: {
-              id: 'u1',
-              email: 'driver@example.com',
-              role: loginRole,
-              status: 'ACTIVE',
+        return {
+          status: 201,
+          body: {
+            success: true,
+            message: 'Operation completed successfully',
+            data: {
+              accessToken: 'acc-1',
+              refreshToken: 'ref-1',
+              expiresIn: '15m',
+              user: {
+                id: 'u1',
+                email: 'driver@example.com',
+                role: loginRole,
+                status: 'ACTIVE',
+              },
             },
+            meta: null,
           },
-          meta: null,
-        });
+        };
       }
 
-      return jsonResponse(201, {
-        success: true,
-        message: 'Operation completed successfully',
-        data: { message: 'Logged out successfully' },
-        meta: null,
-      });
+      return {
+        status: 201,
+        body: {
+          success: true,
+          message: 'Operation completed successfully',
+          data: { message: 'Logged out successfully' },
+          meta: null,
+        },
+      };
     });
 
     const client = createApiClient({
-      fetchImpl: fetchMock as unknown as typeof fetch,
+      adapter,
       storage,
       getBaseUrl: () => 'http://10.162.118.228:3000/api/v1',
     });

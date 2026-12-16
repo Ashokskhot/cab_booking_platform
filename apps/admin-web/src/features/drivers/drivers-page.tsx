@@ -27,7 +27,13 @@ export function DriversPage() {
   const verificationStatus = ['ALL', 'PENDING', 'APPROVED', 'REJECTED'].find(
     (value) => value === searchParams.get('verificationStatus'),
   ) ?? 'ALL';
-  const [onboardingStatus, setOnboardingStatus] = useState('ALL');
+  const onboardingStatus = [
+    'ALL',
+    'PENDING_SUBMISSION',
+    'PENDING_REVIEW',
+    'APPROVED',
+    'REJECTED',
+  ].find((value) => value === searchParams.get('onboardingStatus')) ?? 'ALL';
   const [search, setSearch] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const [action, setAction] = useState<DriverAction | null>(null);
@@ -53,6 +59,16 @@ export function DriversPage() {
       const next = new URLSearchParams(current);
       if (value === 'ALL') next.delete('verificationStatus');
       else next.set('verificationStatus', value);
+      return next;
+    }, { replace: true });
+    setPage(1);
+  }
+
+  function updateOnboardingStatus(value: string) {
+    setSearchParams((current) => {
+      const next = new URLSearchParams(current);
+      if (value === 'ALL') next.delete('onboardingStatus');
+      else next.set('onboardingStatus', value);
       return next;
     }, { replace: true });
     setPage(1);
@@ -136,7 +152,7 @@ export function DriversPage() {
               <SelectItem value="REJECTED">Rejected</SelectItem>
             </SelectContent>
           </Select>
-          <Select value={onboardingStatus} onValueChange={(value) => { setOnboardingStatus(value); setPage(1); }}>
+          <Select value={onboardingStatus} onValueChange={updateOnboardingStatus}>
             <SelectTrigger className="w-[calc(50%-0.3125rem)] sm:w-44"><SelectValue placeholder="Onboarding" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="ALL">All onboarding states</SelectItem>
@@ -194,10 +210,10 @@ export function DriversPage() {
                           <Link to={`/drivers/${driver.id}`}>View</Link>
                         </Button>
                         {driver.onboardingStatus === 'PENDING_REVIEW' && driver.user.status === 'PENDING_VERIFICATION' && (
-                          <Button size="sm" onClick={() => requestAction(driver, 'verify')}>Approve</Button>
-                        )}
-                        {driver.user.status === 'PENDING_VERIFICATION' && (
-                          <Button size="sm" variant="destructive" onClick={() => requestAction(driver, 'reject')}>Reject</Button>
+                          <>
+                            <Button size="sm" onClick={() => requestAction(driver, 'verify')}>Approve</Button>
+                            <Button size="sm" variant="destructive" onClick={() => requestAction(driver, 'reject')}>Reject</Button>
+                          </>
                         )}
                         {driver.user.status === 'ACTIVE' && (
                           <Button size="sm" variant="outline" onClick={() => requestAction(driver, 'suspend')}>Suspend</Button>

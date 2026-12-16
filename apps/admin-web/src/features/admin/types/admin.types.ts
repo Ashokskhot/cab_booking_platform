@@ -79,6 +79,7 @@ export type DriverVehicleSummary = {
 export type DriverVehicleDetail = DriverVehicleSummary & {
   createdAt: string;
   rejectionReason?: string | null;
+  replacesVehicleId?: string | null;
 };
 
 export type DriverSummary = {
@@ -114,6 +115,7 @@ export type DriverDocumentItem = {
   expiresAt?: string | null;
   submittedAt: string;
   rejectionReason?: string | null;
+  replacesDocumentId?: string | null;
   vehicleId?: string | null;
 };
 
@@ -198,6 +200,18 @@ export type DocumentSummary = {
   reviewedAt?: string | null;
   rejectionReason?: string | null;
   replacesDocumentId?: string | null;
+  replaces?: {
+    id: string;
+    status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'EXPIRED' | 'REPLACED';
+    rejectionReason?: string | null;
+    submittedAt: string;
+    reviewedAt?: string | null;
+  } | null;
+  replacedBy?: {
+    id: string;
+    status: 'PENDING' | 'APPROVED' | 'REJECTED' | 'EXPIRED' | 'REPLACED';
+    submittedAt: string;
+  } | null;
   createdAt: string;
   updatedAt: string;
   driverProfile: DocumentDriverSummary | null;
